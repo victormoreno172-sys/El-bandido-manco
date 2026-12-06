@@ -31,6 +31,7 @@ jobs:
           npx cap sync android
           # Juego en horizontal, pantalla completa
           sed -i 's/<activity\b/<activity android:screenOrientation="sensorLandscape"/' android/app/src/main/AndroidManifest.xml
+          sed -i 's#<application#<uses-permission android:name="android.permission.VIBRATE" />\n    <application#' android/app/src/main/AndroidManifest.xml
           cp extra/MainActivity.java android/app/src/main/java/com/bandidomanco/juego/MainActivity.java
           grep -n screenOrientation android/app/src/main/AndroidManifest.xml
           sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"1.${{ github.run_number }}\"/" android/app/build.gradle
