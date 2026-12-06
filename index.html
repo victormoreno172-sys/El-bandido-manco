@@ -399,7 +399,7 @@ const itIcon=k=>IT_I[k]?`<img src="art/v/it-${k}.png" alt="">`:ITEMS[k][0];
 function fit(){const r=$('field').getBoundingClientRect(),d=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
 new ResizeObserver(fit).observe($('field'));
 const CELL=()=>Math.max(18,Math.min(W/18,H/8.5));
-const MID=.5,BENCH_Y=.93;
+const MID=.5,BENCH_Y=.93,Y0=.62,Y1=.9;// los personajes solo pisan la franja de abajo; arriba es fondo
 const board=()=>S.units.filter(u=>u.zone==='field');
 const bench=()=>S.units.filter(u=>u.zone==='bench');
 const benchPos=u=>({x:W*MID*(.14+.24*bench().indexOf(u)),y:H*.93});
@@ -433,7 +433,7 @@ function loadout(m){const sel=new Set();const max=6;
  draw();$('load').classList.add('on')}
 // ================= PARTIDA =================
 function start(map,sel){
- S={map,sel,diff:map===0?0:P.diff,wave:1,gold:450,silver:0,lives:5,cap:5,spins:0,total:0,nud:1,baseNud:1,wb:{},wild:0,disc:1,luck:1,bank:0,casc:0,gHp:1,gAtk:1,
+ S={map,sel,diff:map===0?0:P.diff,wave:1,gold:map===0?100:450,silver:0,lives:5,cap:5,spins:0,total:0,nud:1,baseNud:1,wb:{},wild:0,disc:1,luck:1,bank:0,casc:0,gHp:1,gAtk:1,
   units:[],items:[],grid:null,prevWins:new Set(),phase:'prep',en:[],fx:[],shots:[],dry:0,fuse:false,tut:map===0?{}:null};
  S.grid=[0,1,2].map(()=>[sym(),sym(),sym()]);
  skin(map);prep();}
@@ -444,15 +444,16 @@ const SI=s=>SYMI[s]?`<img src="art/v/sym-${s}.png" alt="">`:`<span class="se">${
 function gradeP(){const L=S.luck;return [GR[0].p-(L-1)*.04,GR[1].p,GR[2].p,GR[3].p*L,GR[4].p*L]}
 const probTxt=g=>g===5?'solo con bote':(Math.round(gradeP()[g]*1000)/10+'%').replace('.',',');
 // tiradas por oleada: en el tutorial se dosifican para aprender paso a paso
-function maxSp(){if(!S)return 6;if(S.tut)return S.wave<=3?1:S.wave===4?2:3;return 6}
+function maxSp(){return 999}// sin máximo: manda el oro
+function affordable(){if(!S)return 0;let g=S.gold,s=S.spins,n=0;while(n<30){const c=Math.round((100+50*s)*S.disc);if(g<c)break;g-=c;s++;n++}return n}
 function grade(){if(S&&S.tut)return 0;const g0=grade0();return S&&S.wave<=2?Math.min(g0,2):g0}
 function grade0(){const r=Math.random(),L=S.luck;let a=0;const ps=[GR[0].p-(L-1)*.04,GR[1].p,GR[2].p,GR[3].p*L,GR[4].p*L];for(let i=0;i<5;i++){a+=ps[i];if(r<a)return i}return 0}
 function mkUnit(c,g){const u={c,g,lvl:1,star:1,br:-1,f3:-1,marks:{},traits:[Math.floor(Math.random()*TRAITS.length)]};return u}
-const PORTAL=()=>({x:W*.05,y:H*.68});
+const PORTAL=()=>({x:W*.05,y:H*.76});
 function place(u){u.born=performance.now();disc('cls',u.c);const P0=PORTAL();if(S.fx)S.fx.push({beam:1,x:P0.x,col:GR[u.g].c,rain:u.g===5,t:1.1});
  // sin reserva: todas van al campo; si te pasas del límite no puedes tirar ni pelear hasta fusionar
  let best={x:.3,y:.65},bd=-1;const xs=CL[u.c].rng>2?[.12,.2,.28]:[.32,.4,.24];
- for(const x of xs)for(const y of [.52,.6,.68,.76,.84]){const d=Math.min(9,...board().map(o=>Math.hypot((o.px-x)*W/H,o.py-y)));if(d>bd){bd=d;best={x,y}}}
+ for(const x of xs)for(const y of [.64,.7,.76,.82,.88]){const d=Math.min(9,...board().map(o=>Math.hypot((o.px-x)*W/H,o.py-y)));if(d>bd){bd=d;best={x,y}}}
  Object.assign(u,{zone:'field',px:best.x,py:best.y});S.units.push(u);if(over()){toast('¡Te pasas del límite! Fusiona para seguir');setTimeout(()=>face('😠',2500),300)}}
 function wins(g){const out=[];LINES.forEach((L,i)=>{const s=L.map(([c,r])=>g[c][r]),nw=s.filter(x=>x!=='wild');if(nw.length&&nw.every(x=>x===nw[0]))out.push({i,s:nw[0],L})});return out}
 function resolve(){
@@ -514,7 +515,7 @@ function makeWave(){
  const cols={front:[],back:[],boss:[]};for(const t of list)(ENE[t].boss?cols.boss:ENE[t].rng>2?cols.back:cols.front).push(t);
  S.en=[];
  const put=(arr,x)=>arr.forEach((t,i)=>{const b=ENE[t],kk=b.boss?M.k:k,el=!b.boss&&Math.random()<D.elite,hp=b.hp*kk*D.hp*(S.map===0&&b.boss?.6:1)*(el?1.3:1);
-  S.en.push({t,...b,hp,max:hp,atk:b.atk*kk*D.atk*(S.map===0&&b.boss?.7:1),mv:b.mv*D.mv,steal:el?.2:(b.steal||0),elite:el,px:x+(Math.random()-.5)*.03,py:.48+(i+1)/(arr.length+1)*.34,cd:.6,sk:3,stun:0,root:0,mk:0,burnT:0})});
+  S.en.push({t,...b,hp,max:hp,atk:b.atk*kk*D.atk*(S.map===0&&b.boss?.7:1),mv:b.mv*D.mv,steal:el?.2:(b.steal||0),elite:el,px:x+(Math.random()-.5)*.03,py:Y0+(i+1)/(arr.length+1)*(Y1-Y0),cd:.6,sk:3,stun:0,root:0,mk:0,burnT:0})});
  put(cols.front,.64);put(cols.back,.86);put(cols.boss,.76);for(const e of S.en)disc('ene',e.t)}
 function fight(){
  if(!S||S.phase!=='prep'||S.spinning||!board().length)return;
@@ -597,7 +598,7 @@ function upd(dt){
   if(e.stun>0){e.stun-=dt;continue}e.mk-=dt;e.cd-=dt;e.sk-=dt;
   const alive=us.filter(u=>u.hp>0);if(!alive.length)break;
   if(e.summon&&!e.did&&e.hp<e.max*.5){e.did=1;for(let i=0;i<3;i++){const b=ENE[e.summon],hp=b.hp*MAPS[S.map].k*DIFF[S.diff].hp;disc('ene',e.summon);S.en.push({t:e.summon,...b,hp,max:hp,atk:b.atk,mv:b.mv,x:e.x+20,y:e.y+(i-1)*30,cd:.5,sk:9,stun:0,root:0,mk:0})}num(e.x,e.y-30,'¡Levantaos!','#7dffb0')}
-  if(e.burrow&&!e.dug&&T>1.5){e.dug=1;e.x=W*(.25+Math.random()*.15);e.y=H*(.5+Math.random()*.3);S.fx.push({x:e.x,y:e.y,boom:C,t:.4,c:'140,100,60'})}
+  if(e.burrow&&!e.dug&&T>1.5){e.dug=1;e.x=W*(.25+Math.random()*.15);e.y=H*(Y0+Math.random()*(Y1-Y0));S.fx.push({x:e.x,y:e.y,boom:C,t:.4,c:'140,100,60'})}
   const taunter=alive.find(u=>u.taunt>0&&dist(u,e)<C*4);
   const t=taunter||(e.fly?alive.reduce((a,b)=>b.x<a.x?b:a):nearest(e,alive)),d=dist(e,t),rg=e.rng*C;
   if(e.haste&&e.sk<=0){e.sk=6;for(const o of es)if(dist(o,e)<C*4){o.hastT=4}num(e.x,e.y-30,'¡Más rápido!','#ff8070')}
@@ -610,6 +611,7 @@ function upd(dt){
    if(e.whip){alive.slice().sort((a,b)=>dist(e,a)-dist(e,b)).slice(0,3).forEach(u=>{if(dist(u,e)<rg*1.5)hurtU(e,u,dm)})}
    else hurtU(e,t,dm);if(e.rng>2)S.shots.push({x1:e.x,y1:e.y,x2:t.x,y2:t.y,c:'#7dffb0',t:.1,w:2})}}
  S.en=S.en.filter(e=>e.hp>0);
+ for(const o of us)o.y=clamp(o.y,H*(Y0-.02),H*(Y1+.02));for(const o of S.en)o.y=clamp(o.y,H*(Y0-.02),H*(Y1+.02));
  for(const f of S.fx)f.t-=dt;S.fx=S.fx.filter(f=>f.t>0);for(const s of S.shots)s.t-=dt;S.shots=S.shots.filter(s=>s.t>0);
  if(!board().some(u=>u.hp>0))return endWave(false);
  if(!S.en.length)return endWave(true);
@@ -622,7 +624,7 @@ function endWave2(win){
  const tah=board().filter(u=>u.c==='tahur').reduce((a,u)=>a+40+(u.br===1?40:0)+(u.marks.naipe||0)*3,0)+board().reduce((a,u)=>a+(u.marks.naipe||0)*3*(u.c!=='tahur'),0);
  let html='';
  if(S.tut&&!win){msg('¡Casi!','<p>El Manco: «En el tutorial te dejo repetir. Recoloca a los tuyos y vuelve a intentarlo».</p>','Repetir oleada',()=>prep());return}
- if(win){const rate=S.bank?.2:.1,inter=Math.min(S.bank?100:50,Math.floor(S.gold*rate));const base=200;S.gold+=base+inter+tah;
+ if(win){const rate=S.bank?.2:.1,inter=S.tut?0:Math.min(S.bank?100:50,Math.floor(S.gold*rate));const base=S.tut?({1:100,2:100,3:250,4:450}[S.wave]||200):200;S.gold+=base+inter+tah;
   html=`<div class="row"><span>Bajas (${S.kills})</span><b>+${S.earn} oro</b></div><div class="row"><span>Paga del sheriff</span><b>+${base} oro</b></div><div class="row"><span>Interés del banco</span><b>+${inter} oro</b></div>${tah?`<div class="row"><span>Tahúres y naipes</span><b>+${tah} oro</b></div>`:''}<div class="row"><span>Plata</span><b>${S.silver} 🥈</b></div>`}
  else{S.lives--;S.gold+=100+tah;html=`<p>La cuadrilla ha caído. ${sp?'':'Pierdes una vida.'}</p><div class="row"><span>Ayuda del pueblo</span><b>+${100+tah} oro</b></div>`}
  if(!win&&(sp||S.lives<=0)){msg('El saloon ha caído',`<p>${sp?(S.wave===M.duel?'Has perdido el duelo':'El jefe te ha vencido')+' y eso acaba la partida.':'Te has quedado sin vidas.'} Llegaste a la oleada ${S.wave} de ${M.waves}.</p><p>El Manco se ríe: «Vuelve cuando quieras, forastero».</p>`,'Volver al menú',menu);return}
@@ -708,7 +710,7 @@ cv.addEventListener('pointermove',e=>{if(!drag)return;const r=cv.getBoundingClie
 cv.addEventListener('pointerup',e=>{if(!drag)return;const d=drag,u=d.u;drag=null;if(Math.hypot(d.x-d.sx,d.y-d.sy)<8)return card(u);
  const t=unitAt(d.x,d.y,u);
  if(t)return confirmFuse(t,u);
- u.zone='field';u.px=clamp(d.x/W,.04,MID-.04);u.py=clamp(d.y/H,.47,BENCH_Y-.05);if(d.x>W*MID)toast('Esa mitad es de los Desalmados');render();tutStep()});
+ u.zone='field';u.px=clamp(d.x/W,.04,MID-.04);u.py=clamp(d.y/H,Y0,Y1);if(d.x>W*MID)toast('Esa mitad es de los Desalmados');render();tutStep()});
 // ---------- dibujo ----------
 function bossBar(){const b=S.en.find(e=>e.boss&&e.hp>0);if(!b||S.phase!=='battle')return;const w=W*.5,x=W/2,y=H*.14,fi=ART.bossbar;
  if(ok(fi)){const fw=w*1.22,fh=fw*fi.naturalHeight/fi.naturalWidth;cx.drawImage(fi,x-fw/2,y-fh/2,fw,fh);cx.fillStyle='#1a0f22';cx.fillRect(x-w*.42,y-fh*.18,w*.84,fh*.36);cx.fillStyle='#e0503a';cx.fillRect(x-w*.42,y-fh*.18,w*.84*clamp(b.hp/b.max,0,1),fh*.36)}
@@ -724,7 +726,7 @@ function paint(){
  if(S.phase!=='battle'){
   {const P0=PORTAL(),pi=ART.portal;if(ok(pi)){const h=Math.max(46,H*.2),w=h*pi.naturalWidth/pi.naturalHeight,s=1+Math.sin(performance.now()/400)*.04;cx.save();cx.translate(P0.x+8,P0.y);cx.scale(s,s);cx.drawImage(pi,-w/2,-h/2,w,h);cx.restore()}}
   cx.font='bold 10px sans-serif';
-  if(!$('tut').classList.contains('on')){cx.fillStyle='#e3b45a';cx.fillText('TU CAMPO',W*MID/2,H*.45+8);cx.fillStyle='#7dffb0';cx.fillText('DESALMADOS',W*.75,H*.45+8)}}
+  if(!$('tut').classList.contains('on')){cx.fillStyle='#e3b45a';cx.fillText('TU CAMPO',W*MID/2,H*(Y0-.04));cx.fillStyle='#7dffb0';cx.fillText('DESALMADOS',W*.75,H*(Y0-.04))}}
  drawDead();for(const s of S.shots)tracer(s);
  for(const e of S.en){const R=e.boss?26:13;if(S.phase!=='battle'){e.x=e.px*W;e.y=e.py*H;cx.globalAlpha=.85}const es=ESPR[e.t],ei=es&&pose(es,e);
   if(ei&&ok(ei)){const h=Math.max(38,H*(e.boss?.24:.15))*(ei._hs||1),w=h*ei.naturalWidth/ei.naturalHeight;cx.fillStyle='#0005';cx.beginPath();cx.ellipse(e.x,e.y+R,w*.3,5,0,0,7);cx.fill();drawAnim(ei,e.x,e.y+R+2,w,h,e,-1)}else{cx.font=(R*2)+'px serif';cx.fillText(e.e,e.x,e.y)}cx.globalAlpha=1;
@@ -746,7 +748,7 @@ function paint(){
 }
 function render(){if(!S)return;const M=MAPS[S.map];
  {const a=Math.max(1,S.wave-1),z=Math.min(M.waves,a+4);let h='';for(let w=a;w<=z;w++)h+=`<span class="${w===S.wave?'cur':''}">${w}${w===M.duel?IMG('ui-duelo','ri'):w===M.boss?IMG('ui-jefe','ri'):''}</span>`;$('ribbon').innerHTML=h}
- $('spinInfo').innerHTML=`Quedan <b>${maxSp()-S.spins}</b> tiradas<br>Siguiente: <b>${cost()}</b> oro`;
+ $('spinInfo').innerHTML=`Te llega para <b>${affordable()}</b> tirada${affordable()===1?'':'s'}<br>Siguiente: <b>${cost()}</b> oro`;
  $('shopBtn').hidden=S.phase!=='prep'||!!S.tut;
  $('inv').innerHTML=`<span class="lab">Objetos</span>`+(S.items.length?S.items.map((k,i)=>`<button class="it" data-it="${i}" title="${ITEMS[k][1]}">${itIcon(k)}</button>`).join(''):'<span class="tag">—</span>')+`<span class="lab">Amuletos</span>`+((S.amus||[]).map(a=>`<span class="it am" title="${a}"><img src="${AMU_I(AMU.findIndex(x=>x.n===a))}" alt=""></span>`).join('')||'<span class="tag">—</span>');$('field').classList.toggle('over',over());
  $('reels').innerHTML=S.grid.map((col,c)=>`<div class="col">${col.map((s,r)=>`<div class="cell" id="c${c}${r}">${SI(s)}</div>`).join('')}</div>`).join('');
@@ -756,7 +758,7 @@ function render(){if(!S)return;const M=MAPS[S.map];
  $('pull').classList.toggle('off',!canPull());
  $('pull').title=S.spins>=maxSp()?'Sin tiradas':over()?'Fusiona primero':'Tirar: '+cost()+' oro';
  $('fight').disabled=S.phase!=='prep'||S.spinning||!nb||over();$('fight').textContent=!nb?'Tira primero':over()?'Fusiona primero':'¡A pelear!';
- $('info').innerHTML=`${IMG('ui-tiradas')}${S.spins}/${maxSp()}<br>${IMG('ui-unidades')}${S.units.length}/${S.cap}${over()?'<br><b style="color:#ff8070">¡Te pasas!</b>':''}`;
+ $('info').innerHTML=`${IMG('ui-tiradas')}${S.spins}<br>${IMG('ui-unidades')}${S.units.length}/${S.cap}${over()?'<br><b style="color:#ff8070">¡Te pasas!</b>':''}`;
  $('wave').textContent=`${M.n.split(' · ')[1]} · ${DIFF[S.diff].n} · Oleada ${S.wave}/${M.waves}`+(S.wave===M.duel?' · DUELO':S.wave===M.boss?' · JEFE':'');
  $('gold').innerHTML=`<img class="hi" src="${ICON.oro}" alt="Oro">${S.gold}`;$('silver').innerHTML=`<img class="hi" src="${ICON.plata}" alt="Plata">${S.silver}`;$('lives').innerHTML=`<img class="hi" src="${ICON.vidas}" alt="Vidas">${S.lives}`;
  $('next').innerHTML=S.wave<M.duel?`${IMG('ui-duelo')}Duelo en ${M.duel-S.wave}`:M.boss&&S.wave<M.boss?`${IMG('ui-jefe')}Jefe en ${M.boss-S.wave}`:'';
