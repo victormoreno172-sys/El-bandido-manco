@@ -1,0 +1,16 @@
+{
+  "appId": "com.bandidomanco.juego",
+  "appName": "El Bandido Manco",
+  "webDir": "www",
+  "android": { "backgroundColor": "#140e1f" },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "launchAutoHide": true,
+      "launchFadeOutDuration": 300,
+      "backgroundColor": "#140e1f",
+      "showSpinner": false,
+      "androidScaleType": "CENTER_CROP"
+    }
+  }
+}
