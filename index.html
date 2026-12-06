@@ -525,7 +525,7 @@ function upd(dt){
   const d=dist(u,t),rg=Math.max(.9,s.rng)*C;
   if(d>rg){const v=V(s.mv);u.x+=(t.x-u.x)/d*v*dt;u.y+=(t.y-u.y)/d*v*dt;continue}
   if(u.c==='pistolero'){u.btimer-=dt;if(u.btimer<=0){u.btimer=6;u.burst=3}}
-  if(u.cd<=0){u.cd=u.burst>0?.12:1/s.aps;if(u.burst>0)u.burst--;let dm=s.atk;u.atkT=.25;u.atkAt=performance.now();
+  if(u.cd<=0){u.tx=t.x;u.cd=u.burst>0?.12:1/s.aps;if(u.burst>0)u.burst--;let dm=s.atk;u.atkT=.25;u.atkAt=performance.now();
    if(u.c==='jinete'&&!u.charged){dm*=s.chX;u.charged=1;t.stun=Math.max(t.stun,.5)}
    if(u.c==='navajero'&&t.hp<t.max*.3)dm*=1.5;
    if(Math.random()<s.crit){dm*=s.critX;S._crit=1;shake(3)}sfx(u.c==='cazabufalos'?'rifle':u.c==='escopetero'?'blast':s.aoe?'fuse0':s.rng>2?'shot':'punch',0,55);
@@ -547,7 +547,7 @@ function upd(dt){
   if(e.kami){for(const u of alive)if(dist(u,e)<C*1.5)hurtU(e,u,e.atk);S.fx.push({x:e.x,y:e.y,boom:C*1.5,t:.4});e.hp=0;continue}
   if(e.quick&&e.sk<=0){e.sk=5;const lo=alive.reduce((a,b)=>b.hp<a.hp?b:a);hurtU(e,lo,e.atk*3);S.shots.push({x1:e.x,y1:e.y,x2:lo.x,y2:lo.y,c:'#ff4040',t:.2,w:4});num(e.x,e.y-30,'¡Desenfunde!','#ff8070')}
   if(e.slam&&e.sk<=0){e.sk=4;shake(9);for(const u of alive)if(dist(u,e)<C*2)hurtU(e,u,e.atk);S.fx.push({x:e.x,y:e.y,boom:C*2,t:.4,c:'120,255,170'})}
-  if(e.cd<=0){S._crit=0;e.cd=1/(e.aps*hs);let dm=e.atk;e.atkAt=performance.now();if(e.crit&&Math.random()<e.crit)dm*=2;
+  if(e.cd<=0){e.tx=t.x;S._crit=0;e.cd=1/(e.aps*hs);let dm=e.atk;e.atkAt=performance.now();if(e.crit&&Math.random()<e.crit)dm*=2;
    if(e.whip){alive.slice().sort((a,b)=>dist(e,a)-dist(e,b)).slice(0,3).forEach(u=>{if(dist(u,e)<rg*1.5)hurtU(e,u,dm)})}
    else hurtU(e,t,dm);if(e.rng>2)S.shots.push({x1:e.x,y1:e.y,x2:t.x,y2:t.y,c:'#7dffb0',t:.1,w:2})}}
  S.en=S.en.filter(e=>e.hp>0);
@@ -793,10 +793,16 @@ const AMB=Array.from({length:22},(_,i)=>({x:Math.random(),y:.15+Math.random()*.7
 function ambient(){const n=performance.now()/1000;for(const m of AMB){m.x+=.00025*m.s;if(m.x>1.02)m.x=-.02;const x=m.x*W,y=m.y*H+Math.sin(n*m.s+m.ph)*8,a=.25+.25*Math.sin(n*2*m.s+m.ph);
  cx.globalAlpha=Math.max(0,a);cx.fillStyle=m.g?'#b8ffcf':'#ffe9c0';cx.beginPath();cx.arc(x,y,m.g?1.8:1.1,0,7);cx.fill()}cx.globalAlpha=1}
 
+// Hacia dónde mira cada dibujo tal como vino de Leonardo (1 derecha, -1 izquierda, 0 de frente)
+const NAT={ayudante:[0,0,0],jinete:[1,1,1],errante:[1,1,1],pistolero:[-1,1,-1],dinamitero:[-1,-1,-1],coyote:[-1,-1,-1],buitre:[-1,-1,-1],bandido:[-1,-1,-1],sinrostro:[-1,0,-1]};
+function natOf(im){const m=/s\/([a-z]+)-(idle|atk|hurt)\.png/.exec(im.src);if(!m||!NAT[m[1]])return 0;return NAT[m[1]][['idle','atk','hurt'].indexOf(m[2])]}
 // --- Animación de sprites: respirar, caminar, atacar, recibir golpe, aterrizar ---
 function drawAnim(im,x,fy,w,h,o,side,pp){const now=performance.now(),n=now/1000;if(o.ph==null)o.ph=Math.random()*6.3;
  const q=pp||o,mv=o._lx!=null?Math.hypot(q.x-o._lx,q.y-o._ly):0;o._lx=q.x;o._ly=q.y;
  o.walk=mv>.12?Math.min(1,(o.walk||0)+.25):Math.max(0,(o.walk||0)-.08);
+ const vx=q.x-(o._px??q.x);o._px=q.x;
+ if(S.phase!=='battle')o.face=side;else if(o.walk>.3&&Math.abs(vx)>.15)o.face=Math.sign(vx);else if((now-(o.atkAt||0))<600&&o.tx!=null&&Math.abs(o.tx-q.x)>4)o.face=Math.sign(o.tx-q.x);
+ const fc=o.face||side,nat=natOf(im),flip=nat&&nat!==fc?-1:1;side=fc;
  let sx=1,sy=1,rot=0,dx=0,dy=0;
  if(o.walk>.05){const s=Math.sin(n*15+o.ph);dy-=Math.abs(s)*h*.07*o.walk;rot=s*.06*o.walk;
   o.dustT=(o.dustT||0)-.016;if(o.dustT<=0&&o.walk>.6){o.dustT=.2;puff(x-side*w*.15,fy,2,{sp:30,up:14,r:3,t:.5,c:'185,150,110',g:-8})}}
@@ -804,7 +810,7 @@ function drawAnim(im,x,fy,w,h,o,side,pp){const now=performance.now(),n=now/1000;
  const at=(now-(o.atkAt||0))/1000;if(at<.2){const k=Math.sin(at/.2*Math.PI);dx=side*k*w*.13;sx*=1+k*.08;sy*=1-k*.06;rot+=side*k*.05}
  const ht=(now-(o.hurtAt||0))/1000;if(ht<.16)dx-=side*(1-ht/.16)*5;
  if(o.born&&S.phase!=='battle'){const bt=(now-o.born)/1000-.8;if(bt>=0&&bt<.32){const k=Math.sin(bt/.32*Math.PI);sy*=1-.22*k;sx*=1+.16*k;if(!o.landed){o.landed=1;puff(x,fy,8,{sp:90,up:20,r:4,t:.5,c:'200,170,130',g:-10})}}}
- cx.save();cx.translate(x+dx,fy+dy);cx.rotate(rot);cx.scale(sx,sy);if(ht<.11)cx.filter='brightness(2.4) saturate(.4)';cx.drawImage(im,-w/2,-h,w,h);cx.restore()}
+ cx.save();cx.translate(x+dx,fy+dy);cx.rotate(rot);cx.scale(sx*flip,sy);if(ht<.11)cx.filter='brightness(2.4) saturate(.4)';cx.drawImage(im,-w/2,-h,w,h);cx.restore()}
 
 // --- Muertes: el cuerpo cae, se desvanece y suelta humo (y monedas si es enemigo) ---
 const DEAD=[];
