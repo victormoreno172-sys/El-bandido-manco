@@ -171,6 +171,7 @@ button:not(:disabled):active{transform:scale(.94)}
 label.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px;opacity:.85}
 </style>
 <div class="ov on" id="title">
+  <video class="bgv" id="titleV" src="art/v/menu-anim.mp4" poster="art/v/menu.webp" autoplay muted loop playsinline preload="auto"></video>
   <div class="tbox">
     <div class="tlogo">El Bandido Manco</div>
     <button class="tb main" id="tPlay">JUGAR</button>
@@ -206,7 +207,7 @@ label.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px
   <button class="sec" id="menuBack">Volver al inicio</button>
 </div></div>
 <div class="ov" id="load"><div class="panel wide"><h2>Elige tu cuadrilla</h2><p class="tag" id="loadS"></p><div class="grid2" id="clsList"></div><button class="big" id="go">Empezar</button><button class="sec" id="back">Volver</button></div></div>
-<div class="ov" id="pick"><div class="panel"><h2 id="pickT"></h2><p class="tag" id="pickS"></p><div id="pickO"></div><button class="sec" id="pickX"></button></div></div>
+<div class="ov" id="pick"><video class="bgv" id="shopV" src="art/v/tienda-anim.mp4" poster="art/v/tienda.webp" muted loop playsinline preload="auto"></video><div class="panel"><h2 id="pickT"></h2><p class="tag" id="pickS"></p><div id="pickO"></div><button class="sec" id="pickX"></button></div></div>
 <div class="ov" id="book"><div class="panel wide bookp"><h2><img class="h2i" src="art/v/ic-libro.webp" alt=""> Libro del Sheriff</h2><p class="tag">Lo que aún no has descubierto sale a oscuras. Una vez visto, se queda para siempre.</p><div id="bookTabs"></div><div id="bookBody"></div><button class="big" id="bookClose">Cerrar</button></div></div>
 <div class="ov" id="unitOv"><div class="panel" id="unitP"></div></div>
 <div class="ov" id="msg"><div class="panel"><h2 id="msgT"></h2><div id="msgP"></div><button class="big" id="msgB">Seguir</button></div></div>
@@ -273,6 +274,16 @@ label.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px
 .sitem img{height:54px;filter:grayscale(.6) brightness(.8)}.sitem b{display:block;margin:4px 0 2px}.sitem i{color:#ffd84a;font-style:normal;font-size:12px}
 </style>
 <style>.ov>.panel{max-height:96dvh;overflow:auto}</style>
+<style>
+.bgv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none}
+#title .tbox,#pick .panel{position:relative;z-index:1}
+#title::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,#0b0714ee 0%,#0b0714aa 32%,#0b071400 58%)}
+#title{background:#0b0714!important}
+#shopV{display:none}#pick.shopm #shopV{display:block}
+#pick.shopm{background:#0b0714!important}#pick.shopm::after{content:none!important}
+#pick.shopm::before{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(90deg,#0b0714dd,#0b071422 60%)}
+.lowq .bgv{display:none!important}.lowq #title{background:url(art/v/menu.webp) center/cover!important}.lowq #pick.shopm{background:url(art/v/tienda.webp) center/cover!important}
+</style>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -954,6 +965,10 @@ function dmgTxt(f){const t0=f.t0||.75,k=1-f.t/t0,pop=k<.15?1+(.15-k)*4:1,sz=(f.b
 $('sndBtn').innerHTML=IMG(SND.on?'ic-snd':'ic-mute','ib');$('sndBtn').addEventListener('click',()=>setSnd(!SND.on));
 
 // ===== Pantalla de inicio, opciones y tienda =====
+function vids(){const low=(P.q??2)===0;document.body.classList.toggle('lowq',low);const t=$('titleV'),s=$('shopV');
+ if(t){if(!low&&$('title').classList.contains('on'))t.play().catch(()=>{});else t.pause()}
+ if(s){if(!low&&$('pick').classList.contains('shopm')&&$('pick').classList.contains('on'))s.play().catch(()=>{});else s.pause()}}
+setInterval(vids,700);
 function title(){S=null;['menu','load','msg','pick','book','opts','store'].forEach(i=>$(i).classList.remove('on'));tut();$('title').classList.add('on');music()}
 $('tPlay').onclick=()=>menu();
 $('tBook').onclick=()=>book();
