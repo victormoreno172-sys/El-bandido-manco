@@ -32,7 +32,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0}button:disabled{opacit
 .st{white-space:nowrap}
 </style>
 <div id="app">
-<div id="hud"><span id="wave">Oleada 1/10</span><span class="st" id="gold"></span><span id="goldFx"></span><span class="st" id="silver"></span><span class="st" id="lives"></span><span id="next"></span><button id="sndBtn" title="Sonido">🔊</button><button id="bookBtn" title="Libro del Sheriff"><img src="art/v/ic-libro.png" alt="Libro"></button></div>
+<div id="hud"><span id="wave">Oleada 1/10</span><span class="st" id="gold"></span><span id="goldFx"></span><span class="st" id="silver"></span><span class="st" id="lives"></span><span id="next"></span><button id="sndBtn" title="Sonido">🔊</button><button id="bookBtn" title="Libro del Sheriff"><img src="art/v/ic-libro.webp" alt="Libro"></button></div>
 
 <style>
 #field{position:relative;overflow:hidden;background:linear-gradient(90deg,#4a3226,#2c2044 45%,#120c22);touch-action:none}
@@ -108,7 +108,7 @@ button:not(:disabled):active{transform:scale(.94)}
 #pull.off{cursor:default}#pull.off .knob{filter:grayscale(.7) brightness(.75)}
 #pull.no{animation:lvno .3s}@keyframes lvno{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
 </style>
-<div id="field"><canvas id="cv"></canvas><div id="syn"></div><button id="speed">×1</button><button id="fuse">🔗 Fusionar</button><div id="tut"></div><div id="ribbon"></div><div id="banner"></div><button id="shopBtn" hidden><img src="art/v/ic-tienda.png" alt="">Tienda</button><div id="toast"></div></div>
+<div id="field"><canvas id="cv"></canvas><div id="syn"></div><button id="speed">×1</button><button id="fuse">🔗 Fusionar</button><div id="tut"></div><div id="ribbon"></div><div id="banner"></div><button id="shopBtn" hidden><img src="art/v/ic-tienda.webp" alt="">Tienda</button><div id="toast"></div></div>
 
 <style>
 #machine{background:linear-gradient(90deg,#3a2a1a,#1d140c);border-right:3px solid var(--brass);padding:6px 8px;display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:6px;align-content:center;overflow:hidden}
@@ -127,7 +127,7 @@ button:not(:disabled):active{transform:scale(.94)}
 @media (orientation:portrait) and (max-width:760px){#rot{display:grid}}
 </style>
 <div id="machine">
-  <div id="mach"><div id="mhead"><span id="face"><img src="art/v/manco-0.png" alt="El Manco"></span><span id="spinInfo"></span><button id="odds" title="Probabilidades"><img src="art/v/ic-odds.png" alt="%"></button></div><div id="reels"></div><button id="pull" data-k="cal" aria-label="Tirar de la palanca"><i class="hub"></i><i class="shaft"></i><i class="knob"></i></button></div><div id="nuds"></div>
+  <div id="mach"><div id="mhead"><span id="face"><img src="art/v/manco-0.webp" alt="El Manco"></span><span id="spinInfo"></span><button id="odds" title="Probabilidades"><img src="art/v/ic-odds.webp" alt="%"></button></div><div id="reels"></div><button id="pull" data-k="cal" aria-label="Tirar de la palanca"><i class="hub"></i><i class="shaft"></i><i class="knob"></i></button></div><div id="nuds"></div>
   <div id="side"><div id="info"></div><button id="fight">¡A pelear!</button></div><div id="inv"></div>
 </div>
 </div>
@@ -146,7 +146,7 @@ button:not(:disabled):active{transform:scale(.94)}
 .offer b{color:var(--brass);font-size:16px}.offer span{display:block;font-size:13px;opacity:.85}
 .row{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #ffffff14;padding:3px 0;font-size:14px}
 </style>
-<div id="rot"><div><img src="art/v/ic-girar.png" alt="" style="width:110px"><br>Gira el móvil<small>El Bandido Manco se juega en horizontal.</small></div></div>
+<div id="rot"><div><img src="art/v/ic-girar.webp" alt="" style="width:110px"><br>Gira el móvil<small>El Bandido Manco se juega en horizontal.</small></div></div>
 <style>
 #tut{position:absolute;left:8px;right:120px;top:6px;background:#140e1fee;border:1px solid var(--ghost);border-radius:10px;padding:6px 10px;font-size:13px;display:none;pointer-events:none}
 #tut.on{display:block}#tut b{color:var(--ghost)}
@@ -170,41 +170,41 @@ button:not(:disabled):active{transform:scale(.94)}
 #pick .panel{max-width:560px}
 label.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px;opacity:.85}
 </style>
-<div class="ov on" id="menu" style="background:linear-gradient(#0b0714aa,#0b0714dd),url(art/v/menu.jpg) center/cover"><div class="panel wide" style="background:#241a3aee">
+<div class="ov on" id="menu" style="background:linear-gradient(#0b0714aa,#0b0714dd),url(art/v/menu.webp) center/cover"><div class="panel wide" style="background:#241a3aee">
   <div class="tag">Prototipo · gráficos provisionales</div>
   <h1>El Bandido Manco</h1>
   <p id="menuP"></p>
   <div id="maps"></div>
   <p class="tag" style="margin-top:12px">Dificultad</p>
   <div class="seg" id="diff"><button data-d="0">Fácil</button><button data-d="1">Normal</button><button data-d="2">Difícil</button></div>
-  <button class="sec" id="menuBook"><img class="hi" src="art/v/ic-libro.png" alt=""> Libro del Sheriff</button>
+  <button class="sec" id="menuBook"><img class="hi" src="art/v/ic-libro.webp" alt=""> Libro del Sheriff</button>
   <label class="chk"><input type="checkbox" id="testAll"> Modo prueba: desbloquear todo</label>
 </div></div>
 <div class="ov" id="load"><div class="panel wide"><h2>Elige tu cuadrilla</h2><p class="tag" id="loadS"></p><div class="grid2" id="clsList"></div><button class="big" id="go">Empezar</button><button class="sec" id="back">Volver</button></div></div>
 <div class="ov" id="pick"><div class="panel"><h2 id="pickT"></h2><p class="tag" id="pickS"></p><div id="pickO"></div><button class="sec" id="pickX"></button></div></div>
-<div class="ov" id="book"><div class="panel wide bookp"><h2><img class="h2i" src="art/v/ic-libro.png" alt=""> Libro del Sheriff</h2><p class="tag">Lo que aún no has descubierto sale a oscuras. Una vez visto, se queda para siempre.</p><div id="bookTabs"></div><div id="bookBody"></div><button class="big" id="bookClose">Cerrar</button></div></div>
+<div class="ov" id="book"><div class="panel wide bookp"><h2><img class="h2i" src="art/v/ic-libro.webp" alt=""> Libro del Sheriff</h2><p class="tag">Lo que aún no has descubierto sale a oscuras. Una vez visto, se queda para siempre.</p><div id="bookTabs"></div><div id="bookBody"></div><button class="big" id="bookClose">Cerrar</button></div></div>
 <div class="ov" id="unitOv"><div class="panel" id="unitP"></div></div>
 <div class="ov" id="msg"><div class="panel"><h2 id="msgT"></h2><div id="msgP"></div><button class="big" id="msgB">Seguir</button></div></div>
 
 <style>
 /* Parte 5: arte nuevo (Nano Banana) */
-.panel{border:22px solid transparent!important;border-image:url(art/v/ui-panel.png) 82 fill stretch!important}
-#fight{background:url(art/v/btn-rojo.png) center/100% 100%!important;color:#fff3d6!important;text-shadow:0 2px 0 #000c}
-.big{background:url(art/v/btn-madera.png) center/100% 100%!important;color:#3a2410!important;text-shadow:0 1px 0 #fff6!important;border:0!important}
-.sec{background:url(art/v/btn-hierro.png) center/100% 100%!important;border:0!important;color:#f6ead2!important}
-.nud{position:relative;background:url(art/v/btn-nudge.png) center/contain no-repeat!important;border:0!important;color:#fff!important;padding:0!important;height:clamp(26px,8dvh,34px)!important}.nud b{position:absolute;right:calc(50% - 26px);bottom:-2px;font-size:12px;background:#e0503a;border-radius:9px;min-width:16px;line-height:16px;padding:0 3px;box-shadow:0 1px 2px #000}
+.panel{border:22px solid transparent!important;border-image:url(art/v/ui-panel.webp) 82 fill stretch!important}
+#fight{background:url(art/v/btn-rojo.webp) center/100% 100%!important;color:#fff3d6!important;text-shadow:0 2px 0 #000c}
+.big{background:url(art/v/btn-madera.webp) center/100% 100%!important;color:#3a2410!important;text-shadow:0 1px 0 #fff6!important;border:0!important}
+.sec{background:url(art/v/btn-hierro.webp) center/100% 100%!important;border:0!important;color:#f6ead2!important}
+.nud{position:relative;background:url(art/v/btn-nudge.webp) center/contain no-repeat!important;border:0!important;color:#fff!important;padding:0!important;height:clamp(26px,8dvh,34px)!important}.nud b{position:absolute;right:calc(50% - 26px);bottom:-2px;font-size:12px;background:#e0503a;border-radius:9px;min-width:16px;line-height:16px;padding:0 3px;box-shadow:0 1px 2px #000}
 .nud:disabled{filter:grayscale(.8) brightness(.7)}
-.wcard{background-image:url(art/v/ui-cartel.png)!important}
-#mhead{background:url(art/v/placa.png) center/100% 100% no-repeat!important;left:8%!important;right:8%!important;top:-1%!important;height:25%!important;border-radius:0!important;padding:0 10% 0 6%!important;color:#fff3d6;text-shadow:0 1px 2px #000}
+.wcard{background-image:url(art/v/ui-cartel.webp)!important}
+#mhead{background:url(art/v/placa.webp) center/100% 100% no-repeat!important;left:8%!important;right:8%!important;top:-1%!important;height:25%!important;border-radius:0!important;padding:0 10% 0 6%!important;color:#fff3d6;text-shadow:0 1px 2px #000}
 #odds{background:none!important;width:auto!important;padding:0!important}#odds img{height:clamp(22px,7dvh,30px);display:block}
-#reels .cell{background:url(art/v/sym-vacio.png) center/100% 100%!important;padding:0!important;display:grid;place-items:center;overflow:hidden}
+#reels .cell{background:url(art/v/sym-vacio.webp) center/100% 100%!important;padding:0!important;display:grid;place-items:center;overflow:hidden}
 #reels .cell img{width:100%;height:100%;object-fit:contain;display:block}
 #reels .cell .se{font-size:clamp(14px,4.4dvh,24px)}
-#reels .cell.win{background:url(art/v/sym-vacio.png) center/100% 100%!important;box-shadow:0 0 14px #ffd84a,0 0 0 2px #ffd84a!important}
-#pull .knob{background:url(art/v/lv-knob.png) center/contain no-repeat!important}
+#reels .cell.win{background:url(art/v/sym-vacio.webp) center/100% 100%!important;box-shadow:0 0 14px #ffd84a,0 0 0 2px #ffd84a!important}
+#pull .knob{background:url(art/v/lv-knob.webp) center/contain no-repeat!important}
 #pull[data-k="oro"] .knob{background:url(art/s/knob-oro.png) center/contain no-repeat!important}
-#pull .shaft{background:url(art/v/lv-shaft.png) center/100% 100% no-repeat!important;border:0!important;width:14%!important}
-#pull .hub{background:url(art/v/lv-hub.png) center/contain no-repeat!important;border:0!important}
+#pull .shaft{background:url(art/v/lv-shaft.webp) center/100% 100% no-repeat!important;border:0!important;width:14%!important}
+#pull .hub{background:url(art/v/lv-hub.webp) center/contain no-repeat!important;border:0!important}
 #pull .hub::before{background:linear-gradient(#5d5a4a,#2e2c25)!important}
 #banner img{height:clamp(56px,24dvh,120px);display:block;filter:drop-shadow(0 4px 6px #000a)}
 #banner{text-shadow:none!important}
@@ -222,11 +222,11 @@ label.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px
 .emi{height:30px}
 .mapb{gap:10px;justify-content:flex-start!important}.mapb .mapt{flex:1}.mapi{height:58px;border-radius:4px}
 .uport{float:right;height:86px;margin:0 0 4px 8px}.uport img{height:100%}
-#book .panel,#load .panel{border:0!important;border-image:none!important;background:url(art/v/libro.jpg) center/100% 100% no-repeat!important;color:#3a2410;padding:5% 8% 4%!important;max-width:min(96vw,860px)!important;box-shadow:none}
+#book .panel,#load .panel{border:0!important;border-image:none!important;background:url(art/v/libro.webp) center/100% 100% no-repeat!important;color:#3a2410;padding:5% 8% 4%!important;max-width:min(96vw,860px)!important;box-shadow:none}
 #book h2,#load h2{color:#5a3010!important}#book .tag,#load .tag{color:#5a3a20!important;opacity:1}
 #load .cls{background:#fff3d699;color:#3a2410;border-color:#8a6326}#load .cls b{color:#5a3010}#load .cls.sel{background:#7dffb066;border-color:#2a8a4a}
-#pick.shopm{background:linear-gradient(90deg,#0b0714cc,#0b071433 60%),url(art/v/tienda.jpg) center/cover}
-#pick.shopm::after{content:'';position:fixed;right:3%;bottom:4%;height:78dvh;aspect-ratio:.6;background:url(art/v/tendero-1.png) bottom/contain no-repeat;pointer-events:none}
+#pick.shopm{background:linear-gradient(90deg,#0b0714cc,#0b071433 60%),url(art/v/tienda.webp) center/cover}
+#pick.shopm::after{content:'';position:fixed;right:3%;bottom:4%;height:78dvh;aspect-ratio:.6;background:url(art/v/tendero-1.webp) bottom/contain no-repeat;pointer-events:none}
 #pick.shopm{justify-items:start}#pick.shopm .panel{margin-left:3%;max-width:min(55vw,520px)}
 #syn span{display:flex;align-items:center;gap:3px}#syn .hi{height:16px;margin:0}
 #info .hi{height:15px}
@@ -374,28 +374,26 @@ let S=null,W=300,H=300,last=0,speed=1,drag=null;
 const cv=$('cv'),cx=cv.getContext('2d');
 // arte: fondo del cementerio y sprites del Jinete (prueba de estilo)
 const img=src=>{const i=new Image();i.src=src;return i};
-const ART={bg0:img('art/v/bg0.jpg'),bg1:img('art/v/bg1.jpg'),portal:img('art/v/portal.png'),bossbar:img('art/v/bar-boss.png'),lvl:img('art/v/lvl.png'),stun:img('art/v/st-stun.png'),asc:img('art/v/bn-asciende.png')};
-const BDI={};['ley','foraj','ranch','minero'].forEach(k=>BDI[k]=img('art/v/bd-'+k+'.png'));
+const ART={bg0:img('art/v/bg0.webp'),bg1:img('art/v/bg1.webp'),portal:img('art/v/portal.webp'),bossbar:img('art/v/bar-boss.webp'),lvl:img('art/v/lvl.webp'),stun:img('art/v/st-stun.webp'),asc:img('art/v/bn-asciende.webp')};
+const BDI={};['ley','foraj','ranch','minero'].forEach(k=>BDI[k]=img('art/v/bd-'+k+'.webp'));
 const ok=i=>i&&i.complete&&i.naturalWidth>0;
 const sheet=n=>({idle:img('art/s/'+n+'-idle.png'),atk:img('art/s/'+n+'-atk.png'),hurt:img('art/s/'+n+'-hurt.png')});
 // sprites por clase (y por forma: clase:rama) y por enemigo
 const CH={"ayudante": {"idle": [202, 230], "walk1": [184, 230], "walk2": [176, 229], "prep": [242, 227], "atk": [262, 221], "hurt": [299, 225]}, "pistolero": {"idle": [160, 230], "walk1": [160, 230], "walk2": [159, 230], "prep": [173, 212], "atk": [355, 212], "hurt": [230, 222]}, "dinamitero": {"idle": [163, 230], "walk1": [151, 229], "walk2": [171, 227], "prep": [207, 227], "atk": [399, 226], "hurt": [297, 242]}, "jinete": {"idle": [223, 230], "walk1": [248, 228], "walk2": [299, 211], "prep": [209, 237], "atk": [281, 216], "hurt": [322, 230]}, "navajero": {"idle": [188, 230], "walk1": [188, 229], "walk2": [144, 227], "prep": [189, 205], "atk": [315, 213], "hurt": [232, 220]}, "cazabufalos": {"idle": [195, 230], "walk1": [284, 225], "walk2": [289, 225], "prep": [382, 188], "atk": [376, 185], "hurt": [339, 230]}, "ayudante-0": {"idle": [203, 230], "walk1": [186, 230], "walk2": [177, 229], "prep": [243, 227], "atk": [287, 222], "hurt": [299, 227]}, "ayudante-1": {"idle": [203, 230], "walk1": [186, 230], "walk2": [177, 230], "prep": [251, 227], "atk": [264, 222], "hurt": [299, 225]}, "jinete-0": {"idle": [223, 230], "walk1": [248, 228], "walk2": [246, 230], "prep": [226, 225], "atk": [279, 217], "hurt": [323, 230]}, "jinete-1": {"idle": [225, 230], "walk1": [243, 228], "walk2": [244, 230], "prep": [265, 225], "atk": [284, 216], "hurt": [322, 230]}, "pistolero-0": {"idle": [159, 230], "walk1": [159, 228], "walk2": [159, 227], "prep": [171, 211], "atk": [352, 211], "hurt": [227, 220]}, "pistolero-1": {"idle": [159, 230], "walk1": [158, 229], "walk2": [159, 228], "prep": [282, 212], "atk": [353, 212], "hurt": [229, 221]}, "dinamitero-0": {"idle": [111, 230], "walk1": [140, 230], "walk2": [138, 228], "prep": [198, 224], "atk": [383, 224], "hurt": [278, 224]}, "dinamitero-1": {"idle": [136, 230], "walk1": [154, 230], "walk2": [171, 230], "prep": [297, 228], "atk": [342, 221], "hurt": [296, 240]}, "navajero-0": {"idle": [145, 230], "walk1": [173, 228], "walk2": [173, 228], "prep": [236, 202], "atk": [362, 210], "hurt": [222, 224]}, "navajero-1": {"idle": [171, 230], "walk1": [149, 229], "walk2": [199, 228], "prep": [175, 219], "atk": [235, 203], "hurt": [211, 224]}, "cazabufalos-0": {"idle": [192, 230], "walk1": [273, 227], "walk2": [280, 227], "prep": [350, 188], "atk": [430, 186], "hurt": [338, 224]}, "cazabufalos-1": {"idle": [210, 230], "walk1": [301, 227], "walk2": [307, 226], "prep": [345, 206], "atk": [415, 189], "hurt": [346, 230]}, "coy": {"idle": [429, 230], "walk1": [474, 218], "walk2": [464, 221], "prep": [395, 167], "atk": [356, 195], "hurt": [327, 241]}, "bui": {"idle": [344, 230], "walk1": [322, 231], "walk2": [407, 202], "prep": [384, 212], "atk": [373, 194], "hurt": [264, 237]}, "ban": {"idle": [160, 230], "walk1": [306, 201], "walk2": [411, 199], "prep": [199, 232], "atk": [431, 203], "hurt": [243, 230]}, "pis": {"idle": [145, 230], "walk1": [288, 202], "walk2": [359, 192], "prep": [280, 216], "atk": [269, 212], "hurt": [232, 234]}, "duel1": {"idle": [182, 229], "walk1": [182, 226], "walk2": [180, 228], "prep": [202, 223], "atk": [369, 228], "hurt": [283, 223]}, "boss1": {"idle": [197, 230], "walk1": [342, 228], "walk2": [376, 226], "prep": [254, 230], "atk": [383, 232], "hurt": [235, 236]}};
-const sheet6=n=>{const o={v2:1,hs:{}};for(const p of ['idle','walk1','walk2','prep','atk','hurt']){const i=img(`art/v/c-${n}-${p}.png`);i.v2=1;i._hs=CH[n][p][1]/CH[n].idle[1];o[p]=i}return o};
-const SPR_OLD={ayudante:sheet('ayudante'),jinete:sheet('jinete'),'jinete:0':sheet('errante'),pistolero:sheet('pistolero'),dinamitero:sheet('dinamitero')};
-const ESPR_OLD={coy:sheet('coyote'),bui:sheet('buitre'),ban:sheet('bandido'),duel1:sheet('sinrostro')};
-const MACH={"maq1": {"ar": 1.1034, "l": 20.58, "w": 58.37, "t": 29.83, "h": 48.47, "cg": 9.34, "img": "art/v/maq1.png"}, "maq2": {"ar": 1.365, "l": 9.63, "w": 81.37, "t": 26.49, "h": 55.53, "cg": 8.91, "img": "art/s/maq2c.png"}};
+const sheet6=n=>{const o={v2:1,hs:{}};for(const p of ['idle','walk1','walk2','prep','atk','hurt']){const i=img(`art/v/c-${n}-${p}.webp`);i.v2=1;i._hs=CH[n][p][1]/CH[n].idle[1];o[p]=i}return o};
+const MACH={"maq1": {"ar": 1.1034, "l": 20.58, "w": 58.37, "t": 29.83, "h": 48.47, "cg": 9.34, "img": "art/v/maq1.webp"}, "maq2": {"ar": 1.365, "l": 9.63, "w": 81.37, "t": 26.49, "h": 55.53, "cg": 8.91, "img": "art/s/maq2c.png"}};
 function skin(map){const m=MACH[map===2?'maq2':'maq1'],e=$('mach');e.style.setProperty('--ar',m.ar);e.style.setProperty('--mimg',`url(${m.img})`);const r=$('reels').style;r.left=m.l+'%';r.width=m.w+'%';r.top=m.t+'%';r.height=m.h+'%';r.columnGap=m.cg+'%';$('pull').dataset.k=map===2?'oro':'cal'}
 const SPR={};['ayudante','jinete','pistolero','dinamitero','navajero','cazabufalos'].forEach(c=>{SPR[c]=sheet6(c);SPR[c+':0']=sheet6(c+'-0');SPR[c+':1']=sheet6(c+'-1')});
 const ESPR={coy:sheet6('coy'),bui:sheet6('bui'),ban:sheet6('ban'),pis:sheet6('pis'),duel1:sheet6('duel1'),boss1:sheet6('boss1')};
 const sprOf=u=>SPR[u.c+':'+u.br]||SPR[u.c];
 const pose=(sp,o)=>{if(sp.v2){const n=performance.now();if(n-(o.hurtAt||0)<220)return sp.hurt;if(n-(o.atkAt||0)<200)return sp.atk;if(S&&S.phase==='battle'&&o.cd!=null&&o.cd<.22&&(o.walk||0)<.3)return sp.prep;if((o.walk||0)>.3)return Math.floor(n/150)%2?sp.walk2:sp.walk1;return sp.idle}const n=performance.now();return n-(o.hurtAt||0)<220&&ok(sp.hurt)?sp.hurt:n-(o.atkAt||0)<260&&ok(sp.atk)?sp.atk:sp.idle};
-const ICON={face:['art/v/manco-0.png','art/v/manco-1.png','art/v/manco-2.png','art/v/manco-3.png'],oro:'art/v/ui-oro.png',plata:'art/v/ui-plata.png',vidas:'art/v/ui-vidas.png',libro:'art/v/ic-libro.png',tienda:'art/v/ic-tienda.png',manco:'art/v/manco-0.png'};
-const IMG=(f,c)=>`<img class="${c||'hi'}" src="art/v/${f}.png" alt="">`;
+const ICON={face:['art/v/manco-0.webp','art/v/manco-1.webp','art/v/manco-2.webp','art/v/manco-3.webp'],oro:'art/v/ui-oro.webp',plata:'art/v/ui-plata.webp',vidas:'art/v/ui-vidas.webp',libro:'art/v/ic-libro.webp',tienda:'art/v/ic-tienda.webp',manco:'art/v/manco-0.webp'};
+const IMG=(f,c)=>`<img class="${c||'hi'}" src="art/v/${f}.webp" alt="">`;
 const MKI={placa:1,espuelas:1,filo:1,punteria:1,mira:1,polvora:1};const mkIcon=(k,c)=>MKI[k]?IMG('mk-'+k,c):'◆';
 const bdIcon=(k,c)=>BDI[k]?IMG('bd-'+k,c):'⚑';const qIcon=(g,c)=>IMG('q-'+g,c);
-const AMU_I=i=>'art/v/amu-'+i+'.png';
+const AMU_I=i=>'art/v/amu-'+i+'.webp';
 const IT_I={hat:1,clover:1,vest:1,scope:1,shoes:1,saddle:1,badge:1,blade:1,engraved:1,tscope:1,fuse:1,starLey:1,scarf:1,rope:1,lamp:1,kit:1};
-const itIcon=k=>IT_I[k]?`<img src="art/v/it-${k}.png" alt="">`:ITEMS[k][0];
+const itIcon=k=>IT_I[k]?`<img src="art/v/it-${k}.webp" alt="">`:ITEMS[k][0];
 function fit(){const r=$('field').getBoundingClientRect(),d=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
 new ResizeObserver(fit).observe($('field'));
 const CELL=()=>Math.max(18,Math.min(W/18,H/8.5));
@@ -440,7 +438,7 @@ function start(map,sel){
 function sym(){if(Math.random()<S.wild)return 'wild';const ks=S.sel,ws=ks.map(k=>CL[k].w*(S.wb[k]||1)),t=ws.reduce((a,b)=>a+b,0);let r=Math.random()*t;for(let i=0;i<ks.length;i++){r-=ws[i];if(r<0)return ks[i]}return ks[0]}
 const SE=s=>s==='wild'?'✋':CL[s].e;
 const SYMI={ayudante:1,jinete:1,pistolero:1,dinamitero:1,navajero:1,cazabufalos:1,wild:1};
-const SI=s=>SYMI[s]?`<img src="art/v/sym-${s}.png" alt="">`:`<span class="se">${SE(s)}</span>`;
+const SI=s=>SYMI[s]?`<img src="art/v/sym-${s}.webp" alt="">`:`<span class="se">${SE(s)}</span>`;
 function gradeP(){const L=S.luck;return [GR[0].p-(L-1)*.04,GR[1].p,GR[2].p,GR[3].p*L,GR[4].p*L]}
 const probTxt=g=>g===5?'solo con bote':(Math.round(gradeP()[g]*1000)/10+'%').replace('.',',');
 // tiradas por oleada: en el tutorial se dosifican para aprender paso a paso
@@ -618,7 +616,7 @@ function upd(dt){
 }
 function endWave(win){if(!endWave.d){endWave.d=1;S.phase='end';banner(win?'¡VICTORIA!':'DERROTA',win);setTimeout(()=>{endWave.d=0;endWave2(win)},1100);return}}
 const BN={'¡VICTORIA!':'victoria','DERROTA':'derrota','¡DUELO!':'duelo','¡JEFE!':'jefe','¡BOTE!':'bote'};
-function banner(t,ok,quiet){if(!quiet)sfx(ok?'victory':'defeat',0,0);const e=$('banner');e.innerHTML=BN[t]?`<img src="art/v/bn-${BN[t]}.png" alt="${t}">`:t;e.className=ok?'on':'on bad';clearTimeout(banner.t);banner.t=setTimeout(()=>e.className='',quiet?1500:1050)}
+function banner(t,ok,quiet){if(!quiet)sfx(ok?'victory':'defeat',0,0);const e=$('banner');e.innerHTML=BN[t]?`<img src="art/v/bn-${BN[t]}.webp" alt="${t}">`:t;e.className=ok?'on':'on bad';clearTimeout(banner.t);banner.t=setTimeout(()=>e.className='',quiet?1500:1050)}
 function endWave2(win){
  const M=MAPS[S.map];S.phase='end';const sp=S.wave===M.duel||S.wave===M.boss;
  const tah=board().filter(u=>u.c==='tahur').reduce((a,u)=>a+40+(u.br===1?40:0)+(u.marks.naipe||0)*3,0)+board().reduce((a,u)=>a+(u.marks.naipe||0)*3*(u.c!=='tahur'),0);
