@@ -204,7 +204,7 @@ label.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px
   <p id="menuP"></p>
   <div id="maps"></div>
   <p class="tag" style="margin-top:12px">Dificultad</p>
-  <div class="seg" id="diff"><button data-d="0">Fácil</button><button data-d="1">Normal</button><button data-d="2">Difícil</button></div>
+  <div class="seg" id="diff" hidden><button data-d="0">Fácil</button><button data-d="1">Normal</button><button data-d="2">Difícil</button></div>
   <button class="sec" id="menuBack">Volver al inicio</button>
 </div></div>
 <div class="ov" id="load"><div class="panel wide"><h2>Elige tu cuadrilla</h2><p class="tag" id="loadS"></p><div class="grid2" id="clsList"></div><button class="big" id="go">Empezar</button><button class="sec" id="back">Volver</button></div></div>
@@ -290,6 +290,13 @@ label.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px
 #cfgBtn{background:radial-gradient(circle at 40% 35%,#4a3a6a,#241a3a 70%)!important;border:3px solid #c9a24a!important;border-radius:50%!important;width:34px;height:34px!important;padding:0!important;font-size:20px;line-height:1;color:#ffd84a;box-shadow:0 2px 0 #000a;display:grid;place-items:center}
 #opts{z-index:60}
 </style>
+<style>
+.mapb{display:flex;align-items:center;gap:10px;background:#0006;border:1px solid var(--brass2);border-radius:10px;padding:6px 8px;margin:6px 0;text-align:left}
+.mapb.off{opacity:.55}.dchips{display:flex;flex-direction:column;gap:4px;min-width:118px}
+.dchip{font-size:13px!important;min-height:28px!important;padding:2px 8px!important;background:url(art/v/btn-madera.webp) center/100% 100%!important;border:0!important;color:#3a2410!important;font-weight:700}
+.dchip.d1{background-image:url(art/v/btn-hierro.webp)!important;color:#f6ead2!important}.dchip.d2{background-image:url(art/v/btn-rojo.webp)!important;color:#fff3d6!important}
+.dchip:disabled{filter:grayscale(1) brightness(.6);opacity:1!important}.dchip.won{box-shadow:0 0 0 2px #7dffb0}
+</style>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -359,7 +366,7 @@ const MAPS={
  1:{n:'Mapa 1 · El cementerio',k:1,plan:{1:['coy'],2:['coy','coy'],3:['coy','coy','bui'],4:['coy','ban','coy'],5:['coy','duel1','coy'],6:['coy','bui','coy','ban','bui'],7:['coy','pis','ban','coy','pis','ban'],8:['bui','ban','pis','bui','ban','pis','bui','ban'],9:['coy','ban','pis','ban','coy','pis','ban','pis','coy','ban'],10:['ban','pis','boss1','ban','pis','bui','bui']},waves:10,duel:5,boss:10,unlock:'doctor'},
  2:{n:'Mapa 2 · La mina',k:1.25,plan:{1:['min'],2:['mur','mur'],3:['min','coy','mur'],4:['car','min','min'],5:['min','duel2','mur'],6:['car','min','mur','mur','pis'],7:['min','car','min','mur','ban','pis'],8:['car','car','min','min','mur','mur','pis'],9:['min','min','car','mur','mur','ban','pis','car'],10:['min','car','boss2','mur','mur','pis']},waves:10,duel:5,boss:10,unlock:'pugil'}
 };
-const DIFF=[{n:'Fácil',hp:1,atk:1,mv:1,extra:0,elite:0,gold:1},{n:'Normal',hp:1.35,atk:1.2,mv:1,extra:.5,elite:.05,gold:1.5},{n:'Difícil',hp:1.8,atk:1.5,mv:1.15,extra:1,elite:.15,gold:2.5}];
+const DIFF=[{n:'Fácil',hp:.8,atk:.85,mv:1,extra:0,elite:0,gold:1},{n:'Normal',hp:1.15,atk:1.1,mv:1,extra:.34,elite:.05,gold:1.5},{n:'Difícil',hp:1.5,atk:1.3,mv:1.1,extra:.7,elite:.12,gold:2.5}];
 const LINES=[[[0,0],[1,0],[2,0]],[[0,1],[1,1],[2,1]],[[0,2],[1,2],[2,2]],[[0,0],[0,1],[0,2]],[[1,0],[1,1],[1,2]],[[2,0],[2,1],[2,2]],[[0,0],[1,1],[2,2]],[[0,2],[1,1],[2,0]]];
 const AMU=[
  {n:'Herradura de la suerte',d:'+1 ▼ en cada oleada.',f:S=>S.baseNud++},
@@ -475,10 +482,12 @@ function menu(){
  $('menuP').textContent=P.tut||P.test?'Elige mapa y dificultad.':'Primero, el tutorial: el Manco te enseña a jugar.';
  const canMap=m=>P.test||(m===0)||(P.tut&&(m===1||P.beat[m-1+'_0']));
  $('maps').innerHTML=[0,1,2].map(m=>{const b=[0,1,2].filter(d=>P.beat[m+'_'+d]).map(d=>DIFF[d].n).join(', ');
-  return `<button class="mapb" data-m="${m}" ${canMap(m)?'':'disabled'}>${IMG('map-'+m,'mapi')}<span class="mapt"><b>${MAPS[m].n}</b><br><small>${m===0?'5 oleadas guiadas':'10 oleadas · duelo en la 5 · jefe en la 10'}${MAPS[m].unlock?' · desbloquea '+CL[MAPS[m].unlock].n:''}</small></span><small>${b?'Ganado: '+b:canMap(m)?'':'🔒'}</small></button>`}).join('');
+  const ok=canMap(m),dk=d=>P.test||d===0||P.beat[m+'_'+(d-1)];
+  const chips=m===0?`<button class="dchip" data-m="0" data-d="0" ${ok?'':'disabled'}>${P.beat['0_0']?'Repetir':'Empezar'}</button>`:[0,1,2].map(d=>`<button class="dchip d${d}${P.beat[m+'_'+d]?' won':''}" data-m="${m}" data-d="${d}" ${ok&&dk(d)?'':'disabled'} title="${dk(d)?'':'Pásate antes este mapa en '+DIFF[d-1].n}">${ok&&dk(d)?'':'🔒 '}${DIFF[d].n}${P.beat[m+'_'+d]?' ✓':''}</button>`).join('');
+  return `<div class="mapb${ok?'':' off'}">${IMG('map-'+m,'mapi')}<span class="mapt"><b>${MAPS[m].n}</b><br><small>${m===0?'5 oleadas guiadas':'10 oleadas · duelo en la 5 · jefe en la 10'}${MAPS[m].unlock?' · desbloquea '+CL[MAPS[m].unlock].n:''}</small>${ok?'':'<br><small>🔒 Pásate antes el mapa anterior en Fácil</small>'}</span><div class="dchips">${chips}</div></div>`}).join('');
  [...$('diff').children].forEach(b=>b.classList.toggle('on',+b.dataset.d===P.diff));
  $('title').classList.remove('on');$('menu').classList.add('on')}
-$('maps').onclick=e=>{const b=e.target.closest('[data-m]');if(!b||b.disabled)return;const m=+b.dataset.m;$('menu').classList.remove('on');if(m===0)start(0,['ayudante','jinete','pistolero','dinamitero']);else loadout(m)};
+$('maps').onclick=e=>{const b=e.target.closest('.dchip');if(!b||b.disabled)return;const m=+b.dataset.m;if(m>0){P.diff=+b.dataset.d;saveP()}$('menu').classList.remove('on');if(m===0)start(0,['ayudante','jinete','pistolero','dinamitero']);else loadout(m)};
 $('diff').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;P.diff=+b.dataset.d;saveP();menu()};
 function loadout(m){const sel=new Set();const max=6;
  const draw=()=>{$('loadS').textContent=`Elige de 3 a ${max} clases para la máquina (${sel.size}/${max}). Cuantas más lleves, más opciones, pero menos repetidas para fusionar.`;
@@ -534,7 +543,7 @@ function pull(){
  let ng=forced()||[0,1,2].map(()=>[sym(),sym(),sym()]);
  let jack=false;
  if(!S.tut&&Math.random()<.001){const k=rnd(S.sel);ng=[0,1,2].map(()=>[k,k,k]);jack=true}
- else if(!S.tut&&!wins(ng).length&&(S.total===1||(S.wave<=2&&S.dry>=2))){const f=rnd(S.sel),L=rnd(LINES);for(const [c,r] of L)ng[c][r]=f}
+ else if(!S.tut&&!wins(ng).length&&(S.total===1||(S.wave<=2&&S.dry>=2)||(S.diff===0&&(S.spins===1||S.dry>=2))||(S.diff===1&&S.dry>=2)||(S.diff===2&&S.dry>=3))){const f=rnd(S.sel),L=rnd(LINES);for(const [c,r] of L)ng[c][r]=f}
  S.dry=wins(ng).length?0:S.dry+1;
  [0,1,2].forEach(c=>setTimeout(()=>{const col=document.querySelectorAll('#reels .col')[c];if(col){col.classList.remove('spin');col.classList.add('land')}sfx('stop',0,0);for(let r=0;r<3;r++){const e=$('c'+c+r);if(e){e.dataset.s=1;e.innerHTML=SI(ng[c][r])}}},280+c*170));
  setTimeout(()=>{clearInterval(iv);if(!S)return;S.grid=ng;S.spinning=false;S.prevWins=new Set();render();{const wn=wins(ng).length;if(jack){sfx('jack',0,0);banner('¡BOTE!',1,1)}else if(wn)setTimeout(()=>sfx('win',wn,0),60)}
@@ -567,11 +576,12 @@ function bandTier(){const c=bandCount(),t={};for(const k in c)t[k]=c[k]>=4?2:c[k
 function makeWave(){
  const M=MAPS[S.map],D=DIFF[S.diff],w=S.wave,k=M.k*(1+.1*(w-1));
  let list=(M.plan[w]||M.plan[M.waves]).slice();
+ if(S.diff===0&&!S.tut&&list.length>=6)list=list.filter((t,i)=>ENE[t].boss||i%3!==2);// en Fácil, oleadas grandes con menos enemigos
  const extra=Math.floor(D.extra*Math.max(0,w-2));const pool=list.filter(t=>!ENE[t].boss);for(let i=0;i<extra&&pool.length;i++)list.push(rnd(pool));
  const cols={front:[],back:[],boss:[]};for(const t of list)(ENE[t].boss?cols.boss:ENE[t].rng>2?cols.back:cols.front).push(t);
  S.en=[];
- const put=(arr,x)=>arr.forEach((t,i)=>{const b=ENE[t],kk=b.boss?M.k:k,el=!b.boss&&Math.random()<D.elite,hp=b.hp*kk*D.hp*(S.map===0&&b.boss?.6:1)*(el?1.3:1);
-  S.en.push({t,...b,hp,max:hp,atk:b.atk*kk*D.atk*(S.map===0&&b.boss?.7:1),mv:b.mv*D.mv,steal:el?.2:(b.steal||0),elite:el,px:x+(Math.random()-.5)*.03,py:Y0+(i+1)/(arr.length+1)*(Y1-Y0),cd:.6,sk:3,stun:0,root:0,mk:0,burnT:0})});
+ const put=(arr,x)=>arr.forEach((t,i)=>{const b=ENE[t],kk=b.boss?M.k:k,el=!b.boss&&Math.random()<D.elite,hp=b.hp*kk*D.hp*(S.map===0&&b.boss?.6:1)*(S.diff===0&&b.boss?.6:S.diff===1&&b.boss?.85:1)*(el?1.3:1);
+  S.en.push({t,...b,hp,max:hp,atk:b.atk*kk*D.atk*(S.map===0&&b.boss?.7:1)*(S.diff===0&&b.boss?.8:1),mv:b.mv*D.mv,steal:el?.2:(b.steal||0),elite:el,px:x+(Math.random()-.5)*.03,py:Y0+(i+1)/(arr.length+1)*(Y1-Y0),cd:.6,sk:3,stun:0,root:0,mk:0,burnT:0})});
  put(cols.front,.64);put(cols.back,.86);put(cols.boss,.76);for(const e of S.en)disc('ene',e.t)}
 function fight(){
  if(!S||S.phase!=='prep'||S.spinning||!board().length)return;
@@ -680,7 +690,7 @@ function endWave2(win){
  const tah=board().filter(u=>u.c==='tahur').reduce((a,u)=>a+40+(u.br===1?40:0)+(u.marks.naipe||0)*3,0)+board().reduce((a,u)=>a+(u.marks.naipe||0)*3*(u.c!=='tahur'),0);
  let html='';
  if(S.tut&&!win){msg('¡Casi!','<p>El Manco: «En el tutorial te dejo repetir. Recoloca a los tuyos y vuelve a intentarlo».</p>','Repetir oleada',()=>prep());return}
- if(win){const rate=S.bank?.2:.1,inter=S.tut?0:Math.min(S.bank?100:50,Math.floor(S.gold*rate));const base=S.tut?({1:100,2:100,3:250,4:450}[S.wave]||200):200;S.gold+=base+inter+tah;
+ if(win){const rate=S.bank?.2:.1,inter=S.tut?0:Math.min(S.bank?100:50,Math.floor(S.gold*rate));const base=S.tut?({1:100,2:100,3:250,4:450}[S.wave]||200):S.diff===0?250:200;S.gold+=base+inter+tah;
   html=`<div class="row"><span>Bajas (${S.kills})</span><b>+${S.earn} oro</b></div><div class="row"><span>Paga del sheriff</span><b>+${base} oro</b></div><div class="row"><span>Interés del banco</span><b>+${inter} oro</b></div>${tah?`<div class="row"><span>Tahúres y naipes</span><b>+${tah} oro</b></div>`:''}<div class="row"><span>Plata</span><b>${S.silver} 🥈</b></div>`}
  else{S.lives--;S.gold+=100+tah;html=`<p>La cuadrilla ha caído. ${sp?'':'Pierdes una vida.'}</p><div class="row"><span>Ayuda del pueblo</span><b>+${100+tah} oro</b></div>`}
  if(!win&&(sp||S.lives<=0)){msg('El saloon ha caído',`<p>${sp?(S.wave===M.duel?'Has perdido el duelo':'El jefe te ha vencido')+' y eso acaba la partida.':'Te has quedado sin vidas.'} Llegaste a la oleada ${S.wave} de ${M.waves}.</p><p>El Manco se ríe: «Vuelve cuando quieras, forastero».</p>`,'Volver al menú',menu);return}
@@ -855,7 +865,7 @@ $('bookClose').addEventListener('click',()=>$('book').classList.remove('on'));
 $('shopBtn').addEventListener('click',()=>{if(S&&S.phase==='prep')shop()});
 $('speed').addEventListener('click',()=>{speed=speed===1?2:1;$('speed').innerHTML=IMG('ic-vel','ib')+'×'+speed});$('speed').innerHTML=IMG('ic-vel','ib')+'×1';
 try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}
-window.__G={get S(){return S},absorb,start,P};
+window.__G={get S(){return S},absorb,start,P,pull,canPull,over,fight};
 // ================= JUGO: sonido, partículas, animaciones =================
 // --- Sonido sintetizado (no necesita archivos) + música opcional art/musica.mp3 ---
 const SND={ctx:null,out:null,noise:null,on:P.snd!==0,last:{},mus:null};
