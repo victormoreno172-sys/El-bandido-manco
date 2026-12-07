@@ -531,6 +531,7 @@ label.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px
 #spB[data-t="up"]::after{display:block;bottom:100%;margin-bottom:-4px;transform:rotate(180deg)}
 #spOk{border:0!important;border-style:solid!important;border-color:transparent!important;border-image:url(art/v/ui2-rojo-m.webp) 78 fill / 12px stretch!important;background:none!important;color:#fff3d6!important;text-shadow:0 1px 0 #000a}
 </style>
+<style>#skull .skp{color:#7dffb0;font-size:.8em;margin-left:3px;font-weight:700}#skull[hidden]{display:none!important}#skull.bump{animation:bump .18s}</style>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -859,7 +860,7 @@ function alignNuds(){const n=$('nuds'),r=$('reels'),m=$('machine'),f=$('fight2')
  $('app').style.setProperty('--fw',Math.max(96,mr.right-rr.right-14)+'px')}
 addEventListener('resize',()=>setTimeout(alignNuds,100));
 function drawer(open,inFight){const m=$('machine');if(!m)return;m.classList.toggle('closed',!open);$('machTab').classList.toggle('open',open);$('app').classList.toggle('dopen',open);$('fight2').style.display=!inFight&&S&&S.phase==='prep'?'block':'none'}
-{const hud=$('hud');hud.insertBefore($('inv'),$('gold'));hud.insertBefore($('info'),$('next'));hud.insertBefore($('gold'),$('cfgBtn'));hud.insertBefore($('goldFx'),$('cfgBtn'))}
+{const hud=$('hud'),sk=document.createElement('span');sk.className='st';sk.id='skull';hud.insertBefore(sk,$('silver'));hud.insertBefore($('inv'),$('gold'));hud.insertBefore($('info'),$('next'));hud.insertBefore($('gold'),$('cfgBtn'));hud.insertBefore($('goldFx'),$('cfgBtn'))}
 function fight(){drawer(false,1);S.silv0=S.silver;S.nudLeft=S.nud;
  if(!S||S.phase!=='prep'||S.spinning||!board().length)return;
  if(over()){toast('Te pasas del límite: fusiona antes de pelear');return}
@@ -984,8 +985,8 @@ function winFly(){const M=MAPS[S.map];
    const ox=(Math.random()-.5)*bn.width*.5,oy=(Math.random()-.5)*bn.height*.4,dl=d0+i*55;last=Math.max(last,dl+760);
    const a=c.animate([{transform:`translate(${cx0-17}px,${cy0-17}px) scale(.3)`,opacity:0},{transform:`translate(${cx0+ox-17}px,${cy0+oy-17}px) scale(1.15)`,opacity:1,offset:.25},{transform:`translate(${tx-17}px,${ty-17}px) scale(.6)`,opacity:1}],{duration:760,delay:dl,easing:'cubic-bezier(.55,0,.75,.6)',fill:'both'});
    a.onfinish=()=>{c.remove();sfx('coin',0,40);const t=$(tgt);t.classList.remove('bump');void t.offsetWidth;t.classList.add('bump')}}return last};
- const t1=fly(ICON.oro,'gold',clamp(Math.round(gain/35),5,14),250),t2=sv?fly(ICON.plata,'silver',Math.min(sv,8),450):0;
- setTimeout(()=>{if(!S)return;S.gold+=gain;S.silv0=null;render();goldFx(gain);setTimeout(()=>{if(!S)return;S.wave++;prep()},350)},Math.max(t1,t2)+30)}
+ const skG=skPend()-(S.skShown||0);const t1=fly(ICON.oro,'gold',clamp(Math.round(gain/35),5,14),250),t2=sv?fly(ICON.plata,'silver',Math.min(sv,8),450):0,t3=skG>0&&S.map>0?fly('art/v/tp-coin.webp','skull',Math.min(skG,6),600):0;
+ setTimeout(()=>{if(!S)return;S.gold+=gain;S.silv0=null;S.skShown=skPend();render();goldFx(gain);setTimeout(()=>{if(!S)return;S.wave++;prep()},350)},Math.max(t1,t2,t3)+30)}
 const BN={'¡VICTORIA!':'victoria','DERROTA':'derrota','¡DUELO!':'duelo','¡JEFE!':'jefe','¡BOTE!':'bote'};
 function banner(t,ok,quiet){if(!quiet)sfx(ok?'victory':'defeat',0,0);const e=$('banner');e.innerHTML=BN[t]?`<img src="art/v/bn-${BN[t]}.webp" alt="${t}">`:t;e.className=ok?'on':'on bad';clearTimeout(banner.t);banner.t=setTimeout(()=>e.className='',quiet?1500:1050)}
 function endWave2(win){
@@ -1027,6 +1028,9 @@ function amulet(after){$('pick').classList.remove('shopm');let opts=[];const poo
  $('pick').classList.add('on')}
 // ---------- fusión, ascenso, ficha ----------
 const FUSEL=[1,2,3,4,5,6];
+// calaveras que lleva ganadas esta partida (se cobran al acabar)
+function skPend(){if(!S||S.map===0)return 0;const n=(S.skW||0)+(S.skD||0)*2+(S.skB||0)*5;return Math.round(n*[1,1.5,2][S.diff||0])}
+function skHud(){const e=$('skull');if(!e)return;e.hidden=!S||S.map===0;if(e.hidden)return;const p=S.skShown??skPend();e.innerHTML=`<img class="hi" src="art/v/tp-coin.webp" alt="Calaveras">${P.sk}${p?`<small class="skp">+${p}</small>`:''}`;e.title='Calaveras para el Árbol del Manco: las que tienes y las que llevas ganadas en esta partida'}
 const fuseGain=b=>(FUSEL[b.g]||1)+Math.max(0,(b.lvl||1)-1);
 function absorb(a,b){a.lvl+=fuseGain(b);sfx('fuse',0,0);{const p=upos(a);puff(p.x,p.y-10,18,{k:'spark',sp:160,up:120,g:120,r:2.5,t:.7,c:'125,255,176'})}const mk=CL[b.c].mark,slots=GR[a.g].s;disc('mark',mk);
  if(a.marks[mk])a.marks[mk]=Math.min(5,a.marks[mk]+1);else if(Object.keys(a.marks).length<slots)a.marks[mk]=1;else a.lvl+=1;
@@ -1143,7 +1147,7 @@ function render2(){const M=MAPS[S.map];
  $('fight').disabled=S.phase!=='prep'||S.spinning||!nb||over();$('fight').textContent=!nb?'Tira primero':over()?'Fusiona primero':'¡A pelear!';$('fight2').disabled=$('fight').disabled;$('fight2').textContent=$('fight').textContent;alignNuds();
  $('info').innerHTML=`${IMG('ui-unidades')}<b class="${over()?'bad':''}">${S.units.length}/${S.cap}</b>`;
  $('wave').textContent=`${M.n.split(' · ')[1]} · ${DIFF[S.diff].n} · Oleada ${S.wave}/${M.waves}`+(S.wave===M.duel?' · DUELO':S.wave===M.boss?' · JEFE':'');
- $('gold').innerHTML=`<img class="hi" src="${ICON.oro}" alt="Oro">${S.gold}`;$('silver').innerHTML=`<img class="hi" src="${ICON.plata}" alt="Plata">${S.silv0??S.silver}`;$('lives').innerHTML=`<img class="hi" src="${ICON.vidas}" alt="Vidas">${S.lives}`;
+ skHud();$('gold').innerHTML=`<img class="hi" src="${ICON.oro}" alt="Oro">${S.gold}`;$('silver').innerHTML=`<img class="hi" src="${ICON.plata}" alt="Plata">${S.silv0??S.silver}`;$('lives').innerHTML=`<img class="hi" src="${ICON.vidas}" alt="Vidas">${S.lives}`;
  $('next').innerHTML=S.wave<M.duel?`${IMG('ui-duelo')}Duelo en ${M.duel-S.wave}`:M.boss&&S.wave<M.boss?`${IMG('ui-jefe')}Jefe en ${M.boss-S.wave}`:'';
  const bc=bandCount();$('syn').innerHTML=Object.keys(bc).map(k=>`<span style="border-color:${BANDS[k].c};opacity:${bc[k]>=2?1:.55}">${bdIcon(k)}${BANDS[k].n} ${bc[k]}/${bc[k]>=4?4:bc[k]>=2?4:2}${bc[k]>=2?': '+BANDS[k].d[bc[k]>=4?1:0]:''}</span>`).join('')}
 let PAUSED=false;
