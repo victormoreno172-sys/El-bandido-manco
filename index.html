@@ -581,7 +581,7 @@ const CL={
 const MARK={placa:['Placa','+4% armadura por nivel'],espuelas:['Espuelas','+6% movimiento y +4% ataque por nivel'],filo:['Filo','+4% crítico por nivel'],mandibula:['Mandíbula de hierro','+3% prob. de aturdir por nivel'],
  punteria:['Puntería','+6% alcance por nivel'],mira:['Mira','+8% daño a jefes por nivel'],polvora:['Pólvora','los que mata explotan'],perdigon:['Perdigón','empuja al golpear'],vendas:['Vendas','regenera vida'],naipe:['Naipe marcado','+3 oro por oleada y nivel']};
 const TRAITS=[['+15% vida',u=>u.hp*=1.15],['+15% ataque',u=>u.atk*=1.15],['+8% vel. ataque',u=>u.aps*=1.08],['+10% crítico',u=>u.crit+=.1],['+10% movimiento',u=>u.mv*=1.1],['+10% armadura',u=>u.arm+=.1]];
-const GR=[{k:'com',n:'Común',p:.68,m:1,s:1,c:'#bbb'},{k:'poco',n:'Poco común',p:.20,m:1.15,s:2,c:'#7dd36b'},{k:'raro',n:'Raro',p:.08,m:1.3,s:3,c:'#5aa0ff'},{k:'epi',n:'Épico',p:.03,m:1.55,s:4,c:'#c77dff'},{k:'leg',n:'Legendario',p:.01,m:1.85,s:5,c:'#ffb020'},{k:'mito',n:'Leyenda del Oeste',p:0,m:2.6,s:5,c:'#ff4fd8'}];
+const GR=[{k:'com',n:'Común',p:.72,m:1,s:1,c:'#bbb'},{k:'poco',n:'Poco común',p:.21,m:1.15,s:2,c:'#7dd36b'},{k:'raro',n:'Raro',p:.05,m:1.3,s:3,c:'#5aa0ff'},{k:'epi',n:'Épico',p:.019,m:1.55,s:4,c:'#c77dff'},{k:'leg',n:'Legendario',p:.001,m:1.85,s:5,c:'#ffb020'},{k:'mito',n:'Leyenda del Oeste',p:0,m:2.6,s:5,c:'#ff4fd8'}];
 const ENE={
  coy:{e:'💀',n:'Coyote esqueleto',hp:40,atk:6,aps:1,mv:4,rng:1,arm:0},
  bui:{e:'🦅',n:'Buitre',hp:26,atk:5,aps:1.2,mv:5,rng:1,arm:0,fly:1},
@@ -1026,15 +1026,16 @@ function amulet(after){$('pick').classList.remove('shopm');let opts=[];const poo
  $('pickX').innerHTML=`Cambiar opciones (2 ${IMG('ui-plata')} · tienes ${S.silver})`;$('pickX').disabled=S.silver<2;$('pickX').onclick=()=>{if(S.silver<2)return;S.silver-=2;amulet(after)};
  $('pick').classList.add('on')}
 // ---------- fusión, ascenso, ficha ----------
-const FUSEL=[1,1,2,3,4,5];
-function absorb(a,b){a.lvl+=FUSEL[b.g]||1;sfx('fuse',0,0);{const p=upos(a);puff(p.x,p.y-10,18,{k:'spark',sp:160,up:120,g:120,r:2.5,t:.7,c:'125,255,176'})}const mk=CL[b.c].mark,slots=GR[a.g].s;disc('mark',mk);
+const FUSEL=[1,2,3,4,5,6];
+const fuseGain=b=>(FUSEL[b.g]||1)+Math.max(0,(b.lvl||1)-1);
+function absorb(a,b){a.lvl+=fuseGain(b);sfx('fuse',0,0);{const p=upos(a);puff(p.x,p.y-10,18,{k:'spark',sp:160,up:120,g:120,r:2.5,t:.7,c:'125,255,176'})}const mk=CL[b.c].mark,slots=GR[a.g].s;disc('mark',mk);
  if(a.marks[mk])a.marks[mk]=Math.min(5,a.marks[mk]+1);else if(Object.keys(a.marks).length<slots)a.marks[mk]=1;else a.lvl+=1;
  for(const k in b.marks)if(a.marks[k])a.marks[k]=Math.min(5,a.marks[k]+1);
  S.units=S.units.filter(x=>x!==b);toast(`${name(a)} absorbe a ${name(b)}: nivel ${a.lvl} · ${MARK[mk][0]}`);checkPromo(a);render();tutStep()}
 function confirmFuse(a,b){$('pick').classList.remove('shopm');const mk=CL[b.c].mark,slots=GR[a.g].s,has=a.marks[mk],n=Object.keys(a.marks).length;
  const mtxt=has?`${MARK[mk][0]} sube a nivel ${Math.min(5,has+1)}`:n<slots?`Nueva marca: ${MARK[mk][0]} I (${MARK[mk][1]})`:`Sin huecos libres: +1 nivel extra en su lugar`;
  $('pickT').textContent=`${CL[a.c].e} ${name(a)} absorbe a ${CL[b.c].e} ${name(b)}`;$('pickS').textContent=`${name(b)} desaparece.`;
- const gl=FUSEL[b.g]||1;$('pickO').innerHTML=`<div class="row"><span>Nivel</span><b>${a.lvl} → ${a.lvl+gl+(!has&&n>=slots?1:0)} (${gl>1?`${GR[b.g].n}: +${gl} niveles · `:''}+12% vida y ataque por nivel)</b></div><div class="row"><span>Marca</span><b style="text-align:right">${mtxt}</b></div>${a.star===1&&a.lvl+gl>=5?'<p class="tag">¡Llegará a nivel 5 y podrá ascender!</p>':''}<button class="big" id="doFuse">Fusionar</button>`;
+ const gl=fuseGain(b);$('pickO').innerHTML=`<div class="row"><span>Nivel</span><b>${a.lvl} → ${a.lvl+gl+(!has&&n>=slots?1:0)} (${gl>1?`${GR[b.g].n} ${b.lvl>1?'de nivel '+b.lvl:''}: +${gl} niveles · `:''}+12% vida y ataque por nivel)</b></div><div class="row"><span>Marca</span><b style="text-align:right">${mtxt}</b></div>${a.star===1&&a.lvl+gl>=5?'<p class="tag">¡Llegará a nivel 5 y podrá ascender!</p>':''}<button class="big" id="doFuse">Fusionar</button>`;
  $('doFuse').onclick=()=>{$('pick').classList.remove('on');absorb(a,b)};
  $('pickX').textContent='Cancelar';$('pickX').disabled=false;$('pickX').onclick=()=>{$('pick').classList.remove('on');render()};$('pick').classList.add('on')}
 function checkPromo(u){if(u.star===1&&u.lvl>=5)promo(u);else if(u.star===2&&u.lvl>=12)promo(u)}
@@ -1184,7 +1185,7 @@ $('bookClose').addEventListener('click',()=>$('book').classList.remove('on'));
 $('shopBtn').addEventListener('click',()=>{if(S&&S.phase==='prep')shop()});
 $('speed').addEventListener('click',()=>{speed=speed===1?2:1;$('speed').innerHTML=IMG('ic-vel','ib')+'×'+speed});$('speed').innerHTML=IMG('ic-vel','ib')+'×1';
 try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}
-window.__G={get S(){return S},absorb,start,P,pull,canPull,over,fight};
+window.__G={get S(){return S},absorb,start,P,pull,canPull,over,fight,GR};
 // ================= JUGO: sonido, partículas, animaciones =================
 // --- Sonido sintetizado (no necesita archivos) + música opcional art/musica.mp3 ---
 const SND={ctx:null,out:null,noise:null,on:P.snd!==0,last:{},mus:null};
