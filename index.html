@@ -503,6 +503,34 @@ label.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px
 .tb{max-width:300px}
 </style>
 <style>.panel:not(#book .panel){border-image-source:url(art/v/ui-panel2.webp)!important;border-image-slice:82 fill!important;border-image-repeat:stretch!important}</style>
+<style>
+/* ===== interfaz a medida (sin estirar) ===== */
+.panel:not(#book .panel){border:20px solid transparent!important;border-image:url(art/v/ui2-marco.webp) 205 fill / 52px stretch!important;background:none!important}
+.mapb{border:6px solid transparent!important;border-image:url(art/v/ui2-fila.webp) 120 fill / 26px stretch!important;background:none!important;border-radius:0!important}
+.big,.sec,.dchip,#fight,#fight2{border-image-source:url(art/v/ui2-madera-m.webp)!important;border-image-slice:58 fill!important;border-image-width:13px!important}
+.tb{border-image-source:url(art/v/ui2-madera-l.webp)!important;border-image-slice:58 fill!important;border-image-width:13px!important}
+.sec,.dchip.d1{border-image-source:url(art/v/ui2-hierro-m.webp)!important}
+.tb.main{border-image-source:url(art/v/ui2-rojo-l.webp)!important;border-image-slice:78 fill!important;border-image-width:18px!important}
+.dchip.d2,#fight,#fight2{border-image-source:url(art/v/ui2-rojo-m.webp)!important;border-image-slice:78 fill!important;border-image-width:15px!important}
+.dchip{border-image-width:10px!important}.dchip.d2{border-image-width:11px!important}
+/* pestañas */
+.trTab,#bookTabs button{border:0!important;border-radius:0!important;background:none!important;border-style:solid!important;border-color:transparent!important;border-image:url(art/v/ui2-tab.webp) 70 75 40 75 fill / 10px 11px 6px 11px stretch!important;color:#3a2410!important;text-shadow:0 1px 0 #fff6}
+.trTab.on,#bookTabs button.on{border-image:url(art/v/ui2-tabon.webp) 80 85 50 85 fill / 11px 12px 7px 12px stretch!important;color:#2a1a08!important}
+/* contadores de arriba */
+#hud .st,#hud #info,#trSk{border-style:solid!important;border-color:transparent!important;border-width:0!important;border-radius:0!important;background:none!important;border-image:url(art/v/ui2-pill-violeta.webp) 40 100 fill / 7px 17px stretch!important;padding:2px 14px 2px 8px!important}
+#hud #gold,#trSk{border-image:url(art/v/ui2-pill-madera.webp) 40 105 fill / 8px 18px stretch!important;color:#ffd84a!important}
+/* botones redondos */
+#trZ button,#trClose,.tiX{border:0!important;border-radius:50%!important;background:url(art/v/ui2-r-laton.webp) center/contain no-repeat!important;box-shadow:none!important;color:#ffd84a!important;text-shadow:0 1px 2px #000}
+#trClose,.tiX{background-image:url(art/v/ui2-r-rojo.webp)!important;color:#fff3d6!important}
+#trReset{border:0!important;border-radius:0!important;background:none!important;border-style:solid!important;border-color:transparent!important;border-image:url(art/v/ui2-hierro-s.webp) 58 fill / 10px stretch!important}
+/* cartel del Manco */
+#spB{background:none!important;border:0!important;border-radius:0!important;border-style:solid!important;border-color:transparent!important;border-image:url(art/v/ui2-cartel.webp) 95 fill / 20px stretch!important;color:#3a2410!important;padding:14px 18px!important;box-shadow:none!important;filter:drop-shadow(0 6px 10px #000a)}
+#spB b{color:#8a2c10!important}
+#spB::after{content:'';position:absolute;left:var(--tx,50%);width:22px;height:26px;margin-left:-11px;background:url(art/v/ui2-cola.webp) center/contain no-repeat;display:none}
+#spB[data-t="down"]::after{display:block;top:100%;margin-top:-4px}
+#spB[data-t="up"]::after{display:block;bottom:100%;margin-bottom:-4px;transform:rotate(180deg)}
+#spOk{border:0!important;border-style:solid!important;border-color:transparent!important;border-image:url(art/v/ui2-rojo-m.webp) 78 fill / 12px stretch!important;background:none!important;color:#fff3d6!important;text-shadow:0 1px 0 #000a}
+</style>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -1374,7 +1402,8 @@ function spDraw(){const o=$('spot');if(!o)return;if(!SP.on){o.classList.remove('
   if(sp.below>=bh+10){y=r.y+r.h+8;x=cx0-bw/2}else if(sp.above>=bh+10){y=r.y-bh-8;x=cx0-bw/2}else if(sp.left>=bw+10){x=r.x-bw-8;y=r.y+r.h/2-bh/2}else if(sp.right>=bw+10){x=r.x+r.w+8;y=r.y+r.h/2-bh/2}
   // que no tape otro hueco
   for(const q of rs.slice(1))if(x<q.x+q.w&&x+bw>q.x&&y<q.y+q.h&&y+bh>q.y){y=Math.max(6,Math.min(H0-bh-6,q.y-bh-8))}}
- B.style.left=Math.max(6,Math.min(W0-bw-6,x))+'px';B.style.top=Math.max(6,Math.min(H0-bh-6,y))+'px';o.classList.add('on')}
+ const L=Math.max(6,Math.min(W0-bw-6,x)),T=Math.max(6,Math.min(H0-bh-6,y));B.style.left=L+'px';B.style.top=T+'px';
+ let tl='';if(rs.length){const r=rs[0];if(T>=r.y+r.h-2)tl='up';else if(T+bh<=r.y+2)tl='down';B.style.setProperty('--tx',Math.max(18,Math.min(bw-18,r.x+r.w/2-L))+'px')}B.dataset.t=tl;o.classList.add('on')}
 (function spLoop(){if(SP.on)spDraw();requestAnimationFrame(spLoop)})();
 $('spB').addEventListener('click',e=>{if(!e.target.closest('#spOk'))return;const cb=SP.cb;spot('');cb&&cb()});
 // primeros pasos: del menú al tutorial
