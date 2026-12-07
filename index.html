@@ -1027,14 +1027,14 @@ function amulet(after){$('pick').classList.remove('shopm');let opts=[];const poo
  $('pick').classList.add('on')}
 // ---------- fusión, ascenso, ficha ----------
 const FUSEL=[1,1,2,3,4,5];
-function absorb(a,b){a.lvl+=FUSEL[b.g]||1;if(b.g>a.g)a.g=b.g;sfx('fuse',0,0);{const p=upos(a);puff(p.x,p.y-10,18,{k:'spark',sp:160,up:120,g:120,r:2.5,t:.7,c:'125,255,176'})}const mk=CL[b.c].mark,slots=GR[a.g].s;disc('mark',mk);
+function absorb(a,b){a.lvl+=FUSEL[b.g]||1;sfx('fuse',0,0);{const p=upos(a);puff(p.x,p.y-10,18,{k:'spark',sp:160,up:120,g:120,r:2.5,t:.7,c:'125,255,176'})}const mk=CL[b.c].mark,slots=GR[a.g].s;disc('mark',mk);
  if(a.marks[mk])a.marks[mk]=Math.min(5,a.marks[mk]+1);else if(Object.keys(a.marks).length<slots)a.marks[mk]=1;else a.lvl+=1;
  for(const k in b.marks)if(a.marks[k])a.marks[k]=Math.min(5,a.marks[k]+1);
  S.units=S.units.filter(x=>x!==b);toast(`${name(a)} absorbe a ${name(b)}: nivel ${a.lvl} · ${MARK[mk][0]}`);checkPromo(a);render();tutStep()}
 function confirmFuse(a,b){$('pick').classList.remove('shopm');const mk=CL[b.c].mark,slots=GR[a.g].s,has=a.marks[mk],n=Object.keys(a.marks).length;
  const mtxt=has?`${MARK[mk][0]} sube a nivel ${Math.min(5,has+1)}`:n<slots?`Nueva marca: ${MARK[mk][0]} I (${MARK[mk][1]})`:`Sin huecos libres: +1 nivel extra en su lugar`;
  $('pickT').textContent=`${CL[a.c].e} ${name(a)} absorbe a ${CL[b.c].e} ${name(b)}`;$('pickS').textContent=`${name(b)} desaparece.`;
- const gl=FUSEL[b.g]||1;$('pickO').innerHTML=`<div class="row"><span>Nivel</span><b>${a.lvl} → ${a.lvl+gl+(!has&&n>=slots?1:0)} (${gl>1?`${GR[b.g].n}: +${gl} niveles · `:''}+12% vida y ataque por nivel)</b></div>${b.g>a.g?`<div class="row"><span>Rareza</span><b style="color:${GR[b.g].c}">Pasa a ${GR[b.g].n}</b></div>`:''}<div class="row"><span>Marca</span><b style="text-align:right">${mtxt}</b></div>${a.star===1&&a.lvl+gl>=5?'<p class="tag">¡Llegará a nivel 5 y podrá ascender!</p>':''}<button class="big" id="doFuse">Fusionar</button>`;
+ const gl=FUSEL[b.g]||1;$('pickO').innerHTML=`<div class="row"><span>Nivel</span><b>${a.lvl} → ${a.lvl+gl+(!has&&n>=slots?1:0)} (${gl>1?`${GR[b.g].n}: +${gl} niveles · `:''}+12% vida y ataque por nivel)</b></div><div class="row"><span>Marca</span><b style="text-align:right">${mtxt}</b></div>${a.star===1&&a.lvl+gl>=5?'<p class="tag">¡Llegará a nivel 5 y podrá ascender!</p>':''}<button class="big" id="doFuse">Fusionar</button>`;
  $('doFuse').onclick=()=>{$('pick').classList.remove('on');absorb(a,b)};
  $('pickX').textContent='Cancelar';$('pickX').disabled=false;$('pickX').onclick=()=>{$('pick').classList.remove('on');render()};$('pick').classList.add('on')}
 function checkPromo(u){if(u.star===1&&u.lvl>=5)promo(u);else if(u.star===2&&u.lvl>=12)promo(u)}
@@ -1113,7 +1113,7 @@ function paint(){
  S.units.forEach(u=>{if(S.phase==='battle'&&(u.zone!=='field'||u.hp<=0))return;let p=S.phase==='battle'?u:upos(u);if(drag&&drag.u===u)p={x:drag.x,y:drag.y};
   if(u.born&&S.phase!=='battle'&&!(drag&&drag.u===u)){const k=(performance.now()-u.born)/800;if(k<1){const P0=PORTAL(),e=k*k*(3-2*k);p={x:P0.x+(p.x-P0.x)*e,y:P0.y+(p.y-P0.y)*e}}}
   const sp=sprOf(u),im=sp&&pose(sp,u);
-  if(im&&ok(im)){const h=Math.max(44,H*.17)*(u.c==='jinete'?1.15:1)*(im._hs||1),w=h*im.naturalWidth/im.naturalHeight;cx.strokeStyle=GR[u.g].c;cx.lineWidth=u.g?3:1.5;cx.fillStyle='#0006';cx.beginPath();cx.ellipse(p.x,p.y+14,w*.42,6,0,0,7);cx.fill();cx.stroke();drawAnim(im,p.x,p.y+16,w,h,u,1,p)}
+  if(im&&ok(im)){const h=Math.max(44,H*.17)*(u.c==='jinete'?1.15:1)*(im._hs||1),w=h*im.naturalWidth/im.naturalHeight;cx.fillStyle='#0004';cx.beginPath();cx.ellipse(p.x,p.y+14,w*.3,4,0,0,7);cx.fill();u.olc=GR[u.g].c;drawAnim(im,p.x,p.y+16,w,h,u,1,p)}
   else{cx.fillStyle='#000a';cx.beginPath();cx.arc(p.x,p.y,20,0,7);cx.fill();cx.strokeStyle=GR[u.g].c;cx.lineWidth=u.g?3:1.5;cx.stroke();cx.font='22px serif';cx.fillStyle='#fff';cx.fillText(CL[u.c].e,p.x,p.y+1)}
   if(u.br>=0){const bk=CL[u.c].br[u.br].band,bi=BDI[bk];if(bi&&ok(bi))cx.drawImage(bi,p.x+10,p.y-26,16,16);else{cx.fillStyle=BANDS[bk].c;cx.beginPath();cx.arc(p.x+14,p.y-14,4.5,0,7);cx.fill()}}{const y=p.y+27;if(ok(ART.lvl))cx.drawImage(ART.lvl,p.x-24,y-8,16,16);cx.font='bold 10px "Roboto Condensed",sans-serif';cx.lineWidth=3;cx.strokeStyle='#000c';const t=u.lvl+' '+'★'.repeat(u.star);cx.textAlign='left';cx.strokeText(t,p.x-6,y);cx.fillStyle='#ffd84a';cx.fillText(t,p.x-6,y);cx.textAlign='center'}
   {const top=p.y+16-Math.max(44,H*.17)*(u.c==='jinete'?1.15:1)-9,hp=S.phase==='battle'&&u.s?u.hp/u.s.hp:1;bar2(p.x,top,40,hp,hp>.5?'#5fe08a':hp>.25?'#ffd84a':'#e0503a');if(u.shield>0&&u.s)bar(p.x,top-5,40,u.shield/u.s.hp,'#e8f0ff');if(S.phase==='battle'&&u.s&&u.s.ult)bar(p.x,top+6,40,1-u.ucd/u.s.cd,'#3fa2ff')}
@@ -1265,7 +1265,16 @@ function drawAnim(im,x,fy,w,h,o,side,pp){const now=performance.now(),n=now/1000;
  const at=(now-(o.atkAt||0))/1000;if(at<.2){const k=Math.sin(at/.2*Math.PI);dx=side*k*w*.13;sx*=1+k*.08;sy*=1-k*.06;rot+=side*k*.05}
  const ht=(now-(o.hurtAt||0))/1000;if(ht<.16)dx-=side*(1-ht/.16)*5;
  if(o.born&&S.phase!=='battle'){const bt=(now-o.born)/1000-.8;if(bt>=0&&bt<.32){const k=Math.sin(bt/.32*Math.PI);sy*=1-.22*k;sx*=1+.16*k;if(!o.landed){o.landed=1;puff(x,fy,8,{sp:90,up:20,r:4,t:.5,c:'200,170,130',g:-10})}}}
- cx.save();cx.translate(x+dx,fy+dy);cx.rotate(rot);cx.scale(sx*flip,sy);if(ht<.11)cx.filter='brightness(2.4) saturate(.4)';cx.drawImage(im,-w/2,-h,w,h);cx.restore()}
+ cx.save();cx.translate(x+dx,fy+dy);cx.rotate(rot);cx.scale(sx*flip,sy);
+ if(o.olc){const oc=outl(im,o.olc),k=w/im.naturalWidth,pp=oc._p*k;cx.globalAlpha=o.olc==='#bbb'?.55:1;cx.drawImage(oc,-w/2-pp,-h-pp,w+2*pp,h+2*pp);cx.globalAlpha=1}
+ if(ht<.11)cx.filter='brightness(2.4) saturate(.4)';cx.drawImage(im,-w/2,-h,w,h);cx.restore()}
+// contorno fino y brillante del color de la rareza (se prepara una vez por imagen y color)
+const OLC=new Map();
+function outl(im,c){const key=im.src+'|'+c;let o=OLC.get(key);if(o)return o;const nw=im.naturalWidth,nh=im.naturalHeight,r=Math.max(3,Math.round(nh*.018)),p=r*4;
+ const mk=()=>{const v=document.createElement('canvas');v.width=nw+2*p;v.height=nh+2*p;return v};
+ const a=mk(),ga=a.getContext('2d');for(let i=0;i<16;i++)ga.drawImage(im,p+Math.cos(i/16*6.283)*r,p+Math.sin(i/16*6.283)*r);ga.globalCompositeOperation='source-in';ga.fillStyle=c;ga.fillRect(0,0,a.width,a.height);
+ o=mk();const go=o.getContext('2d');go.filter=`blur(${r*1.2}px)`;go.globalAlpha=.9;go.drawImage(a,0,0);go.filter='none';go.globalAlpha=1;go.drawImage(a,0,0);
+ go.globalCompositeOperation='destination-out';go.drawImage(im,p,p);o._p=p;OLC.set(key,o);return o}
 
 // --- Muertes: el cuerpo cae, se desvanece y suelta humo (y monedas si es enemigo) ---
 const DEAD=[];let DEADH=1;
