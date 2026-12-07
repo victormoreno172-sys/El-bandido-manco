@@ -574,6 +574,7 @@ label.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px
 </style>
 <style>.lvStart{position:absolute;width:clamp(30px,10dvh,46px);transform:translate(-50%,-75%);pointer-events:none;filter:drop-shadow(0 3px 4px #000a)}</style>
 <style>#lvMap{top:auto!important;bottom:0!important;transform:translateX(-50%)!important}</style>
+<style>.se.vac{display:block;width:100%;height:100%;opacity:.0}</style>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -843,10 +844,11 @@ function start(map,sel,lv){if(SP.key==='first')spot('');
  skin(map);metaStart();prep();metaAfter()}
 function metaStart(){if(S.map===0)return;S.gold+=40*TL('banco-1');S.silver+=2*TL('tienda-1');S.lives+=TL('banco-6')-(TL('banco-9')?1:0);S.cap+=TL('cuadrilla-4');S.baseNud+=TL('maquina-2')+TL('maquina-8');S.luck=1+.15*TL('maquina-3');S.gHp*=1+.04*TL('cuadrilla-1');S.gAtk*=1+.04*TL('cuadrilla-2')}
 function metaAfter(){if(S.map===0)return;if(TL('cuadrilla-7')){const u=mkUnit(rnd(S.sel),1);place(u);setTimeout(()=>toast('Veterano: '+CL[u.c].n+' se une a la cuadrilla'),400)}if(TL('tienda-5a'))setTimeout(()=>{if(S&&S.phase==='prep')amulet()},700);render()}
-function sym(){if(Math.random()<S.wild)return 'wild';const ks=S.sel,ws=ks.map(k=>CL[k].w*(S.wb[k]||1)),t=ws.reduce((a,b)=>a+b,0);let r=Math.random()*t;for(let i=0;i<ks.length;i++){r-=ws[i];if(r<0)return ks[i]}return ks[0]}
+function sym(){if(Math.random()<S.wild)return 'wild';if(S.map>0&&!S.tut&&Math.random()<BLANK)return 'vacio';const ks=S.sel,ws=ks.map(k=>CL[k].w*(S.wb[k]||1)),t=ws.reduce((a,b)=>a+b,0);let r=Math.random()*t;for(let i=0;i<ks.length;i++){r-=ws[i];if(r<0)return ks[i]}return ks[0]}
 const SE=s=>s==='wild'?'✋':CL[s].e;
+const BLANK=.18;// casillas vacías: no dan personaje
 const SYMI={ayudante:1,jinete:1,pistolero:1,dinamitero:1,navajero:1,cazabufalos:1,wild:1};
-const SI=s=>SYMI[s]?`<img src="art/v/sym-${s}.webp" alt="">`:`<span class="se">${SE(s)}</span>`;
+const SI=s=>s==='vacio'?'<span class="se vac"></span>':SYMI[s]?`<img src="art/v/sym-${s}.webp" alt="">`:`<span class="se">${SE(s)}</span>`;
 function gradeP(){const L=S.luck;return [GR[0].p-(L-1)*.04,GR[1].p,GR[2].p,GR[3].p*L,GR[4].p*L]}
 const probTxt=g=>g===5?'solo con bote':(Math.round(gradeP()[g]*1000)/10+'%').replace('.',',');
 // tiradas por oleada: en el tutorial se dosifican para aprender paso a paso
@@ -861,7 +863,7 @@ function place(u){u.born=performance.now();disc('cls',u.c);const P0=PORTAL();if(
  let best={x:.3,y:.65},bd=-1;const xs=CL[u.c].rng>2?[.12,.2,.28]:[.32,.4,.24];
  for(const x of xs)for(const y of [.64,.7,.76,.82,.88]){const d=Math.min(9,...board().map(o=>Math.hypot((o.px-x)*W/H,o.py-y)));if(d>bd){bd=d;best={x,y}}}
  Object.assign(u,{zone:'field',px:best.x,py:best.y});S.units.push(u);if(over()){toast('¡Te pasas del límite! Fusiona para seguir');setTimeout(()=>face('😠',2500),300)}}
-function wins(g){const out=[];LINES.forEach((L,i)=>{const s=L.map(([c,r])=>g[c][r]),nw=s.filter(x=>x!=='wild');if(nw.length&&nw.every(x=>x===nw[0]))out.push({i,s:nw[0],L})});return out}
+function wins(g){const out=[];LINES.forEach((L,i)=>{const s=L.map(([c,r])=>g[c][r]),nw=s.filter(x=>x!=='wild');if(!s.includes('vacio')&&nw.length&&nw.every(x=>x===nw[0]))out.push({i,s:nw[0],L})});return out}
 function resolve(){
  const w=wins(S.grid),now=new Set(w.map(x=>x.i+':'+x.s));const got=[];
  for(const x of w){if(S.prevWins.has(x.i+':'+x.s))continue;const u=mkUnit(x.s,grade());place(u);got.push(u)}
@@ -884,7 +886,7 @@ function pull(){
  let ng=forced()||[0,1,2].map(()=>[sym(),sym(),sym()]);
  let jack=false;
  if(!S.tut&&Math.random()<.001+.004*TL('maquina-7')){const k=rnd(S.sel);ng=[0,1,2].map(()=>[k,k,k]);jack=true}
- else if(!S.tut&&!wins(ng).length&&(S.total===1||(TL('maquina-9')&&S.spins===1)||(S.wave<=2&&S.dry>=2)||(S.diff===0&&(S.spins===1||S.dry>=2))||(S.diff===1&&S.dry>=2)||(S.diff===2&&S.dry>=3))){const f=rnd(S.sel),L=rnd(LINES);for(const [c,r] of L)ng[c][r]=f}
+ else if(!S.tut&&!wins(ng).length&&(S.total===1||(TL('maquina-9')&&S.spins===1)||S.dry>=2||(S.wave<=3&&S.spins===1))){const f=rnd(S.sel),L=rnd(LINES);for(const [c,r] of L)ng[c][r]=f}
  S.dry=wins(ng).length?0:S.dry+1;
  [0,1,2].forEach(c=>setTimeout(()=>{const col=document.querySelectorAll('#reels .col')[c];if(col){col.classList.remove('spin');col.classList.add('land')}sfx('stop',0,0);for(let r=0;r<3;r++){const e=$('c'+c+r);if(e){e.dataset.s=1;e.innerHTML=SI(ng[c][r])}}},280+c*170));
  setTimeout(()=>{clearInterval(iv);if(!S)return;S.grid=ng;S.spinning=false;S.prevWins=new Set();render();{const wn=wins(ng).length;if(jack){sfx('jack',0,0);banner('¡BOTE!',1,1)}else if(wn)setTimeout(()=>sfx('win',wn,0),60)}
@@ -920,12 +922,12 @@ function bandCount(){const c={},seen=new Set();for(const k of S.items){const f=I
 function bandTier(){const c=bandCount(),t={};for(const k in c)t[k]=c[k]>=4?2:c[k]>=2?1:0;return t}
 // ---------- oleada ----------
 function makeWave(){
- const M=S.M,D=DIFF[0],w=S.wave,L=S.lv||1,lvl=S.map>0,LF=lvl?(1+(L-1)*.008*w)*(L>=2?1.15:1):1,k=M.k*(1+.1*(w-1)+(lvl?.03*Math.max(0,w-10)**2:0))*LF;
+ const M=S.M,D=DIFF[0],w=S.wave,L=S.lv||1,lvl=S.map>0,LF=lvl?(1+(L-1)*.008*w)*(L>=2?1.15:1):1,k=M.k*(1+.1*(w-1)+(lvl?.03*Math.max(0,w-10)**2:0))*LF*(lvl?.85:1);
  let list;
  if(!lvl)list=(M.plan[w]||M.plan[M.waves]).slice();
  else{const p=Math.max(1,Math.min(10,Math.round(w*10/M.waves)));list=(M.plan[p]||M.plan[10]).filter(t=>!ENE[t].boss);
   if(list.length>=6)list=list.filter((t,i)=>i%3!==2);
-  if(L>=3&&w>=3&&list.length)list.push(rnd(list));
+  if(L>=3&&w>=5&&list.length)list.push(rnd(list));
   const mi=M.minis.indexOf(w);if(mi===0)list.push(S.map===1?'duel1':'duel2');else if(mi>0)list.push(CHAMP[S.map][(mi-1)%2]);
   if(w===M.boss){list.push(S.map===1?'boss1':'boss2');if(L>=10)list.push(CHAMP[S.map][0])}}
  const cols={front:[],back:[],boss:[]};for(const t of list)(ENE[t].boss?cols.boss:ENE[t].rng>2?cols.back:cols.front).push(t);
@@ -1266,7 +1268,7 @@ $('fuse').addEventListener('click',()=>{if(!S||S.phase!=='prep')return;S.fuse=!S
 $('inv').addEventListener('click',e=>{const a=e.target.closest('[data-am]');if(a&&S){const A=AMU.find(x=>x.n===a.dataset.am);if(A)toast(`${A.n}: ${A.d}`);return}const b=e.target.closest('[data-it]');if(!b||!S)return;const k=S.items[+b.dataset.it];toast(`${ITEMS[k][0]} ${ITEMS[k][1]}: ${ITEMS[k][2]} · ${ITFOR(k)}`)});
 $('odds').addEventListener('click',()=>{if(!S)return;const ps=gradeP(),ws=S.sel.map(k=>CL[k].w*(S.wb[k]||1)),t=ws.reduce((a,b)=>a+b,0);
  $('unitP').innerHTML=`<h2>Probabilidades ahora</h2><p class="tag">Con tus amuletos y la máquina de esta partida.</p><p class="tag" style="margin:8px 0 2px">Calidad de cada unidad</p>${GR.slice(0,5).map((g,i)=>`<div class="row"><span style="color:${g.c}">${g.n}</span><b>${(Math.round(ps[i]*1000)/10+'').replace('.',',')} %</b></div>`).join('')}<div class="row"><span style="color:${GR[5].c}">Leyenda del Oeste</span><b>solo con bote (0,1 % por tirada)</b></div>
- <p class="tag" style="margin:8px 0 2px">Cada casilla de la máquina</p>${S.sel.map((k,i)=>`<div class="row"><span>${CL[k].e} ${CL[k].n}</span><b>${(Math.round(ws[i]/t*(1-S.wild)*1000)/10+'').replace('.',',')} %</b></div>`).join('')}${S.wild?`<div class="row"><span>✋ Comodín</span><b>${Math.round(S.wild*100)} %</b></div>`:''}<button class="big" id="closeU">Cerrar</button>`;
+ <p class="tag" style="margin:8px 0 2px">Cada casilla de la máquina</p>${S.sel.map((k,i)=>`<div class="row"><span>${CL[k].e} ${CL[k].n}</span><b>${(Math.round(ws[i]/t*(1-S.wild)*(1-(S.map>0?BLANK:0))*1000)/10+'').replace('.',',')} %</b></div>`).join('')}${S.map>0?`<div class="row"><span>▫️ Vacía (no da nada)</span><b>${Math.round((1-S.wild)*BLANK*100)} %</b></div>`:''}${S.wild?`<div class="row"><span>✋ Comodín</span><b>${Math.round(S.wild*100)} %</b></div>`:''}<button class="big" id="closeU">Cerrar</button>`;
  $('unitOv').classList.add('on');$('closeU').onclick=()=>$('unitOv').classList.remove('on')});
 $('bookBtn').addEventListener('click',()=>book());
 $('bookTabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');b&&book(b.dataset.t)});
