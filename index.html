@@ -819,7 +819,7 @@ function pull(){
 }
 function nudge(c){if(!S||S.phase!=='prep'||S.spinning||S.nud<1||!S.spins)return;S.nud--;
  const top=S.tut&&S.wave===2&&c===2?'pistolero':sym();S.grid[c]=[top,S.grid[c][0],S.grid[c][1]];render();resolve();render()}
-function prep(){S.phase='prep';S.silv0=null;S.freeRe=0;if(CTL('tahur','m')&&board().some(u=>u.c==='tahur'))S.silver++;drawer(true);S.spins=0;S.fuse=false;S.shopItems=pick3();
+function prep(){S.phase='prep';S.silv0=null;DEAD.length=0;S.freeRe=0;if(CTL('tahur','m')&&board().some(u=>u.c==='tahur'))S.silver++;drawer(true);S.spins=0;S.fuse=false;S.shopItems=pick3();
 S.nud=(TL('maquina-4')?Math.min(3,S.nudLeft||0):0)+(CTL('tahur','m')&&board().some(u=>u.c==='tahur')?1:0)+S.baseNud+(S.items.includes('deck')&&S.sel.includes('tahur')?1:0)+board().filter(u=>u.c==='tahur').reduce((a,u)=>a+1+(u.f3>=0?(CL.tahur.br[u.br].f3[u.f3].mod.nud||0):0),0);
  makeWave();S.fx=[];S.shots=[];S.prevWins=new Set();render();tutStep(true);setTimeout(()=>{synTip();shopTip()},900)}
 // ---------- estadísticas ----------
@@ -1026,14 +1026,15 @@ function amulet(after){$('pick').classList.remove('shopm');let opts=[];const poo
  $('pickX').innerHTML=`Cambiar opciones (2 ${IMG('ui-plata')} · tienes ${S.silver})`;$('pickX').disabled=S.silver<2;$('pickX').onclick=()=>{if(S.silver<2)return;S.silver-=2;amulet(after)};
  $('pick').classList.add('on')}
 // ---------- fusión, ascenso, ficha ----------
-function absorb(a,b){a.lvl+=1;sfx('fuse',0,0);{const p=upos(a);puff(p.x,p.y-10,18,{k:'spark',sp:160,up:120,g:120,r:2.5,t:.7,c:'125,255,176'})}const mk=CL[b.c].mark,slots=GR[a.g].s;disc('mark',mk);
+const FUSEL=[1,1,2,3,4,5];
+function absorb(a,b){a.lvl+=FUSEL[b.g]||1;if(b.g>a.g)a.g=b.g;sfx('fuse',0,0);{const p=upos(a);puff(p.x,p.y-10,18,{k:'spark',sp:160,up:120,g:120,r:2.5,t:.7,c:'125,255,176'})}const mk=CL[b.c].mark,slots=GR[a.g].s;disc('mark',mk);
  if(a.marks[mk])a.marks[mk]=Math.min(5,a.marks[mk]+1);else if(Object.keys(a.marks).length<slots)a.marks[mk]=1;else a.lvl+=1;
  for(const k in b.marks)if(a.marks[k])a.marks[k]=Math.min(5,a.marks[k]+1);
  S.units=S.units.filter(x=>x!==b);toast(`${name(a)} absorbe a ${name(b)}: nivel ${a.lvl} · ${MARK[mk][0]}`);checkPromo(a);render();tutStep()}
 function confirmFuse(a,b){$('pick').classList.remove('shopm');const mk=CL[b.c].mark,slots=GR[a.g].s,has=a.marks[mk],n=Object.keys(a.marks).length;
  const mtxt=has?`${MARK[mk][0]} sube a nivel ${Math.min(5,has+1)}`:n<slots?`Nueva marca: ${MARK[mk][0]} I (${MARK[mk][1]})`:`Sin huecos libres: +1 nivel extra en su lugar`;
  $('pickT').textContent=`${CL[a.c].e} ${name(a)} absorbe a ${CL[b.c].e} ${name(b)}`;$('pickS').textContent=`${name(b)} desaparece.`;
- $('pickO').innerHTML=`<div class="row"><span>Nivel</span><b>${a.lvl} → ${a.lvl+1+(!has&&n>=slots?1:0)} (+12% vida y ataque)</b></div><div class="row"><span>Marca</span><b style="text-align:right">${mtxt}</b></div>${a.star===1&&a.lvl+1>=5?'<p class="tag">¡Llegará a nivel 5 y podrá ascender!</p>':''}<button class="big" id="doFuse">Fusionar</button>`;
+ const gl=FUSEL[b.g]||1;$('pickO').innerHTML=`<div class="row"><span>Nivel</span><b>${a.lvl} → ${a.lvl+gl+(!has&&n>=slots?1:0)} (${gl>1?`${GR[b.g].n}: +${gl} niveles · `:''}+12% vida y ataque por nivel)</b></div>${b.g>a.g?`<div class="row"><span>Rareza</span><b style="color:${GR[b.g].c}">Pasa a ${GR[b.g].n}</b></div>`:''}<div class="row"><span>Marca</span><b style="text-align:right">${mtxt}</b></div>${a.star===1&&a.lvl+gl>=5?'<p class="tag">¡Llegará a nivel 5 y podrá ascender!</p>':''}<button class="big" id="doFuse">Fusionar</button>`;
  $('doFuse').onclick=()=>{$('pick').classList.remove('on');absorb(a,b)};
  $('pickX').textContent='Cancelar';$('pickX').disabled=false;$('pickX').onclick=()=>{$('pick').classList.remove('on');render()};$('pick').classList.add('on')}
 function checkPromo(u){if(u.star===1&&u.lvl>=5)promo(u);else if(u.star===2&&u.lvl>=12)promo(u)}
@@ -1272,9 +1273,9 @@ function dieFx(o,isE){const sp=isE?ESPR[o.t]:sprOf(o),im=sp&&(ok(sp.hurt)?sp.hur
  DEAD.push({im,x:o.x,y:o.y,boss:o.boss,isE,t:.7,e:o.e});sfx('die',0,60);
  puff(o.x,o.y,10,{sp:70,up:50,r:5,t:.7,c:isE?'150,255,190':'220,200,170',g:-20,spread:20});
  if(isE){puff(o.x,o.y-10,o.boss?16:4,{k:'coin',sp:120,up:180,g:420,r:4,t:.8});setTimeout(()=>sfx('coin',0,60),180);if(o.boss){shake(12);vib(120)}}}
-function drawDead(){const dt=1/60;for(let i=DEAD.length-1;i>=0;i--){const d=DEAD[i];d.t-=dt;if(d.t<=0){DEAD.splice(i,1);continue}
+function drawDead(){const now=performance.now(),dt=Math.min(.05,(now-(drawDead.l||now))/1000);drawDead.l=now;for(let i=DEAD.length-1;i>=0;i--){const d=DEAD[i];d.t-=dt*2;if(d.t<=0){DEAD.splice(i,1);continue}
  const k=1-d.t/.7;if(!d.im||!ok(d.im))continue;const h=Math.max(38,H*(d.boss?.24:d.isE?.15:.17)),w=h*d.im.naturalWidth/d.im.naturalHeight,fy=d.isE?d.y+(d.boss?26:13)+2:d.y+16;
- cx.save();cx.globalAlpha=Math.max(0,1-k*1.1);cx.translate(d.x,fy);cx.rotate((d.isE?1:-1)*k*1.2);cx.filter=`grayscale(${k}) brightness(${1-k*.4})`;cx.drawImage(d.im,-w/2,-h*(1-k*.3),w,h*(1-k*.3));cx.restore()}}
+ cx.save();cx.globalAlpha=Math.max(0,1-k)*.9;cx.translate(d.x,fy-k*18);cx.scale(1-k*.25,1-k*.25);cx.drawImage(d.im,-w/2,-h,w,h);cx.restore()}}
 
 // --- Disparos: trazadoras con fogonazo ---
 function tracer(s){const L=Math.hypot(s.x2-s.x1,s.y2-s.y1)||1;
