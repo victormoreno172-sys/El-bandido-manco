@@ -187,7 +187,7 @@ label.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px
   <div class="orow"><span>Música</span><div class="rng"><input type="range" id="volM" min="0" max="100" step="5"><b id="volMv"></b></div></div>
   <div class="orow"><span>Efectos</span><div class="rng"><input type="range" id="volS" min="0" max="100" step="5"><b id="volSv"></b></div></div>
   <div class="orow"><span>Vibración</span><div class="seg" data-o="vib"><button data-v="1">Sí</button><button data-v="0">No</button></div></div>
-  <div class="orow"><span>Calidad gráfica</span><div class="seg" data-o="q"><button data-v="0">Baja</button><button data-v="1">Media</button><button data-v="2">Alta</button></div></div>
+  <div class="orow"><span>Calidad gráfica</span><div class="seg" data-o="q"><button data-v="0">Baja<small>30 FPS</small></button><button data-v="1">Media<small>60 FPS</small></button><button data-v="2">Alta<small>120 FPS</small></button></div></div>
   <div class="orow"><span>Velocidad de combate</span><div class="seg" data-o="spd"><button data-v="1">×1</button><button data-v="2">×2</button></div></div>
   <div class="orow"><span>Idioma</span><div class="seg"><button class="on">Español</button><button disabled>English (pronto)</button></div></div>
   <div id="optMenu"><label class="chk"><input type="checkbox" id="testAll"> Modo prueba: desbloquear todo</label>
@@ -483,6 +483,7 @@ label.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px
 #spB p{margin:0}#spB b{color:#ffd84a}
 #spOk{margin-top:8px;min-height:36px;padding:0 16px;border:0;border-radius:9px;background:linear-gradient(#e3b45a,#a87a2c);color:#2a1a08;font-weight:700;font-size:15px}
 </style>
+<style>.seg[data-o="q"] button{display:flex;flex-direction:column;align-items:center;line-height:1.1}.seg[data-o="q"] small{font-size:10px;opacity:.75;font-weight:400}</style>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -1091,7 +1092,8 @@ function render2(){const M=MAPS[S.map];
  $('next').innerHTML=S.wave<M.duel?`${IMG('ui-duelo')}Duelo en ${M.duel-S.wave}`:M.boss&&S.wave<M.boss?`${IMG('ui-jefe')}Jefe en ${M.boss-S.wave}`:'';
  const bc=bandCount();$('syn').innerHTML=Object.keys(bc).map(k=>`<span style="border-color:${BANDS[k].c};opacity:${bc[k]>=2?1:.55}">${bdIcon(k)}${BANDS[k].n} ${bc[k]}/${bc[k]>=4?4:bc[k]>=2?4:2}${bc[k]>=2?': '+BANDS[k].d[bc[k]>=4?1:0]:''}</span>`).join('')}
 let PAUSED=false;
-function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;if(S){if(!PAUSED)for(let i=0;i<speed;i++)upd(dt);paint();if(S&&S.phase==='battle'){$('gold').innerHTML=`<img class="hi" src="${ICON.oro}" alt="">${S.gold}`;$('silver').innerHTML=`<img class="hi" src="${ICON.plata}" alt="">${S.silv0??S.silver}`}}requestAnimationFrame(loop)}
+const FPSQ=[30,60,120];
+function loop(t){requestAnimationFrame(loop);const cap=FPSQ[P.q??2];if(last&&t-last<900/cap)return;const dt=Math.min(.05,(t-last)/1000||0);last=t;if(S){if(!PAUSED)for(let i=0;i<speed;i++)upd(dt);paint();if(S&&S.phase==='battle'){$('gold').innerHTML=`<img class="hi" src="${ICON.oro}" alt="">${S.gold}`;$('silver').innerHTML=`<img class="hi" src="${ICON.plata}" alt="">${S.silv0??S.silver}`}}}
 $('nuds').addEventListener('click',e=>{const b=e.target.closest('[data-n]');b&&nudge(+b.dataset.n)});
 // Palanca del Manco: se arrastra hacia abajo o se toca; vuelve sola
 const LV={p:1,drag:null,anim:0};
