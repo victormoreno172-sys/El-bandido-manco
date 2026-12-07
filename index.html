@@ -204,7 +204,6 @@ label.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px
   <h1>Elige mapa</h1>
   <p id="menuP"></p>
   <div id="maps"></div>
-  <p class="tag" style="margin-top:12px">Dificultad</p>
   <div class="seg" id="diff" hidden><button data-d="0">Fácil</button><button data-d="1">Normal</button><button data-d="2">Difícil</button></div>
   <button class="sec" id="menuBack">Volver al inicio</button>
 </div></div>
@@ -491,6 +490,19 @@ label.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px
 #trZ button{width:40px;height:40px;border-radius:50%;border:2px solid #e3b45a;background:#241a3ae6;color:#ffd84a;font:700 22px/1 Rye,serif;box-shadow:0 2px 6px #000a}
 #trZ[hidden]{display:none}
 </style>
+<style>
+#diff{display:none!important}
+/* botones de madera, hierro y rojo hechos a medida: las esquinas no se estiran */
+.big,.sec,.tb,.dchip,#fight,#fight2{background:none!important;border-style:solid!important;border-color:transparent!important;border-width:0!important;
+ border-image-source:url(art/v/btn-madera.webp)!important;border-image-slice:66 66 66 66 fill!important;border-image-width:13px!important;border-image-repeat:stretch!important}
+.sec,.dchip.d1{border-image-source:url(art/v/btn-hierro.webp)!important}
+.tb.main,.dchip.d2,#fight,#fight2{border-image-source:url(art/v/btn-rojo.webp)!important}
+.tb.main{border-image-width:16px!important}
+.dchip{border-image-width:10px!important}
+.big,.sec{display:block;width:auto!important;min-width:190px;max-width:min(340px,90%);margin-left:auto!important;margin-right:auto!important;padding-left:28px!important;padding-right:28px!important}
+.tb{max-width:300px}
+</style>
+<style>.panel:not(#book .panel){border-image-source:url(art/v/ui-panel2.webp)!important;border-image-slice:82 fill!important;border-image-repeat:stretch!important}</style>
 <script>
 {
 const $=id=>document.getElementById(id);
