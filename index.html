@@ -353,6 +353,23 @@ label.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px
 #shopBtn{right:auto!important;left:8px;top:16%!important}
 </style>
 <style>.ov{z-index:40}#opts{z-index:60}#unitOv{z-index:70}#toast,#banner{z-index:30}</style>
+<style>
+/* Cajón: objetos e info a la izquierda, máquina grande a la derecha */
+#machine{display:grid!important;grid-template-columns:minmax(64px,21%) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"side mach" "side nuds";gap:4px 6px!important;padding:8px 8px 8px 8px!important;align-items:center}
+#side{grid-area:side;display:flex!important;flex-direction:column!important;gap:8px;align-self:stretch;justify-content:center;grid-template-columns:none!important}
+#inv{grid-area:side;align-self:start;display:flex!important;flex-direction:column;gap:4px;padding:6px 4px!important;font-size:11px!important;text-align:center;max-height:52%;overflow:auto}
+#side{padding-top:52%}
+#inv img{width:34px;height:34px}
+#mach{grid-area:mach;left:0!important;width:auto!important;height:100%!important;max-height:100%;max-width:calc(100% - 42px);aspect-ratio:var(--ar);justify-self:center;margin:0 34px 0 0}
+#nuds{grid-area:nuds;left:0!important;width:auto!important;max-width:calc(100% - 42px);margin-right:34px;justify-self:stretch}
+#info{font-size:12px!important;text-align:center}
+#fight{min-height:0!important;height:clamp(34px,11dvh,46px)!important;font-size:clamp(13px,4dvh,16px)!important;padding:0 6px!important;width:100%}
+#mhead{background:none!important;left:18%!important;right:19%!important;top:2.5%!important;height:21%!important;padding:0 4% 0 3%!important;display:flex!important;align-items:center;justify-content:space-between;gap:4px}
+#mhead #face img{height:clamp(30px,11dvh,48px)}
+#spinInfo{font-family:Rye,serif!important;font-size:clamp(16px,6dvh,26px)!important;color:#ffd84a!important;text-shadow:0 2px 0 #5a2a08,0 0 6px #000!important;display:flex;align-items:center;gap:4px;line-height:1}
+#spinInfo b{font-weight:400}#spinInfo .sci{height:1.1em;width:auto}#spinInfo.poor{color:#ff8070!important}
+</style>
+<style>#nuds{width:calc(100% - 42px)!important;justify-self:start!important;margin:0!important}#fight{white-space:nowrap;font-size:clamp(11px,3.4dvh,14px)!important}</style>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -526,7 +543,7 @@ const sheet=n=>({idle:img('art/s/'+n+'-idle.png'),atk:img('art/s/'+n+'-atk.png')
 // sprites por clase (y por forma: clase:rama) y por enemigo
 const CH={"ayudante": {"idle": [202, 230], "walk1": [184, 230], "walk2": [176, 229], "prep": [242, 227], "atk": [262, 221], "hurt": [299, 225]}, "pistolero": {"idle": [160, 230], "walk1": [160, 230], "walk2": [159, 230], "prep": [173, 212], "atk": [355, 212], "hurt": [230, 222]}, "dinamitero": {"idle": [163, 230], "walk1": [151, 229], "walk2": [171, 227], "prep": [207, 227], "atk": [399, 226], "hurt": [297, 242]}, "jinete": {"idle": [223, 230], "walk1": [248, 228], "walk2": [299, 211], "prep": [209, 237], "atk": [281, 216], "hurt": [322, 230]}, "navajero": {"idle": [188, 230], "walk1": [188, 229], "walk2": [144, 227], "prep": [189, 205], "atk": [315, 213], "hurt": [232, 220]}, "cazabufalos": {"idle": [195, 230], "walk1": [284, 225], "walk2": [289, 225], "prep": [382, 188], "atk": [376, 185], "hurt": [339, 230]}, "ayudante-0": {"idle": [203, 230], "walk1": [186, 230], "walk2": [177, 229], "prep": [243, 227], "atk": [287, 222], "hurt": [299, 227]}, "ayudante-1": {"idle": [203, 230], "walk1": [186, 230], "walk2": [177, 230], "prep": [251, 227], "atk": [264, 222], "hurt": [299, 225]}, "jinete-0": {"idle": [223, 230], "walk1": [248, 228], "walk2": [246, 230], "prep": [226, 225], "atk": [279, 217], "hurt": [323, 230]}, "jinete-1": {"idle": [225, 230], "walk1": [243, 228], "walk2": [244, 230], "prep": [265, 225], "atk": [284, 216], "hurt": [322, 230]}, "pistolero-0": {"idle": [159, 230], "walk1": [159, 228], "walk2": [159, 227], "prep": [171, 211], "atk": [352, 211], "hurt": [227, 220]}, "pistolero-1": {"idle": [159, 230], "walk1": [158, 229], "walk2": [159, 228], "prep": [282, 212], "atk": [353, 212], "hurt": [229, 221]}, "dinamitero-0": {"idle": [111, 230], "walk1": [140, 230], "walk2": [138, 228], "prep": [198, 224], "atk": [383, 224], "hurt": [278, 224]}, "dinamitero-1": {"idle": [136, 230], "walk1": [154, 230], "walk2": [171, 230], "prep": [297, 228], "atk": [342, 221], "hurt": [296, 240]}, "navajero-0": {"idle": [145, 230], "walk1": [173, 228], "walk2": [173, 228], "prep": [236, 202], "atk": [362, 210], "hurt": [222, 224]}, "navajero-1": {"idle": [171, 230], "walk1": [149, 229], "walk2": [199, 228], "prep": [175, 219], "atk": [235, 203], "hurt": [211, 224]}, "cazabufalos-0": {"idle": [192, 230], "walk1": [273, 227], "walk2": [280, 227], "prep": [350, 188], "atk": [430, 186], "hurt": [338, 224]}, "cazabufalos-1": {"idle": [210, 230], "walk1": [301, 227], "walk2": [307, 226], "prep": [345, 206], "atk": [415, 189], "hurt": [346, 230]}, "coy": {"idle": [429, 230], "walk1": [474, 218], "walk2": [464, 221], "prep": [395, 167], "atk": [356, 195], "hurt": [327, 241]}, "bui": {"idle": [344, 230], "walk1": [322, 231], "walk2": [407, 202], "prep": [384, 212], "atk": [373, 194], "hurt": [264, 237]}, "ban": {"idle": [160, 230], "walk1": [306, 201], "walk2": [411, 199], "prep": [199, 232], "atk": [431, 203], "hurt": [243, 230]}, "pis": {"idle": [145, 230], "walk1": [288, 202], "walk2": [359, 192], "prep": [280, 216], "atk": [269, 212], "hurt": [232, 234]}, "duel1": {"idle": [182, 229], "walk1": [182, 226], "walk2": [180, 228], "prep": [202, 223], "atk": [369, 228], "hurt": [283, 223]}, "boss1": {"idle": [197, 230], "walk1": [342, 228], "walk2": [376, 226], "prep": [254, 230], "atk": [383, 232], "hurt": [235, 236]}};
 const sheet6=n=>{const o={v2:1,hs:{}};for(const p of ['idle','walk1','walk2','prep','atk','hurt']){const i=img(`art/v/c-${n}-${p}.webp`);i.v2=1;i._hs=CH[n][p][1]/CH[n].idle[1];o[p]=i}return o};
-const MACH={"maq1": {"ar": 1.1034, "l": 20.58, "w": 58.37, "t": 29.83, "h": 48.47, "cg": 9.34, "img": "art/v/maq1.webp"}, "maq2": {"ar": 1.365, "l": 9.63, "w": 81.37, "t": 26.49, "h": 55.53, "cg": 8.91, "img": "art/s/maq2c.png"}};
+const MACH={"maq1": {"ar": 0.8797, "l": 20.58, "w": 58.37, "t": 44.05, "h": 38.65, "cg": 9.34, "img": "art/v/maq1.webp"}, "maq2": {"ar": 1.365, "l": 9.63, "w": 81.37, "t": 26.49, "h": 55.53, "cg": 8.91, "img": "art/s/maq2c.png"}};
 function skin(map){const m=MACH[map===2?'maq2':'maq1'],e=$('mach');e.style.setProperty('--ar',m.ar);e.style.setProperty('--mimg',`url(${m.img})`);const r=$('reels').style;r.left=m.l+'%';r.width=m.w+'%';r.top=m.t+'%';r.height=m.h+'%';r.columnGap=m.cg+'%';$('pull').dataset.k=map===2?'oro':'cal'}
 const SPR={};['ayudante','jinete','pistolero','dinamitero','navajero','cazabufalos'].forEach(c=>{SPR[c]=sheet6(c);SPR[c+':0']=sheet6(c+'-0');SPR[c+':1']=sheet6(c+'-1')});
 const ESPR={coy:sheet6('coy'),bui:sheet6('bui'),ban:sheet6('ban'),pis:sheet6('pis'),duel1:sheet6('duel1'),boss1:sheet6('boss1')};
@@ -594,7 +611,7 @@ function grade(){if(S&&S.tut)return 0;const g0=grade0();return S&&S.wave<=2?Math
 function grade0(){const r=Math.random(),L=S.luck;let a=0;const ps=[GR[0].p-(L-1)*.04,GR[1].p,GR[2].p,GR[3].p*L,GR[4].p*L];for(let i=0;i<5;i++){a+=ps[i];if(r<a)return i}return 0}
 function mkUnit(c,g){const u={c,g,lvl:1,star:1,br:-1,f3:-1,marks:{},traits:[Math.floor(Math.random()*TRAITS.length)]};return u}
 const PORTAL=()=>({x:W*.05,y:H*.76});
-function place(u){u.born=performance.now();disc('cls',u.c);const P0=PORTAL();if(S.fx)S.fx.push({beam:1,x:P0.x,col:GR[u.g].c,rain:u.g===5,t:1.1});
+function place(u){u.born=performance.now();disc('cls',u.c);const P0=PORTAL();if(S.fx&&u.g>0)S.fx.push({beam:1,x:P0.x,col:GR[u.g].c,rain:u.g===5,t:1.1});
  // sin reserva: todas van al campo; si te pasas del límite no puedes tirar ni pelear hasta fusionar
  let best={x:.3,y:.65},bd=-1;const xs=CL[u.c].rng>2?[.12,.2,.28]:[.32,.4,.24];
  for(const x of xs)for(const y of [.64,.7,.76,.82,.88]){const d=Math.min(9,...board().map(o=>Math.hypot((o.px-x)*W/H,o.py-y)));if(d>bd){bd=d;best={x,y}}}
@@ -871,7 +888,7 @@ function paint(){
  else{cx.fillStyle=S.map===2?'#3a3030':'#3d2b2a';cx.fillRect(0,H*.04,W,H*.8);cx.fillStyle='#ffffff08';for(let i=0;i<14;i++)cx.fillRect((i*97%W),H*(.1+(i*37%70)/100),30,2)}}
  ambient();cx.textAlign='center';cx.textBaseline='middle';
  if(S.phase!=='battle'){
-  {const P0=PORTAL(),pi=ART.portal;if(ok(pi)){const h=Math.max(46,H*.2),w=h*pi.naturalWidth/pi.naturalHeight,s=1+Math.sin(performance.now()/400)*.04;cx.save();cx.translate(P0.x+8,P0.y);cx.scale(s,s);cx.drawImage(pi,-w/2,-h/2,w,h);cx.restore()}}
+
   cx.font='bold 10px sans-serif';
   }
  drawDead();for(const s of S.shots)tracer(s);
@@ -895,7 +912,7 @@ function paint(){
 }
 function render(){if(!S)return;const M=MAPS[S.map];
  {const a=Math.max(1,S.wave-1),z=Math.min(M.waves,a+4);let h='';for(let w=a;w<=z;w++)h+=`<span class="${w===S.wave?'cur':''}">${w}${w===M.duel?IMG('ui-duelo','ri'):w===M.boss?IMG('ui-jefe','ri'):''}</span>`;$('ribbon').innerHTML=h}
- $('spinInfo').innerHTML=`Te llega para <b>${affordable()}</b> tirada${affordable()===1?'':'s'}<br>Siguiente: <b>${cost()}</b> oro`;
+ $('spinInfo').innerHTML=`${IMG('ui-oro','sci')}<b>${cost()}</b>`;$('spinInfo').classList.toggle('poor',S.gold<cost());
  $('shopBtn').hidden=S.phase!=='prep'||!!S.tut;
  $('inv').innerHTML=`<span class="lab">Objetos</span>`+(S.items.length?S.items.map((k,i)=>`<button class="it" data-it="${i}" title="${ITEMS[k][1]}">${itIcon(k)}</button>`).join(''):'<span class="tag">—</span>')+`<span class="lab">Amuletos</span>`+((S.amus||[]).map(a=>`<span class="it am" title="${a}"><img src="${AMU_I(AMU.findIndex(x=>x.n===a))}" alt=""></span>`).join('')||'<span class="tag">—</span>');$('field').classList.toggle('over',over());
  $('reels').innerHTML=S.grid.map((col,c)=>`<div class="col">${col.map((s,r)=>`<div class="cell" id="c${c}${r}">${SI(s)}</div>`).join('')}</div>`).join('');
