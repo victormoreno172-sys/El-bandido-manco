@@ -410,7 +410,7 @@ label.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px
 
 <div class="ov" id="tree">
  <div id="trTop"><button class="trTab on" data-t="g">Árbol del Manco</button><button class="trTab" data-t="c">Clases</button><span id="trSk"></span><button id="trReset">Reiniciar</button><button id="trClose" aria-label="Cerrar">✕</button></div>
- <div id="trG"><div id="trScene"><img src="art/v/arbol-bg.webp" id="trBg" alt=""><svg id="trLines"></svg><div id="trNodes"></div></div></div>
+ <div id="trZ"><button id="trZin" aria-label="Acercar">+</button><button id="trZout" aria-label="Alejar">−</button></div><div id="trG"><div id="trScene"><img src="art/v/arbol-bg.webp" id="trBg" alt=""><svg id="trLines"></svg><div id="trNodes"></div></div></div>
  <div id="trC" hidden><div id="trCbox"><img src="art/v/clases-bg.webp" class="trCbg" alt=""><div id="trCls"></div><div id="trBoard"></div></div></div>
  <div id="trInfo"></div>
 </div>
@@ -484,6 +484,13 @@ label.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px
 #spOk{margin-top:8px;min-height:36px;padding:0 16px;border:0;border-radius:9px;background:linear-gradient(#e3b45a,#a87a2c);color:#2a1a08;font-weight:700;font-size:15px}
 </style>
 <style>.seg[data-o="q"] button{display:flex;flex-direction:column;align-items:center;line-height:1.1}.seg[data-o="q"] small{font-size:10px;opacity:.75;font-weight:400}</style>
+<style>
+#book{z-index:48!important}
+#trG{touch-action:none;cursor:grab}
+#trZ{position:absolute;right:10px;top:54px;z-index:5;display:flex;flex-direction:column;gap:6px}
+#trZ button{width:40px;height:40px;border-radius:50%;border:2px solid #e3b45a;background:#241a3ae6;color:#ffd84a;font:700 22px/1 Rye,serif;box-shadow:0 2px 6px #000a}
+#trZ[hidden]{display:none}
+</style>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -1388,11 +1395,11 @@ const TRP={maquina:[[46,42],[40,33],[33,22],[26,13],[20,4]],cuadrilla:[[54,42],[
 const TT={'1':.06,'2':.155,'3':.25,'4':.345,'5a':.445,'5b':.445,'6':.545,'7':.64,'8':.735,'9':.85};
 const TRF={maquina:[14,8],cuadrilla:[94,11],banco:[5,55],tienda:[95,55]};
 function along(pts,t){const seg=[];let L=0;for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);seg.push(d);L+=d}let r=t*L;for(let i=0;i<seg.length;i++){if(r<=seg[i]||i===seg.length-1){const f=Math.min(1,r/seg[i]),a=pts[i],b=pts[i+1];return {x:a[0]+(b[0]-a[0])*f,y:a[1]+(b[1]-a[1])*f,dx:(b[0]-a[0])/seg[i],dy:(b[1]-a[1])/seg[i]}}r-=seg[i]}}
-const TRV={tab:'g',sel:null,cls:null};
+const TRV={tab:'g',sel:null,cls:null,z:1};
 function treeOpen(){$('tree').classList.add('on');treeTab(TRV.tab);requestAnimationFrame(()=>{const g=$('trG');g.scrollLeft=(g.scrollWidth-g.clientWidth)/2;g.scrollTop=(g.scrollHeight-g.clientHeight)*.55})}
-function treeTab(t){TRV.tab=t;TRV.sel=null;document.querySelectorAll('.trTab').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('trG').hidden=t!=='g';$('trC').hidden=t!=='c';treeDraw()}
+function treeTab(t){TRV.tab=t;TRV.sel=null;document.querySelectorAll('.trTab').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('trG').hidden=t!=='g';$('trC').hidden=t!=='c';$('trZ').hidden=t!=='g';treeDraw()}
 function treeDraw(){$('trSk').innerHTML=`${SKI()}<b>${P.sk}</b>`;if(TRV.tab==='g')drawG();else drawC();drawInfo();titleBadge()}
-function drawG(){const g=$('trG'),sc=$('trScene'),h=Math.max(g.clientHeight*2.1,560),w=h*1376/768,ns=Math.round(h*.058);sc.style.height=h+'px';sc.style.width=w+'px';sc.style.setProperty('--ns',ns+'px');
+function drawG(){const g=$('trG'),sc=$('trScene'),h=Math.max(g.clientHeight*2.1,560)*TRV.z,w=h*1376/768,ns=Math.round(h*.058);sc.style.height=h+'px';sc.style.width=w+'px';sc.style.marginLeft=Math.max(0,(g.clientWidth-w)/2)+'px';sc.style.marginTop=Math.max(0,(g.clientHeight-h)/2)+'px';sc.style.setProperty('--ns',ns+'px');
  let lines='',nodes='';const P2=(x,y)=>[x*w/100,y*h/100];
  for(const br of TREE){const pts=TRP[br.id],pos={};
   for(const nd of br.nodes){const a=along(pts,TT[nd.k]);let x=a.x,y=a.y;const off=nd.k==='5a'?1:nd.k==='5b'?-1:0;if(off){const vx=a.dx*w,vy=a.dy*h,n=Math.hypot(vx,vy)||1;x+=off*(-vy/n)*ns*1.15/w*100;y+=off*(vx/n)*ns*1.15/h*100}pos[nd.k]=P2(x,y)}
@@ -1437,12 +1444,31 @@ function trReset(){let n=0;for(const id in P.tr){const x=NODE(id);if(x)for(let i
 $('trTop').addEventListener('click',e=>{const t=e.target.closest('.trTab');if(t)treeTab(t.dataset.t)});
 $('trClose').onclick=()=>{$('tree').classList.remove('on');titleBadge()};
 $('trReset').onclick=()=>{const b=$('trReset');if(b.dataset.k!=='1'){b.dataset.k='1';b.textContent='¿Seguro?';setTimeout(()=>{b.dataset.k='';b.textContent='Reiniciar'},2500);return}b.dataset.k='';b.textContent='Reiniciar';trReset()};
-$('trNodes').addEventListener('click',e=>{const b=e.target.closest('.trn');if(!b)return;TRV.sel=b.dataset.id;sfx('tick',0,0);treeDraw()});
+$('trNodes').addEventListener('click',e=>{if(PZ.moved)return;const b=e.target.closest('.trn');if(!b)return;TRV.sel=b.dataset.id;sfx('tick',0,0);treeDraw()});
 $('trBoard').addEventListener('click',e=>{const b=e.target.closest('.trn');if(!b)return;TRV.sel='c:'+b.dataset.ck;sfx('tick',0,0);treeDraw()});
 $('trCls').addEventListener('click',e=>{const b=e.target.closest('.trc');if(!b||b.disabled)return;TRV.cls=b.dataset.c;TRV.sel=null;treeDraw()});
 $('trInfo').addEventListener('click',e=>{if(e.target.closest('.tiX')){TRV.sel=null;treeDraw();return}const b=e.target.closest('.trBuy');if(!b||b.disabled)return;
  if(b.dataset.fork){const [br,k]=b.dataset.fork.split(':');P.fk[br]=k;saveP();treeDraw();return}trBuy()});
 $('tTree').onclick=treeOpen;
+// ---------- mover y hacer zoom en el árbol ----------
+const PZ={pts:new Map(),d0:0,z0:1,moved:false,last:null,raf:0};
+const ZMIN=()=>{const g=$('trG');return Math.min(1,g.clientHeight/Math.max(g.clientHeight*2.1,560))},ZMAX=1.7;
+function zoomTo(z,cx,cy){const g=$('trG'),sc=$('trScene'),gr=g.getBoundingClientRect();z=Math.max(ZMIN(),Math.min(ZMAX,z));if(Math.abs(z-TRV.z)<.001)return;
+ const ox=cx-gr.left,oy=cy-gr.top,fx=(g.scrollLeft+ox-sc.offsetLeft)/sc.offsetWidth,fy=(g.scrollTop+oy-sc.offsetTop)/sc.offsetHeight;
+ TRV.z=z;drawG();g.scrollLeft=fx*sc.offsetWidth+sc.offsetLeft-ox;g.scrollTop=fy*sc.offsetHeight+sc.offsetTop-oy}
+{const g=$('trG');
+ g.addEventListener('pointerdown',e=>{PZ.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(PZ.pts.size===1){PZ.moved=false;PZ.last={x:e.clientX,y:e.clientY}}
+  if(PZ.pts.size===2){const [a,b]=[...PZ.pts.values()];PZ.d0=Math.hypot(a.x-b.x,a.y-b.y)||1;PZ.z0=TRV.z;PZ.moved=true}});
+ g.addEventListener('pointermove',e=>{if(!PZ.pts.has(e.pointerId))return;PZ.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(PZ.pts.size>=2){const [a,b]=[...PZ.pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y);const z=PZ.z0*d/PZ.d0,cx=(a.x+b.x)/2,cy=(a.y+b.y)/2;
+   cancelAnimationFrame(PZ.raf);PZ.raf=requestAnimationFrame(()=>zoomTo(z,cx,cy))}
+  else if(PZ.last){const dx=e.clientX-PZ.last.x,dy=e.clientY-PZ.last.y;if(Math.abs(dx)+Math.abs(dy)>0){g.scrollLeft-=dx;g.scrollTop-=dy;PZ.last={x:e.clientX,y:e.clientY}}
+   const p0=PZ.st||(PZ.st={x:e.clientX,y:e.clientY});if(Math.hypot(e.clientX-p0.x,e.clientY-p0.y)>8)PZ.moved=true}});
+ const up=e=>{PZ.pts.delete(e.pointerId);if(PZ.pts.size===1){const [a]=[...PZ.pts.values()];PZ.last={x:a.x,y:a.y}}if(!PZ.pts.size){PZ.last=null;PZ.st=null;setTimeout(()=>{PZ.moved=false},0)}};
+ g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up);g.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')up(e)});
+ g.addEventListener('wheel',e=>{e.preventDefault();zoomTo(TRV.z*(e.deltaY<0?1.12:1/1.12),e.clientX,e.clientY)},{passive:false});
+ const zb=d=>{const r=g.getBoundingClientRect();zoomTo(TRV.z*d,r.left+r.width/2,r.top+r.height/2)};
+ $('trZin').onclick=()=>zb(1.25);$('trZout').onclick=()=>zb(.8)}
 addEventListener('resize',()=>{if($('tree').classList.contains('on'))treeDraw()});
 titleBadge();
 
