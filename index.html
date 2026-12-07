@@ -209,7 +209,13 @@ label.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px
 </div></div>
 <div class="ov" id="load"><div class="panel wide"><h2>Elige tu cuadrilla</h2><p class="tag" id="loadS"></p><div class="grid2" id="clsList"></div><button class="big" id="go">Empezar</button><button class="sec" id="back">Volver</button></div></div>
 <div class="ov" id="pick"><video class="bgv" id="shopV" src="art/v/tienda-anim.mp4" poster="art/v/tienda.webp" muted loop playsinline preload="auto"></video><div class="panel"><h2 id="pickT"></h2><p class="tag" id="pickS"></p><div id="pickO"></div><button class="sec" id="pickX"></button></div></div>
-<div class="ov" id="book"><div class="panel wide bookp"><h2><img class="h2i" src="art/v/ic-libro.webp" alt=""> Libro del Sheriff</h2><p class="tag">Lo que aún no has descubierto sale a oscuras. Una vez visto, se queda para siempre.</p><div id="bookTabs"></div><div id="bookBody"></div><button class="big" id="bookClose">Cerrar</button></div></div>
+<div class="ov" id="book"><div id="bkWrap">
+  <div id="bookTabs"></div>
+  <div class="pg pl" id="pgL"></div><div class="pg pr" id="pgR"></div><div class="pgflip" id="pgFlip"></div>
+  <button class="pnav" id="pgPrev" aria-label="Página anterior">◀</button><button class="pnav" id="pgNext" aria-label="Página siguiente">▶</button>
+  <div id="pgNum"></div>
+  <button id="bookClose" aria-label="Cerrar"><img src="art/v/ic-cerrar.webp" alt=""></button>
+</div></div>
 <div class="ov" id="unitOv"><div class="panel" id="unitP"></div></div>
 <div class="ov" id="msg"><div class="panel"><h2 id="msgT"></h2><div id="msgP"></div><button class="big" id="msgB">Seguir</button></div></div>
 
@@ -296,6 +302,40 @@ label.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px
 .dchip{font-size:13px!important;min-height:28px!important;padding:2px 8px!important;background:url(art/v/btn-madera.webp) center/100% 100%!important;border:0!important;color:#3a2410!important;font-weight:700}
 .dchip.d1{background-image:url(art/v/btn-hierro.webp)!important;color:#f6ead2!important}.dchip.d2{background-image:url(art/v/btn-rojo.webp)!important;color:#fff3d6!important}
 .dchip:disabled{filter:grayscale(1) brightness(.6);opacity:1!important}.dchip.won{box-shadow:0 0 0 2px #7dffb0}
+</style>
+<style>
+/* Libro con páginas */
+#book{background:#0b0714e6!important}
+#bkWrap{position:relative;height:min(100dvh,56.2vw);aspect-ratio:1376/768;max-width:100vw;background:url(art/v/libro.webp) center/100% 100% no-repeat;perspective:1400px;color:#3a2410;touch-action:pan-y}
+#bookTabs{position:absolute;left:16%;right:13%;top:1.2%;display:flex;gap:4px;overflow-x:auto;z-index:3;margin:0}
+#bookTabs button{flex:none;min-height:0;height:clamp(22px,6.5dvh,30px);padding:0 9px;border-radius:8px 8px 3px 3px;background:#5a3a20;border:1px solid #2a180a;color:#f6ead2;font-size:clamp(10px,2.9dvh,13px);font-weight:700}
+#bookTabs button.on{background:#e3b45a;color:#3a2410}#bookTabs small{opacity:.8;font-weight:400}
+.pg{position:absolute;top:12%;height:69%;overflow:hidden;z-index:1;font-size:clamp(10px,2.9dvh,13px);line-height:1.25}
+.pl{left:17.2%;width:28.6%}.pr{left:54.3%;width:25.5%}
+.pgflip{position:absolute;top:12%;height:69%;z-index:2;pointer-events:none;display:none;overflow:hidden;background:#efdcaa;box-shadow:0 0 18px #0006;font-size:clamp(10px,2.9dvh,13px)}
+.pgflip.fwd{left:54.3%;width:25.5%;transform-origin:-23% 50%}.pgflip.back{left:17.2%;width:28.6%;transform-origin:123% 50%}
+.pgflip.go{display:block;animation:pflip .42s ease-in forwards}.pgflip.back.go{animation-name:pflipb}
+@keyframes pflip{0%{transform:rotateY(0)}100%{transform:rotateY(-95deg);opacity:.2}}@keyframes pflipb{0%{transform:rotateY(0)}100%{transform:rotateY(95deg);opacity:.2}}
+.pnav{position:absolute;bottom:3%;width:clamp(30px,9dvh,40px);height:clamp(30px,9dvh,40px);border-radius:50%!important;background:#5a3a20!important;border:2px solid #e3b45a!important;color:#ffd84a!important;font-size:16px;padding:0!important;z-index:3;min-height:0!important}
+#pgPrev{left:20%}#pgNext{right:20%}.pnav:disabled{opacity:.3}
+#pgNum{position:absolute;bottom:4.5%;left:0;right:0;text-align:center;font-family:Rye,serif;color:#f6ead2;text-shadow:0 1px 2px #000;z-index:3;pointer-events:none;font-size:clamp(11px,3.2dvh,14px)}
+#bookClose{position:absolute;top:1%;right:3%;width:clamp(32px,10dvh,44px);height:clamp(32px,10dvh,44px);padding:0!important;background:none!important;border:0!important;z-index:4;min-height:0!important}#bookClose img{width:100%}
+.bttl{font-family:Rye,serif;font-size:clamp(15px,5dvh,22px);color:#5a3010;line-height:1.05}.bttl.small{font-size:clamp(13px,4dvh,18px);margin-bottom:4px}
+.bstars{color:#c98a10;letter-spacing:-1px;font-family:sans-serif;text-shadow:0 1px 0 #0004}
+.bsub{opacity:.85;margin-bottom:3px}
+.bcls{display:grid;grid-template-columns:44% 1fr;grid-template-rows:auto auto 1fr auto;column-gap:6px;height:100%}
+.bcls .bttl,.bcls .bsub{grid-column:1/3}.bport{grid-row:3/5;display:grid;place-items:center;min-height:0}.bport img{max-height:100%;max-width:100%;object-fit:contain}.bport.dark img{filter:brightness(0) opacity(.75)}.bemo{font-size:40px}
+.bst{display:flex;flex-direction:column;gap:1px;align-self:start}.brw{display:flex;align-items:center;gap:4px;border-bottom:1px dashed #3a241055}.brw img{height:1.35em}.brw span{flex:1}.brw b{font-family:Rye,serif;font-weight:400}
+.bpas{grid-column:2;font-size:.92em;align-self:end}
+.btree{display:grid;grid-template-columns:1fr 1fr;gap:6px;height:84%}.bbr{display:flex;flex-direction:column;gap:4px;min-height:0}
+.bf3{display:grid;grid-template-columns:1fr 1fr;gap:4px;flex:1;min-height:0}
+#book .wcard{padding:9% 5% 6%!important;font-size:.85em;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-height:0;overflow:hidden}
+#book .wcard .we{height:auto;flex:1;min-height:0;margin:0;display:grid;place-items:center}#book .wcard .we img{max-height:100%;max-width:92%}
+#book .wcard b{font-size:1em;line-height:1.05}#book .wcard small{font-size:.85em;display:flex;align-items:center;gap:2px;justify-content:center;flex-wrap:wrap}
+#book .wcard.f2{flex:1.25}#book .wcard small .hi{height:1.1em;margin:0}#book .wcard.f3 b{font-size:.85em}
+.bgrid2{display:grid;gap:6px;height:100%}.bgrid2.n6{grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr}.bgrid2.n4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.bnote{font-size:.85em;opacity:.7;margin-top:4px;text-align:center}.bnote.big{display:grid;place-items:center;height:100%;font-family:Rye,serif;font-size:1.3em}
+#unitOv{z-index:70}
 </style>
 <script>
 {
@@ -410,25 +450,48 @@ const unlocked=()=>P.test?Object.keys(CL):P.unl;
 function disc(t,k){P.codex=P.codex||{};const c=P.codex[t]=P.codex[t]||{};if(c[k])return;c[k]=1;saveP();const e=$('bookBtn');if(e){e.classList.remove('new');void e.offsetWidth;e.classList.add('new')}}
 const known=(t,k)=>!!(P.codex&&P.codex[t]&&P.codex[t][k]);
 const AMU_E=['🧲','💰','🎰','🗄️','🏚️','🎲','🌠','✋'];
-function book(tab){tab=tab||'cls';const T={cls:'Clases',ene:'Enemigos',amu:'Amuletos',item:'Objetos',mark:'Marcas',band:'Bandos'};
- const card=(k,e,n,ok,sub)=>`<button class="wcard${ok?'':' dark'}" data-k="${k}"><span class="we">${e}</span><b>${ok?n:'???'}</b>${sub&&ok?`<small>${sub}</small>`:''}</button>`;
- let h='';
- if(tab==='cls')h=Object.keys(CL).map(c=>{const C=CL[c],f=[],pic=k=>SPR[k]?`<img src="${SPR[k].idle.src}" alt="">`:C.e;C.br.forEach((b,i)=>{f.push(card(c+':'+i,pic(c+':'+i),b.n,known('form',c+':'+i),'★★ · '+BANDS[b.band].n));b.f3.forEach((x,j)=>f.push(card(c+':'+i+':'+j,pic(c+':'+i),x.n,known('form',c+':'+i+':'+j),'★★★')))});
-  return `<div class="brow"><div class="bhead">${card(c,pic(c),C.n,known('cls',c),C.t)}</div><div class="bforms">${f.join('')}</div></div>`}).join('');
- if(tab==='ene')h='<div class="bgrid">'+Object.keys(ENE).map(k=>card(k,ESPR[k]?`<img src="${ESPR[k].idle.src}" alt="">`:ENE[k].e,ENE[k].n,known('ene',k),ENE[k].boss?'Jefe / duelo':'')).join('')+'</div>';
- if(tab==='amu')h='<div class="bgrid">'+AMU.map((a,i)=>card(i,`<img src="${AMU_I(i)}" alt="">`,a.n,known('amu',a.n),'')).join('')+'</div>';
- if(tab==='item')h='<div class="bgrid">'+Object.keys(ITEMS).map(k=>card(k,itIcon(k),ITEMS[k][1],known('item',k),'')).join('')+'</div>';
- if(tab==='mark')h='<div class="bgrid">'+Object.keys(MARK).map(k=>card(k,mkIcon(k,''),MARK[k][0],known('mark',k),'')).join('')+'</div>';
- if(tab==='band')h='<div class="bgrid">'+Object.keys(BANDS).map(k=>card(k,bdIcon(k,''),BANDS[k].n,Object.keys(CL).some(c=>CL[c].br.some((b,i)=>b.band===k&&known('form',c+':'+i))),'')).join('')+'</div>';
- const all=t=>({cls:Object.keys(CL).length+Object.keys(CL).length*6,ene:Object.keys(ENE).length,amu:AMU.length,item:Object.keys(ITEMS).length,mark:Object.keys(MARK).length,band:5})[t];
+// ===== Libro del Sheriff: páginas que se pasan =====
+const BOOK={tab:'cls',i:0,pages:[]};
+const STARS=n=>`<span class="bstars">${'★'.repeat(n)}</span>`;
+function bcard(t,k,img,name,ok,sub,cls){return `<button class="wcard${ok?'':' dark'}${cls?' '+cls:''}" data-bt="${t}" data-bk="${k}"><span class="we">${img}</span><b>${ok?name:'???'}</b>${sub?`<small>${ok?sub:''}</small>`:''}</button>`}
+function bookPages(tab){const P2=[],pic=k=>SPR[k]?`<img src="${SPR[k].idle.src}" alt="">`:'';
+ if(tab==='cls'){for(const c of Object.keys(CL)){const C=CL[c],ok=known('cls',c);
+   const st=(ic,l,v)=>`<div class="brw">${IMG(ic)}<span>${l}</span><b>${ok?v:'?'}</b></div>`;
+   const L=`<div class="bcls"><div class="bttl">${ok?C.n:'???'} ${STARS(1)}</div><div class="bsub">${ok?C.t:'Aún no descubierto'}</div>
+    <div class="bport${ok?'':' dark'}" data-bt="cls" data-bk="${c}">${pic(c)||`<span class="bemo">${C.e}</span>`}</div>
+    <div class="bst">${st('st-hp','Vida',C.hp)}${st('st-atk',c==='doctor'?'Curación':'Ataque',C.atk||C.heal)}${st('st-aps','Golpes/s',C.aps)}${st('st-rng','Alcance',C.rng)}${st('st-mv','Movim.',C.mv)}${st('st-arm','Armadura',Math.round(C.arm*100)+'%')}</div>
+    ${ok?`<div class="bpas"><b>Pasiva:</b> ${C.pas}</div>`:''}</div>`;
+   const R=`<div class="bttl small">Evoluciones</div><div class="btree">${C.br.map((b,i)=>{const k=c+':'+i,kn=known('form',k);
+     return `<div class="bbr">${bcard('form',k,pic(k),b.n,kn,`${STARS(2)} ${bdIcon(b.band,'hi')}${BANDS[b.band].n}`,'f2')}
+      <div class="bf3">${b.f3.map((x,j)=>bcard('form',k+':'+j,pic(k),x.n,known('form',k+':'+j),STARS(3),'f3')).join('')}</div></div>`}).join('')}</div>
+     <div class="bnote">Toca una carta para ver sus detalles.</div>`;
+   P2.push([L,R])}}
+ else{const items=tab==='ene'?Object.keys(ENE).map(k=>bcard('ene',k,ESPR[k]?`<img src="${ESPR[k].idle.src}" alt="">`:ENE[k].e,ENE[k].n,known('ene',k),ENE[k].boss?'Jefe / duelo':'')):
+   tab==='amu'?AMU.map((a,i)=>bcard('amu',i,`<img src="${AMU_I(i)}" alt="">`,a.n,known('amu',a.n),'')):
+   tab==='item'?Object.keys(ITEMS).map(k=>bcard('item',k,itIcon(k),ITEMS[k][1],known('item',k),'')):
+   tab==='mark'?Object.keys(MARK).map(k=>bcard('mark',k,mkIcon(k,''),MARK[k][0],known('mark',k),'')):
+   Object.keys(BANDS).map(k=>bcard('band',k,bdIcon(k,''),BANDS[k].n,Object.keys(CL).some(c=>CL[c].br.some((b,i)=>b.band===k&&known('form',c+':'+i))),''));
+  const per=tab==='ene'?4:6;const pg=[];for(let i=0;i<items.length;i+=per)pg.push(`<div class="bgrid2 n${per}">${items.slice(i,i+per).join('')}</div>`);
+  for(let i=0;i<pg.length;i+=2)P2.push([pg[i],pg[i+1]||'<div class="bnote big">Fin del capítulo.</div>'])}
+ return P2}
+function book(tab){BOOK.tab=tab||'cls';BOOK.i=0;BOOK.pages=bookPages(BOOK.tab);
+ const T={cls:'Clases',ene:'Enemigos',amu:'Amuletos',item:'Objetos',mark:'Marcas',band:'Bandos'};
+ const all=t=>({cls:Object.keys(CL).length*7,ene:Object.keys(ENE).length,amu:AMU.length,item:Object.keys(ITEMS).length,mark:Object.keys(MARK).length,band:5})[t];
  const got=t=>t==='cls'?Object.keys((P.codex||{}).cls||{}).length+Object.keys((P.codex||{}).form||{}).length:t==='band'?Object.keys(BANDS).filter(k=>Object.keys(CL).some(c=>CL[c].br.some((b,i)=>b.band===k&&known('form',c+':'+i)))).length:Object.keys((P.codex||{})[t]||{}).length;
- $('bookTabs').innerHTML=Object.keys(T).map(t=>`<button data-t="${t}" class="${t===tab?'on':''}">${T[t]} <small>${got(t)}/${all(t)}</small></button>`).join('');
- $('bookBody').innerHTML=h;$('bookBody').dataset.t=tab;$('book').classList.add('on')}
+ $('bookTabs').innerHTML=Object.keys(T).map(t=>`<button data-t="${t}" class="${t===BOOK.tab?'on':''}">${T[t]} <small>${got(t)}/${all(t)}</small></button>`).join('');
+ bookRender(0);$('book').classList.add('on')}
+function bookRender(dir){const p=BOOK.pages[BOOK.i]||['',''],L=$('pgL'),R=$('pgR');
+ const put=()=>{L.innerHTML=p[0];R.innerHTML=p[1];$('pgNum').textContent=`${BOOK.i+1} / ${BOOK.pages.length}`;$('pgPrev').disabled=BOOK.i<=0;$('pgNext').disabled=BOOK.i>=BOOK.pages.length-1};
+ if(!dir){put();return}
+ const flip=$('pgFlip');flip.className='pgflip '+(dir>0?'fwd':'back');flip.innerHTML=dir>0?R.innerHTML:L.innerHTML;sfx('page',0,0);
+ put();void flip.offsetWidth;flip.classList.add('go');setTimeout(()=>{flip.className='pgflip'},430)}
+function bookTurn(d){const n=BOOK.i+d;if(n<0||n>=BOOK.pages.length)return;BOOK.i=n;bookRender(d)}
 function bookEntry(t,k){let h='';
- if(t==='cls'){if(!known('cls',k))return;const C=CL[k];h=`<h2>${C.e} ${C.n}</h2><p class="tag">${C.t}</p><div class="row"><span>Vida · Ataque</span><b>${C.hp} · ${C.atk||C.heal}</b></div><div class="row"><span>Golpes/s · Alcance · Mov.</span><b>${C.aps} · ${C.rng} · ${C.mv}</b></div><div class="row"><span>Pasiva</span><b style="font-weight:400;text-align:right">${C.pas}</b></div><div class="row"><span>Marca que da</span><b>${MARK[C.mark][0]}</b></div>`}
+ if(t==='cls'){if(!known('cls',k))return;const C=CL[k];h=`<h2>${SPR[k]?`<img class="h2i" src="${SPR[k].idle.src}" alt="">`:C.e} ${C.n} <span class="bstars">★</span></h2><p class="tag">${C.t}</p><div class="row"><span>Vida · Ataque</span><b>${C.hp} · ${C.atk||C.heal}</b></div><div class="row"><span>Golpes/s · Alcance · Mov.</span><b>${C.aps} · ${C.rng} · ${C.mv}</b></div><div class="row"><span>Pasiva</span><b style="font-weight:400;text-align:right">${C.pas}</b></div><div class="row"><span>Marca que da</span><b>${MARK[C.mark][0]}</b></div>`}
  else if(t==='form'){if(!known('form',k))return;const [c,i,j]=k.split(':').map((v,n)=>n?+v:v),C=CL[c],b=C.br[i];
-  if(j==null)h=`<h2>${C.e} ${b.n} ★★</h2><p class="tag">${C.n} · ${PROF[b.prof].n} · ${BANDS[b.band].n}</p><div class="row"><span>Habilidad (cada ${b.cd} s)</span><b style="font-weight:400;text-align:right">${ULT[b.ult]}</b></div>`;
-  else{const f=b.f3[j];h=`<h2>${C.e} ${f.n} ★★★</h2><p class="tag">${C.n} · rama ${b.n} · ${BANDS[b.band].n}</p><div class="row"><span>Efecto</span><b style="font-weight:400">${f.d}</b></div><div class="row"><span>Habilidad</span><b style="font-weight:400;text-align:right">${ULT[f.ult]}</b></div>`}}
+  const fp=SPR[c+':'+i]?`<img class="h2i" src="${SPR[c+':'+i].idle.src}" alt="">`:C.e;
+  if(j==null)h=`<h2>${fp} ${b.n} <span class="bstars">★★</span></h2><p class="tag">${C.n} · ${PROF[b.prof].n} · ${BANDS[b.band].n}</p><div class="row"><span>Habilidad (cada ${b.cd} s)</span><b style="font-weight:400;text-align:right">${ULT[b.ult]}</b></div>`;
+  else{const f=b.f3[j];h=`<h2>${fp} ${f.n} <span class="bstars">★★★</span></h2><p class="tag">${C.n} · rama ${b.n} · ${BANDS[b.band].n}</p><div class="row"><span>Efecto</span><b style="font-weight:400">${f.d}</b></div><div class="row"><span>Habilidad</span><b style="font-weight:400;text-align:right">${ULT[f.ult]}</b></div>`}}
  else if(t==='ene'){if(!known('ene',k))return;const e=ENE[k];h=`<h2>${e.e} ${e.n}</h2><div class="row"><span>Vida · Ataque</span><b>${e.hp} · ${e.atk}</b></div><div class="row"><span>Golpes/s · Alcance · Mov.</span><b>${e.aps} · ${e.rng} · ${e.mv}</b></div><div class="row"><span>Armadura</span><b>${Math.round(e.arm*100)}%</b></div>`}
  else if(t==='amu'){const a=AMU[+k];if(!known('amu',a.n))return;h=`<h2>${IMG('amu-'+k,'h2i')} ${a.n}</h2><p>${a.d}</p>`}
  else if(t==='item'){if(!known('item',k))return;const it=ITEMS[k];h=`<h2>${IT_I[k]?IMG('it-'+k,'h2i'):it[0]} ${it[1]}</h2><p>${it[2]}. Afecta ${ITFOR(k)}.</p>`}
@@ -860,7 +923,9 @@ $('odds').addEventListener('click',()=>{if(!S)return;const ps=gradeP(),ws=S.sel.
  $('unitOv').classList.add('on');$('closeU').onclick=()=>$('unitOv').classList.remove('on')});
 $('bookBtn').addEventListener('click',()=>book());
 $('bookTabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');b&&book(b.dataset.t)});
-$('bookBody').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const t=$('bookBody').dataset.t,k=b.dataset.k;bookEntry(t==='cls'?(k.includes(':')?'form':'cls'):t,k)});
+$('book').addEventListener('click',e=>{const b=e.target.closest('[data-bk]');if(!b)return;bookEntry(b.dataset.bt,b.dataset.bk)});
+$('pgPrev').onclick=()=>bookTurn(-1);$('pgNext').onclick=()=>bookTurn(1);
+{let sx=null;const bk=$('bkWrap');bk.addEventListener('pointerdown',e=>{sx=e.clientX});bk.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>45)bookTurn(dx<0?1:-1)})}
 $('bookClose').addEventListener('click',()=>$('book').classList.remove('on'));
 $('shopBtn').addEventListener('click',()=>{if(S&&S.phase==='prep')shop()});
 $('speed').addEventListener('click',()=>{speed=speed===1?2:1;$('speed').innerHTML=IMG('ic-vel','ib')+'×'+speed});$('speed').innerHTML=IMG('ic-vel','ib')+'×1';
@@ -898,6 +963,7 @@ const SFX={
  promo:t=>{[392,523,659,784,1047].forEach((f,i)=>tone(t+i*.1,f,.38,'triangle',.18));hiss(t+.45,.6,.06,'highpass',6000)},
  ult:t=>{tone(t,420,.35,'sawtooth',.06,1400);hiss(t,.3,.08,'highpass',3500)},
  click:t=>{tone(t,880,.035,'square',.035)},
+ page:t=>{hiss(t,.22,.12,'bandpass',2500,1.2);hiss(t+.05,.18,.08,'highpass',4000)},
  nope:t=>{tone(t,150,.16,'square',.07,115)},
  victory:t=>{[392,494,587,784].forEach((f,i)=>tone(t+i*.12,f,.42,'triangle',.2));tone(t+.5,1175,.6,'triangle',.1)},
  defeat:t=>{[392,370,330,247].forEach((f,i)=>tone(t+i*.2,f,.5,'triangle',.17))},
