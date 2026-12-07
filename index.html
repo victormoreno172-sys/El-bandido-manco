@@ -108,7 +108,7 @@ button:not(:disabled):active{transform:scale(.94)}
 #pull.off{cursor:default}#pull.off .knob{filter:grayscale(.7) brightness(.75)}
 #pull.no{animation:lvno .3s}@keyframes lvno{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
 </style>
-<div id="field"><canvas id="cv"></canvas><div id="syn"></div><button id="speed">×1</button><button id="fuse">🔗 Fusionar</button><div id="tut"></div><div id="ribbon"></div><div id="banner"></div><button id="shopBtn" hidden><img src="art/v/ic-tienda.webp" alt="">Tienda</button><div id="toast"></div></div>
+<div id="field"><canvas id="cv"></canvas><div id="syn"></div><button id="speed">×1</button><button id="fight2">¡A pelear!</button><button id="fuse">🔗 Fusionar</button><div id="tut"></div><div id="ribbon"></div><div id="banner"></div><button id="shopBtn" hidden><img src="art/v/ic-tienda.webp" alt="">Tienda</button><div id="toast"></div></div>
 
 <style>
 #machine{background:linear-gradient(90deg,#3a2a1a,#1d140c);border-right:3px solid var(--brass);padding:6px 8px;display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:6px;align-content:center;overflow:hidden}
@@ -126,7 +126,7 @@ button:not(:disabled):active{transform:scale(.94)}
 #rot small{display:block;font-family:'Roboto Condensed';color:var(--ink);font-size:16px;margin-top:10px}
 @media (orientation:portrait) and (max-width:760px){#rot{display:grid}}
 </style>
-<div id="machine">
+<div id="machine"><button id="machTab" class="open" aria-label="Tragaperras"><img src="art/v/sym-bote.webp" alt=""></button>
   <div id="mach"><div id="mhead"><span id="face"><img src="art/v/manco-0.webp" alt="El Manco"></span><span id="spinInfo"></span><button id="odds" title="Probabilidades"><img src="art/v/ic-odds.webp" alt="%"></button></div><div id="reels"></div><button id="pull" data-k="cal" aria-label="Tirar de la palanca"><i class="hub"></i><i class="shaft"></i><i class="knob"></i></button></div><div id="nuds"></div>
   <div id="side"><div id="info"></div><button id="fight">¡A pelear!</button></div><div id="inv"></div>
 </div>
@@ -337,6 +337,22 @@ label.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px
 .bnote{font-size:.85em;opacity:.7;margin-top:4px;text-align:center}.bnote.big{display:grid;place-items:center;height:100%;font-family:Rye,serif;font-size:1.3em}
 #unitOv{z-index:70}
 </style>
+<style>
+/* Pantalla completa: la tragaperras es un cajón que sale por la derecha */
+#app{grid-template-columns:minmax(0,1fr)!important;position:relative}
+#field{grid-column:1!important;grid-row:2!important}
+#machine{grid-column:1!important;grid-row:2!important;justify-self:end;position:relative;z-index:25;width:min(46vw,420px);height:100%;box-sizing:border-box;
+ background:linear-gradient(90deg,#1d140cf2,#120c22f5)!important;border-right:0!important;border-left:3px solid var(--brass)!important;box-shadow:-10px 0 24px #0009;
+ transition:transform .35s cubic-bezier(.3,.9,.4,1);overflow:visible!important;justify-content:center!important}
+#machine.closed{transform:translateX(100%)}
+#machTab{position:absolute;left:-54px;top:42%;width:54px;height:64px;padding:4px!important;border-radius:12px 0 0 12px!important;background:linear-gradient(90deg,#3a2a1a,#1d140c)!important;border:3px solid var(--brass)!important;border-right:0!important;box-shadow:-4px 2px 10px #0008;min-height:0!important;z-index:26}
+#machTab img{width:100%;height:100%;object-fit:contain}#machTab.open img{filter:brightness(.85)}
+#machTab:not(.open){animation:tabp 1.6s ease-in-out infinite}@keyframes tabp{50%{transform:translateX(-4px)}}
+#machine>*:not(#machTab){max-width:100%}
+#fight2{position:absolute;right:76px;bottom:12px;z-index:22;display:none;background:url(art/v/btn-rojo.webp) center/100% 100%!important;border:0!important;color:#fff3d6;font-family:Rye,serif;font-size:16px;padding:10px 22px!important;text-shadow:0 2px 0 #000c}
+#shopBtn{right:auto!important;left:8px;top:16%!important}
+</style>
+<style>.ov{z-index:40}#opts{z-index:60}#unitOv{z-index:70}#toast,#banner{z-index:30}</style>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -406,7 +422,7 @@ const MAPS={
  1:{n:'Mapa 1 · El cementerio',k:1,plan:{1:['coy'],2:['coy','coy'],3:['coy','coy','bui'],4:['coy','ban','coy'],5:['coy','duel1','coy'],6:['coy','bui','coy','ban','bui'],7:['coy','pis','ban','coy','pis','ban'],8:['bui','ban','pis','bui','ban','pis','bui','ban'],9:['coy','ban','pis','ban','coy','pis','ban','pis','coy','ban'],10:['ban','pis','boss1','ban','pis','bui','bui']},waves:10,duel:5,boss:10,unlock:'doctor'},
  2:{n:'Mapa 2 · La mina',k:1.25,plan:{1:['min'],2:['mur','mur'],3:['min','coy','mur'],4:['car','min','min'],5:['min','duel2','mur'],6:['car','min','mur','mur','pis'],7:['min','car','min','mur','ban','pis'],8:['car','car','min','min','mur','mur','pis'],9:['min','min','car','mur','mur','ban','pis','car'],10:['min','car','boss2','mur','mur','pis']},waves:10,duel:5,boss:10,unlock:'pugil'}
 };
-const DIFF=[{n:'Fácil',hp:.8,atk:.85,mv:1,extra:0,elite:0,gold:1},{n:'Normal',hp:1.15,atk:1.1,mv:1,extra:.34,elite:.05,gold:1.5},{n:'Difícil',hp:1.5,atk:1.3,mv:1.1,extra:.7,elite:.12,gold:2.5}];
+const DIFF=[{n:'Fácil',hp:.8,atk:.85,mv:1,extra:0,elite:0,gold:1},{n:'Normal',hp:1.18,atk:1.1,mv:1,extra:.34,elite:0,gold:1.5},{n:'Difícil',hp:1.6,atk:1.35,mv:1.1,extra:.7,elite:0,gold:2.5}];
 const LINES=[[[0,0],[1,0],[2,0]],[[0,1],[1,1],[2,1]],[[0,2],[1,2],[2,2]],[[0,0],[0,1],[0,2]],[[1,0],[1,1],[1,2]],[[2,0],[2,1],[2,2]],[[0,0],[1,1],[2,2]],[[0,2],[1,1],[2,0]]];
 const AMU=[
  {n:'Herradura de la suerte',d:'+1 ▼ en cada oleada.',f:S=>S.baseNud++},
@@ -615,7 +631,7 @@ function pull(){
 }
 function nudge(c){if(!S||S.phase!=='prep'||S.spinning||S.nud<1||!S.spins)return;S.nud--;
  const top=S.tut&&S.wave===2&&c===2?'pistolero':sym();S.grid[c]=[top,S.grid[c][0],S.grid[c][1]];render();resolve();render()}
-function prep(){S.phase='prep';S.spins=0;S.fuse=false;S.shopItems=pick3();
+function prep(){S.phase='prep';drawer(true);S.spins=0;S.fuse=false;S.shopItems=pick3();
  S.nud=S.baseNud+(S.items.includes('deck')&&S.sel.includes('tahur')?1:0)+board().filter(u=>u.c==='tahur').reduce((a,u)=>a+1+(u.f3>=0?(CL.tahur.br[u.br].f3[u.f3].mod.nud||0):0),0);
  makeWave();S.fx=[];S.shots=[];S.prevWins=new Set();render();tutStep(true)}
 // ---------- estadísticas ----------
@@ -643,10 +659,11 @@ function makeWave(){
  const extra=Math.floor(D.extra*Math.max(0,w-2));const pool=list.filter(t=>!ENE[t].boss);for(let i=0;i<extra&&pool.length;i++)list.push(rnd(pool));
  const cols={front:[],back:[],boss:[]};for(const t of list)(ENE[t].boss?cols.boss:ENE[t].rng>2?cols.back:cols.front).push(t);
  S.en=[];
- const put=(arr,x)=>arr.forEach((t,i)=>{const b=ENE[t],kk=b.boss?M.k:k,el=!b.boss&&Math.random()<D.elite,hp=b.hp*kk*D.hp*(S.map===0&&b.boss?.6:1)*(S.diff===0&&b.boss?.6:S.diff===1&&b.boss?.85:1)*(el?1.3:1);
+ const put=(arr,x)=>arr.forEach((t,i)=>{const b=ENE[t],kk=b.boss?M.k:k,el=false,hp=b.hp*kk*D.hp*(S.map===0&&b.boss?.6:1)*(S.diff===0&&b.boss?.6:S.diff===1&&b.boss?.85:1)*(el?1.3:1);
   S.en.push({t,...b,hp,max:hp,atk:b.atk*kk*D.atk*(S.map===0&&b.boss?.7:1)*(S.diff===0&&b.boss?.8:1),mv:b.mv*D.mv,steal:el?.2:(b.steal||0),elite:el,px:x+(Math.random()-.5)*.03,py:Y0+(i+1)/(arr.length+1)*(Y1-Y0),cd:.6,sk:3,stun:0,root:0,mk:0,burnT:0})});
  put(cols.front,.64);put(cols.back,.86);put(cols.boss,.76);for(const e of S.en)disc('ene',e.t)}
-function fight(){
+function drawer(open,inFight){const m=$('machine');if(!m)return;m.classList.toggle('closed',!open);$('machTab').classList.toggle('open',open);$('fight2').style.display=!open&&!inFight&&S&&S.phase==='prep'?'block':'none'}
+function fight(){drawer(false,1);
  if(!S||S.phase!=='prep'||S.spinning||!board().length)return;
  if(over()){toast('Te pasas del límite: fusiona antes de pelear');return}
  if(S.tut&&S.tut.need){toast(S.tut.need);return}
@@ -856,7 +873,7 @@ function paint(){
  if(S.phase!=='battle'){
   {const P0=PORTAL(),pi=ART.portal;if(ok(pi)){const h=Math.max(46,H*.2),w=h*pi.naturalWidth/pi.naturalHeight,s=1+Math.sin(performance.now()/400)*.04;cx.save();cx.translate(P0.x+8,P0.y);cx.scale(s,s);cx.drawImage(pi,-w/2,-h/2,w,h);cx.restore()}}
   cx.font='bold 10px sans-serif';
-  if(!$('tut').classList.contains('on')){cx.fillStyle='#e3b45a';cx.fillText('TU CAMPO',W*MID/2,H*(Y0-.04));cx.fillStyle='#7dffb0';cx.fillText('DESALMADOS',W*.75,H*(Y0-.04))}}
+  }
  drawDead();for(const s of S.shots)tracer(s);
  for(const e of S.en){const R=e.boss?26:13;if(S.phase!=='battle'){e.x=e.px*W;e.y=e.py*H;cx.globalAlpha=.85}const es=ESPR[e.t],ei=es&&pose(es,e);
   if(ei&&ok(ei)){const h=Math.max(38,H*(e.boss?.24:.15))*(ei._hs||1),w=h*ei.naturalWidth/ei.naturalHeight;cx.fillStyle='#0005';cx.beginPath();cx.ellipse(e.x,e.y+R,w*.3,5,0,0,7);cx.fill();drawAnim(ei,e.x,e.y+R+2,w,h,e,-1)}else{cx.font=(R*2)+'px serif';cx.fillText(e.e,e.x,e.y)}cx.globalAlpha=1;
@@ -924,6 +941,7 @@ $('odds').addEventListener('click',()=>{if(!S)return;const ps=gradeP(),ws=S.sel.
 $('bookBtn').addEventListener('click',()=>book());
 $('bookTabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');b&&book(b.dataset.t)});
 $('book').addEventListener('click',e=>{const b=e.target.closest('[data-bk]');if(!b)return;bookEntry(b.dataset.bt,b.dataset.bk)});
+$('machTab').onclick=()=>{drawer($('machine').classList.contains('closed'));sfx('click',0,0)};$('fight2').onclick=()=>$('fight').click();
 $('pgPrev').onclick=()=>bookTurn(-1);$('pgNext').onclick=()=>bookTurn(1);
 {let sx=null;const bk=$('bkWrap');bk.addEventListener('pointerdown',e=>{sx=e.clientX});bk.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>45)bookTurn(dx<0?1:-1)})}
 $('bookClose').addEventListener('click',()=>$('book').classList.remove('on'));
