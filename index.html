@@ -370,6 +370,32 @@ label.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px
 #spinInfo b{font-weight:400}#spinInfo .sci{height:1.1em;width:auto}#spinInfo.poor{color:#ff8070!important}
 </style>
 <style>#nuds{width:calc(100% - 42px)!important;justify-self:start!important;margin:0!important}#fight{white-space:nowrap;font-size:clamp(11px,3.4dvh,14px)!important}</style>
+<style>
+/* Barra de arriba: objetos, amuletos e info; sin título */
+#wave{display:none!important}
+#hud{gap:clamp(6px,2vw,18px)!important}
+#hud #inv{display:flex!important;flex-direction:row!important;align-items:center;gap:4px;padding:0!important;margin:0 auto 0 0;background:none!important;border:0!important;max-height:none;overflow:visible;flex:1;min-width:0}
+#hud #inv .it{width:clamp(26px,8dvh,34px);height:clamp(26px,8dvh,34px);padding:2px!important;background:#0006!important;border:1px solid var(--brass2)!important;border-radius:8px!important;min-height:0!important}
+#hud #inv .it img{width:100%;height:100%;object-fit:contain}
+#hud .isep{width:1px;height:24px;background:var(--brass2);margin:0 4px}
+#hud #info{display:flex!important;gap:10px;align-items:center;font-size:clamp(12px,3.8dvh,16px)!important;font-weight:700;white-space:nowrap}
+#hud #info br{display:none}#hud #info .hi{height:1.3em}
+/* Cajón: solo la máquina, grande */
+#machine{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"mach" "nuds"!important;padding:6px 8px 4px!important}
+#side{display:none!important}
+#mach{max-width:calc(100% - 46px)!important;margin:0 40px 0 0!important}
+/* ¡A pelear! flota en el campo, al lado del cajón */
+#fight2{display:none;right:14px!important;bottom:12px!important;font-size:clamp(14px,4.6dvh,19px)!important;padding:0 22px!important;height:clamp(38px,12dvh,52px);min-height:0!important;transition:right .35s cubic-bezier(.3,.9,.4,1)}
+#app.dopen #fight2{right:calc(min(46vw,420px) + 14px)!important}
+#fight2:disabled{filter:grayscale(.7) brightness(.75)}
+</style>
+<style>
+#mach{max-width:calc(100% - 64px)!important;margin:0 58px 0 0!important}
+#nuds{justify-self:start!important;max-width:none!important;display:flex!important;justify-content:space-between}
+#nuds .nud{width:30%!important}
+#app.dopen #fight2{right:10px!important;bottom:6px!important;width:var(--fw,110px);padding:0 4px!important;font-size:clamp(12px,3.8dvh,16px)!important;height:clamp(32px,10dvh,44px);z-index:30}
+#hud #info b.bad{color:#ff8070}
+</style>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -679,7 +705,12 @@ function makeWave(){
  const put=(arr,x)=>arr.forEach((t,i)=>{const b=ENE[t],kk=b.boss?M.k:k,el=false,hp=b.hp*kk*D.hp*(S.map===0&&b.boss?.6:1)*(S.diff===0&&b.boss?.6:S.diff===1&&b.boss?.85:1)*(el?1.3:1);
   S.en.push({t,...b,hp,max:hp,atk:b.atk*kk*D.atk*(S.map===0&&b.boss?.7:1)*(S.diff===0&&b.boss?.8:1),mv:b.mv*D.mv,steal:el?.2:(b.steal||0),elite:el,px:x+(Math.random()-.5)*.03,py:Y0+(i+1)/(arr.length+1)*(Y1-Y0),cd:.6,sk:3,stun:0,root:0,mk:0,burnT:0})});
  put(cols.front,.64);put(cols.back,.86);put(cols.boss,.76);for(const e of S.en)disc('ene',e.t)}
-function drawer(open,inFight){const m=$('machine');if(!m)return;m.classList.toggle('closed',!open);$('machTab').classList.toggle('open',open);$('fight2').style.display=!open&&!inFight&&S&&S.phase==='prep'?'block':'none'}
+function alignNuds(){const n=$('nuds'),r=$('reels'),m=$('machine'),f=$('fight2');if(!n||!r||!m)return;const rr=r.getBoundingClientRect(),mr=m.getBoundingClientRect();if(!rr.width)return;
+ n.style.setProperty('margin-left',Math.max(0,rr.left-mr.left-8)+'px','important');n.style.setProperty('width',rr.width+'px','important');
+ $('app').style.setProperty('--fw',Math.max(96,mr.right-rr.right-14)+'px')}
+addEventListener('resize',()=>setTimeout(alignNuds,100));
+function drawer(open,inFight){const m=$('machine');if(!m)return;m.classList.toggle('closed',!open);$('machTab').classList.toggle('open',open);$('app').classList.toggle('dopen',open);$('fight2').style.display=!inFight&&S&&S.phase==='prep'?'block':'none'}
+{const hud=$('hud');hud.insertBefore($('inv'),$('gold'));hud.insertBefore($('info'),$('next'))}
 function fight(){drawer(false,1);
  if(!S||S.phase!=='prep'||S.spinning||!board().length)return;
  if(over()){toast('Te pasas del límite: fusiona antes de pelear');return}
@@ -914,15 +945,15 @@ function render(){if(!S)return;const M=MAPS[S.map];
  {const a=Math.max(1,S.wave-1),z=Math.min(M.waves,a+4);let h='';for(let w=a;w<=z;w++)h+=`<span class="${w===S.wave?'cur':''}">${w}${w===M.duel?IMG('ui-duelo','ri'):w===M.boss?IMG('ui-jefe','ri'):''}</span>`;$('ribbon').innerHTML=h}
  $('spinInfo').innerHTML=`${IMG('ui-oro','sci')}<b>${cost()}</b>`;$('spinInfo').classList.toggle('poor',S.gold<cost());
  $('shopBtn').hidden=S.phase!=='prep'||!!S.tut;
- $('inv').innerHTML=`<span class="lab">Objetos</span>`+(S.items.length?S.items.map((k,i)=>`<button class="it" data-it="${i}" title="${ITEMS[k][1]}">${itIcon(k)}</button>`).join(''):'<span class="tag">—</span>')+`<span class="lab">Amuletos</span>`+((S.amus||[]).map(a=>`<span class="it am" title="${a}"><img src="${AMU_I(AMU.findIndex(x=>x.n===a))}" alt=""></span>`).join('')||'<span class="tag">—</span>');$('field').classList.toggle('over',over());
+ $('inv').innerHTML=S.items.map((k,i)=>`<button class="it" data-it="${i}" title="${ITEMS[k][1]}">${itIcon(k)}</button>`).join('')+(S.items.length&&(S.amus||[]).length?'<i class="isep"></i>':'')+(S.amus||[]).map(a=>`<button class="it am" data-am="${a}" title="${a}"><img src="${AMU_I(AMU.findIndex(x=>x.n===a))}" alt=""></button>`).join('');$('field').classList.toggle('over',over());
  $('reels').innerHTML=S.grid.map((col,c)=>`<div class="col">${col.map((s,r)=>`<div class="cell" id="c${c}${r}">${SI(s)}</div>`).join('')}</div>`).join('');
  $('nuds').innerHTML=[0,1,2].map(c=>`<button class="nud" data-n="${c}" ${S.phase!=='prep'||!S.nud||!S.spins||S.spinning?'disabled':''}><b>${S.nud}</b></button>`).join('');
  $('reels').classList.toggle('red',over());$('fuse').hidden=S.phase!=='prep';$('fuse').classList.toggle('on',!!S.fuse);
  const nb=board().length;
  $('pull').classList.toggle('off',!canPull());
  $('pull').title=S.spins>=maxSp()?'Sin tiradas':over()?'Fusiona primero':'Tirar: '+cost()+' oro';
- $('fight').disabled=S.phase!=='prep'||S.spinning||!nb||over();$('fight').textContent=!nb?'Tira primero':over()?'Fusiona primero':'¡A pelear!';
- $('info').innerHTML=`${IMG('ui-tiradas')}${S.spins}<br>${IMG('ui-unidades')}${S.units.length}/${S.cap}${over()?'<br><b style="color:#ff8070">¡Te pasas!</b>':''}`;
+ $('fight').disabled=S.phase!=='prep'||S.spinning||!nb||over();$('fight').textContent=!nb?'Tira primero':over()?'Fusiona primero':'¡A pelear!';$('fight2').disabled=$('fight').disabled;$('fight2').textContent=$('fight').textContent;alignNuds();
+ $('info').innerHTML=`${IMG('ui-unidades')}<b class="${over()?'bad':''}">${S.units.length}/${S.cap}</b>`;
  $('wave').textContent=`${M.n.split(' · ')[1]} · ${DIFF[S.diff].n} · Oleada ${S.wave}/${M.waves}`+(S.wave===M.duel?' · DUELO':S.wave===M.boss?' · JEFE':'');
  $('gold').innerHTML=`<img class="hi" src="${ICON.oro}" alt="Oro">${S.gold}`;$('silver').innerHTML=`<img class="hi" src="${ICON.plata}" alt="Plata">${S.silver}`;$('lives').innerHTML=`<img class="hi" src="${ICON.vidas}" alt="Vidas">${S.lives}`;
  $('next').innerHTML=S.wave<M.duel?`${IMG('ui-duelo')}Duelo en ${M.duel-S.wave}`:M.boss&&S.wave<M.boss?`${IMG('ui-jefe')}Jefe en ${M.boss-S.wave}`:'';
@@ -950,7 +981,7 @@ $('pull').addEventListener('pointerup',lvUp);$('pull').addEventListener('pointer
 $('pull').addEventListener('click',ev=>{if(ev.detail===0&&canPull())yank()});
 lever(1);$('fight').addEventListener('click',fight);
 $('fuse').addEventListener('click',()=>{if(!S||S.phase!=='prep')return;S.fuse=!S.fuse;render();if(S.fuse)toast('Arrastra una unidad encima de otra para fusionarlas')});
-$('inv').addEventListener('click',e=>{const b=e.target.closest('[data-it]');if(!b||!S)return;const k=S.items[+b.dataset.it];toast(`${ITEMS[k][0]} ${ITEMS[k][1]}: ${ITEMS[k][2]} · ${ITFOR(k)}`)});
+$('inv').addEventListener('click',e=>{const a=e.target.closest('[data-am]');if(a&&S){const A=AMU.find(x=>x.n===a.dataset.am);if(A)toast(`${A.n}: ${A.d}`);return}const b=e.target.closest('[data-it]');if(!b||!S)return;const k=S.items[+b.dataset.it];toast(`${ITEMS[k][0]} ${ITEMS[k][1]}: ${ITEMS[k][2]} · ${ITFOR(k)}`)});
 $('odds').addEventListener('click',()=>{if(!S)return;const ps=gradeP(),ws=S.sel.map(k=>CL[k].w*(S.wb[k]||1)),t=ws.reduce((a,b)=>a+b,0);
  $('unitP').innerHTML=`<h2>Probabilidades ahora</h2><p class="tag">Con tus amuletos y la máquina de esta partida.</p><p class="tag" style="margin:8px 0 2px">Calidad de cada unidad</p>${GR.slice(0,5).map((g,i)=>`<div class="row"><span style="color:${g.c}">${g.n}</span><b>${(Math.round(ps[i]*1000)/10+'').replace('.',',')} %</b></div>`).join('')}<div class="row"><span style="color:${GR[5].c}">Leyenda del Oeste</span><b>solo con bote (0,1 % por tirada)</b></div>
  <p class="tag" style="margin:8px 0 2px">Cada casilla de la máquina</p>${S.sel.map((k,i)=>`<div class="row"><span>${CL[k].e} ${CL[k].n}</span><b>${(Math.round(ws[i]/t*(1-S.wild)*1000)/10+'').replace('.',',')} %</b></div>`).join('')}${S.wild?`<div class="row"><span>✋ Comodín</span><b>${Math.round(S.wild*100)} %</b></div>`:''}<button class="big" id="closeU">Cerrar</button>`;
