@@ -1218,6 +1218,7 @@ function winFly(){const M=S.M;
  const dv=TL('banco-9')?2:1,rate=((S.bank?.2:.1)+.02*TL('banco-4'))*dv,inter=S.tut?0:Math.min((S.bank||TL('banco-5a')?100:50)*dv,Math.floor(Math.max(0,S.gold)*rate));const base=Math.round((S.tut?({1:100,2:100,3:250,4:450}[S.wave]||200):S.diff===0?250:200)*(1+.1*TL('banco-3')));
  const gain=base+inter+tah+(CTL('tahur','a')?board().filter(u=>u.c==='tahur').length*20:0)+(((M.minis||[]).includes(S.wave)||S.wave===M.boss)?150*TL('banco-8'):0);
  S.skW=(S.skW||0)+1;if((M.minis||[]).includes(S.wave))S.skD=(S.skD||0)+1;if(S.wave===M.boss)S.skB=(S.skB||0)+1;
+ if(S.inf&&S.wave%10===0)S.skB=(S.skB||0)+1;
  if(!S.tut&&S.map>0)S.silver+=1;
  const sv=Math.max(0,S.silver-(S.silv0??S.silver));
  if((M.minis||[]).includes(S.wave)){const ks=[];for(let i=0;i<1+TL('tienda-5b');i++){const k=rnd(itemPool());S.items.push(k);disc('item',k);ks.push(ITEMS[k][1])}setTimeout(()=>toast(`Premio del duelo: ${ks.join(' y ')}`),300)}
@@ -1793,7 +1794,7 @@ function adFake(cb){const o=$('adFake');let n=4;o.classList.add('on');const t=()
 function adMaybeInterstitial(){P.runs=(P.runs||0)+1;saveP();const A=ADM();if(!A||!AD.int||P.noads)return;if(P.runs<4||P.runs%3)return;const now=Date.now();if(now-AD.lastInt<5*60e3)return;AD.lastInt=now;track('anuncio_intersticial',{partidas:P.runs});adStart();A.showInterstitial().catch(()=>{AD.int=false;adEnd();adIntPrep()})}
 const adBtn=(id,txt)=>`<button class="adBtn" id="${id}"><i class="adI">▶</i>${txt}</button>`;
 // ---- regalo del Manco en el menú: cada 4 horas, con anuncio ----
-const GIFT_H=4,GIFT_SK=15;
+const GIFT_H=8,GIFT_SK=15;
 function giftLeft(){return Math.max(0,(P.gift||0)+GIFT_H*3600e3-Date.now())}
 function giftDraw(){const b=$('tGift');if(!b)return;const l=giftLeft();b.classList.toggle('ready',!l);
  {const m=Math.ceil(l/60e3);$('tGiftT').textContent=l?`${Math.floor(m/60)}h ${String(m%60).padStart(2,'0')}m`:'¡Regalo!'}}
@@ -1933,7 +1934,7 @@ async function otaCheck(){const U=UPD();if(!U)return false;
   await sleep(1100);await U.set({id:b.id});return true}
  catch(e){return false}}
 function preload(list,onp){let n=0;return Promise.all(list.map(s=>new Promise(r=>{const i=new Image();const f=()=>{n++;onp(n/list.length);r()};i.onload=f;i.onerror=f;i.src=s;setTimeout(f,6000)})))}
-const TIPS=['Fusiona dos personajes iguales para subirlos de nivel.','Tres símbolos iguales en línea dan premio. Las diagonales también cuentan.','Guarda oro: el banco te paga intereses al final de cada oleada.','Las sinergias se activan con 2 y 4 personajes del mismo bando.','El regalo del Manco se recarga cada 4 horas.','Con la plata compras en la tienda entre oleadas.','Los desafíos cambian cada día y cada lunes.']
+const TIPS=['Fusiona dos personajes iguales para subirlos de nivel.','Tres símbolos iguales en línea dan premio. Las diagonales también cuentan.','Guarda oro: el banco te paga intereses al final de cada oleada.','Las sinergias se activan con 2 y 4 personajes del mismo bando.','El regalo del Manco se recarga cada 8 horas.','Con la plata compras en la tienda entre oleadas.','Los desafíos cambian cada día y cada lunes.']
 fetch('build.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{$('tver').textContent=`Versión de prueba · 1.${j.build}`}).catch(()=>{});
 async function boot(){const st=$('studio'),bo=$('boot');if(navigator.webdriver&&!location.search.includes('intro')){st.classList.remove('on');bo.classList.remove('on');return}$('bootTip').textContent='Consejo: '+TIPS[Math.floor(Math.random()*TIPS.length)];let quick=false;try{quick=sessionStorage.getItem('otaReload');sessionStorage.removeItem('otaReload')}catch(e){}
  bo.classList.add('on');if(quick)st.classList.remove('on');else{st.classList.add('on','play');const skip=new Promise(r=>st.addEventListener('pointerdown',r,{once:true}));await Promise.race([sleep(3300),skip]);st.classList.add('out');await sleep(450);st.classList.remove('on','play','out')}
