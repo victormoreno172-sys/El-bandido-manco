@@ -218,7 +218,6 @@ label.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px
     <button class="tb" id="tTree"><img src="art/v/tp-btn.webp" alt="">Árbol</button>
     <button class="tb" id="tBook"><img src="art/v/ic-libro.webp" alt="">Biblioteca</button>
     <button class="tb" id="tStore"><img src="art/v/ic-tienda.webp" alt="">Tienda</button>
-    <button class="tb" id="tRetos"><img src="art/v/ui-oleada.webp" alt="">Retos</button>
     <button class="tb" id="tOpts"><img src="art/v/ic-vel.webp" alt="">Opciones</button>
     <div class="tver" id="tver">Versión de prueba</div>
   </div>
@@ -1355,7 +1354,7 @@ function bar2(x,y,w,r,c){cx.fillStyle='#000';cx.fillRect(x-w/2-1.5,y-1.5,w+3,8);
 function bar(x,y,w,r,c){cx.fillStyle='#000b';cx.fillRect(x-w/2,y,w,4);cx.fillStyle=c;cx.fillRect(x-w/2,y,w*clamp(r,0,1),4)}
 function paint(){
  cx.clearRect(0,0,W,H);if(!S)return;const RT=juiceTick();cx.save();if(SH.a>.3)cx.translate((Math.random()-.5)*SH.a*2,(Math.random()-.5)*SH.a*2);
- if(S.phase!=='battle'){const now=performance.now(),dt=Math.min(.05,(now-(paint.l||now))/1000);paint.l=now;for(const f of S.fx)f.t-=dt;S.fx=S.fx.filter(f=>f.t>0)}else paint.l=performance.now();
+ if(S.phase!=='battle'){const now=performance.now(),dt=Math.min(.05,(now-(paint.l||now))/1000);paint.l=now;for(const f of S.fx)f.t-=dt;S.fx=S.fx.filter(f=>f.t>0);for(const s of S.shots)s.t-=dt;S.shots=S.shots.filter(s=>s.t>0)}else paint.l=performance.now();
  {const b=S.map===0?ART.bg0:S.map===1?ART.bg1:ART.bg2;if(b&&ok(b)){const r=Math.max(W/b.naturalWidth,H/b.naturalHeight),bw=b.naturalWidth*r,bh=b.naturalHeight*r;cx.drawImage(b,(W-bw)/2,H-bh,bw,bh)}
  else{cx.fillStyle=S.map===2?'#3a3030':'#3d2b2a';cx.fillRect(0,H*.04,W,H*.8);cx.fillStyle='#ffffff08';for(let i=0;i<14;i++)cx.fillRect((i*97%W),H*(.1+(i*37%70)/100),30,2)}}
  ambient();levelFx();cx.textAlign='center';cx.textBaseline='middle';
@@ -1715,7 +1714,7 @@ function evBanner(){const e=evNow(),b=$('tEvent');if(!b)return;b.hidden=!e;if(e)
 function retosOpen(){const e=evNow();if(!P.tut){msg('Retos','<p>Supera primero el tutorial para desbloquear los retos.</p>','Vale',()=>{});return}
  msg('Retos',`${e?`<div class="reto ev"><b>🎆 ${e.name}</b><p>${e.d}</p><p>Hasta el ${e.to.split('-').reverse().join('/')}</p></div>`:''}${retoCard(retoDef('d'))}${retoCard(retoDef('w'))}`,'Cerrar',()=>{})}
 $('msgP').addEventListener('click',ev=>{const b=ev.target.closest('[data-reto]');if(!b)return;const d=retoDef(b.dataset.reto);$('msg').classList.remove('on');$('title').classList.remove('on');$('menu').classList.remove('on');track('reto_empieza',{tipo:d.kind});start(d.map,d.cls,d.lv);S.reto=d});
-$('tRetos').onclick=()=>P.tut?chal():retosOpen();$('tEvent').onclick=()=>P.tut?evs():retosOpen();
+$('tEvent').onclick=()=>P.tut?evs():retosOpen();
 evBanner();setInterval(evBanner,60000);
 // ================= MENÚ DE JUEGO (hub con modos) =================
 function hub(){S=null;['menu','load','msg','pick','lvls','chal','evs'].forEach(i=>$(i)&&$(i).classList.remove('on'));$('title').classList.remove('on');
