@@ -108,7 +108,7 @@ button:not(:disabled):active{transform:scale(.94)}
 #pull.off{cursor:default}#pull.off .knob{filter:grayscale(.7) brightness(.75)}
 #pull.no{animation:lvno .3s}@keyframes lvno{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
 </style>
-<div id="field"><canvas id="cv"></canvas><div id="syn"></div><button id="speed">×1</button><button id="fight2">¡A pelear!</button><button id="fuse">🔗 Fusionar</button><div id="tut"></div><div id="ribbon"></div><div id="banner"></div><button id="shopBtn" hidden><img src="art/v/ic-tienda.webp" alt="">Tienda</button><div id="toast"></div></div>
+<div id="field"><canvas id="cv"></canvas><div id="enPrev" hidden></div><div id="syn"></div><button id="speed">×1</button><button id="fight2">¡A pelear!</button><button id="fuse">🔗 Fusionar</button><div id="tut"></div><div id="ribbon"></div><div id="banner"></div><button id="shopBtn" hidden><img src="art/v/ic-tienda.webp" alt="">Tienda</button><div id="toast"></div></div>
 
 <style>
 #machine{background:linear-gradient(90deg,#3a2a1a,#1d140c);border-right:3px solid var(--brass);padding:6px 8px;display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:6px;align-content:center;overflow:hidden}
@@ -229,7 +229,7 @@ label.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px
   <div class="orow"><span>Calidad gráfica</span><div class="seg" data-o="q"><button data-v="0">Baja<small>30 FPS</small></button><button data-v="1">Media<small>60 FPS</small></button><button data-v="2">Alta<small>120 FPS</small></button></div></div>
   <div class="orow"><span>Velocidad de combate</span><div class="seg" data-o="spd"><button data-v="1">×1</button><button data-v="2">×2</button></div></div>
   <div class="orow"><span>Idioma</span><div class="seg"><button class="on">Español</button><button disabled>English (pronto)</button></div></div>
-  <div id="optMenu"><label class="chk"><input type="checkbox" id="testAll"> Modo prueba: desbloquear todo</label>
+  <div id="optMenu"><label class="chk"><input type="checkbox" id="optPeek"> Enseñar los enemigos al empezar cada ronda</label><label class="chk"><input type="checkbox" id="testAll"> Modo prueba: desbloquear todo</label>
   <button class="sec" id="optAds">Privacidad de anuncios</button>
   <button class="sec" id="optReset">Borrar todo el progreso</button>
   <button class="big" id="optClose">Volver</button></div>
@@ -758,6 +758,22 @@ label.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px
 .fzS .fzSi{width:40px;height:40px;object-fit:contain}.fzS.up{border-color:#7dffb0;box-shadow:0 0 10px #7dffb066}.fzS.new{border-color:#ffd84a;box-shadow:0 0 10px #ffd84a66;animation:pulseB 1.2s infinite}
 .fzS.empty{border-style:dashed;opacity:.7}.fzS.empty i{display:grid;place-items:center;width:40px;height:40px;font-style:normal;font-size:22px;color:#ffffff66;border-radius:50%;border:2px dashed #ffffff33}.fzS b{color:#7dffb0}</style>
 <style>.fzMk{margin:4px 0!important;padding:5px 8px!important}.fzMk .fzI{width:44px!important;height:44px!important}.fzS{width:60px;padding:3px 2px}.fzS .fzSi,.fzS.empty i{width:32px!important;height:32px!important}#pick .panel{max-height:96dvh;overflow-y:auto}</style>
+<div class="ov" id="lore"><div class="loBg"></div><div class="loBox"><p id="loreT"></p><div class="loF"><div id="loreD"></div><button class="sec" id="loreS">Saltar</button><button class="big" id="loreN">Siguiente</button></div></div></div>
+<style>
+#enPrev{position:absolute;left:10px;top:8px;z-index:4;display:flex;flex-wrap:wrap;align-items:center;gap:4px;max-width:46%;padding:4px 8px;border-radius:10px;background:#0b0714cc;border:1px solid #e0503a99;color:#ffe9e0;font-size:12px;cursor:pointer;box-shadow:0 2px 8px #000a}
+#enPrev[hidden]{display:none}#enPrev b{font:400 13px Rye,serif;color:#ff8a6a;margin-right:2px}
+#enPrev .ep{display:flex;align-items:center;gap:1px;font-weight:800}#enPrev .ep img{height:26px;width:auto;transform:scaleX(1)}#enPrev .ep.bo{color:#ffd84a}
+#enPrev small{width:100%;font-size:10.5px;opacity:.85}#enPrev u{color:#7dffb0}
+#lore{display:none;z-index:150;padding:0}#lore.on{display:block}
+.loBg{position:absolute;inset:0;background:var(--img);background-size:cover;background-position:center}
+#lore.fx .loBg{animation:loZ 9s ease-out forwards}@keyframes loZ{from{transform:scale(1.12)}to{transform:scale(1)}}
+#lore::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#0000 35%,#0b0714ee 80%);pointer-events:none}
+.loBox{position:absolute;z-index:1;left:6%;right:6%;bottom:5%;display:flex;flex-direction:column;gap:10px}
+#loreT{margin:0;font-size:clamp(14px,4.2dvh,20px);line-height:1.35;color:#f6ead2;text-shadow:0 2px 4px #000}
+#lore.fx #loreT{animation:loT .8s ease-out}@keyframes loT{from{opacity:0;transform:translateY(12px)}}
+.loF{display:flex;align-items:center;gap:10px}.loF .big{margin:0;min-width:150px}.loF .sec{margin:0}
+#loreD{flex:1;display:flex;gap:6px}#loreD i{width:10px;height:10px;border-radius:50%;background:#ffffff44}#loreD i.on{background:#ffd84a}
+</style>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -989,7 +1005,7 @@ function menu(){
  const soon=`<div class="wcd off soon" style="--img:url(art/v/bg1.webp)"><div class="wcIn"><span class="wcN">Mundo 3</span><b>El Tren Fantasma</b><small>Muy pronto</small></div></div>`;
  $('maps').innerHTML=tutRow+wRow(1)+wRow(2)+soon;
  $('title').classList.remove('on');$('menu').classList.add('on');setTimeout(()=>firstSteps('menu'),60)}
-$('maps').onclick=e=>{const b=e.target.closest('.dchip');if(!b||b.disabled)return;if(b.dataset.w){levels(+b.dataset.w);return}$('menu').classList.remove('on');start(0,['ayudante','jinete','pistolero','dinamitero'])};
+$('maps').onclick=e=>{const b=e.target.closest('.dchip');if(!b||b.disabled)return;if(b.dataset.w){levels(+b.dataset.w);return}$('menu').classList.remove('on');const go=()=>start(0,['ayudante','jinete','pistolero','dinamitero']);if(!P.lore){lore(go)}else go()};
 // ---------- pantalla de niveles de un mundo ----------
 const LVPW={1:[[38.3,69.7],[48.0,74.9],[61.8,82.3],[74.3,73.6],[70.9,61.6],[56.7,55.7],[47.6,47.1],[56.7,40.5],[67.6,40.5],[74.6,32.6]],2:[[16.0,84.9],[29.1,72.7],[43.2,79.4],[59.7,85.7],[75.8,73.6],[66.7,59.9],[50.1,54.4],[36.1,40.1],[50.7,30.9],[68.5,38.5]]};
 const LVS={m:1,sel:0};
@@ -1083,7 +1099,7 @@ function pull(){
 }
 function nudge(c){if(!S||S.phase!=='prep'||S.spinning||S.nud<1||!S.spins)return;S.nud--;
  const top=S.tut&&S.wave===2&&c===2?'pistolero':sym();S.grid[c]=[top,S.grid[c][0],S.grid[c][1]];render();resolve();render()}
-function prep(){S.phase='prep';if(S.map>0&&!S.inf&&(S.M.minis||[]).includes(S.wave))setTimeout(()=>tip('mini','En esta oleada viene un <b>minijefe</b> (la calavera de la cinta). Es más duro, pero si lo vences ganas <b>calaveras</b>, plata y un objeto.',['#ribbon'],{btn:'¡A por él!'}),900);S.silv0=null;DEAD.length=0;S.freeRe=0;if(CTL('tahur','m')&&board().some(u=>u.c==='tahur'))S.silver++;drawer(true);S.spins=0;S.fuse=false;S.shopItems=pick3();
+function prep(){S.phase='prep';if(!S.tut&&P.peek!==0)setTimeout(()=>peek(1500),60);if(S.map>0&&!S.inf&&(S.M.minis||[]).includes(S.wave))setTimeout(()=>tip('mini','En esta oleada viene un <b>minijefe</b> (la calavera de la cinta). Es más duro, pero si lo vences ganas <b>calaveras</b>, plata y un objeto.',['#ribbon'],{btn:'¡A por él!'}),900);S.silv0=null;DEAD.length=0;S.freeRe=0;if(CTL('tahur','m')&&board().some(u=>u.c==='tahur'))S.silver++;drawer(true);S.spins=0;S.fuse=false;S.shopItems=pick3();
 S.nud=(TL('maquina-4')?Math.min(3,S.nudLeft||0):0)+(CTL('tahur','m')&&board().some(u=>u.c==='tahur')?1:0)+S.baseNud+(S.items.includes('deck')&&S.sel.includes('tahur')?1:0)+board().filter(u=>u.c==='tahur').reduce((a,u)=>a+1+(u.f3>=0?(CL.tahur.br[u.br].f3[u.f3].mod.nud||0):0),0);
  makeWave();S.fx=[];S.shots=[];S.prevWins=new Set();render();tutStep(true);setTimeout(()=>{synTip();shopTip()},900)}
 // ---------- estadísticas ----------
@@ -1420,7 +1436,7 @@ function paint(){
 function synTip(){if(!S||S.tut||S.phase!=='prep'||S.map===0)return;const bc=bandCount();
  if(Object.values(bc).some(n=>n>=2))tip('syn','¡<b>Sinergia</b>! Dos personajes ★★ del mismo <b>bando</b> dan un bonus a todo el equipo; con cuatro, uno mayor. Aquí abajo ves cómo vas. En la <b>Biblioteca</b> tienes lo que da cada bando.',['#syn'],{btn:'Entendido'});
  else if(Object.keys(bc).length)tip('syn0','Este es tu <b>bando</b>. Si juntas dos personajes ★★ del mismo bando, todo el equipo gana un bonus.',['#syn'],{btn:'Vale'})}
-function lvlTips(){if(!S||S.tut||S.map===0||S.inf||S.phase!=='prep'||SP.on)return;const us=S.units,cnt={};for(const u of us)cnt[u.c]=(cnt[u.c]||0)+1;
+function lvlTips(){if(!S||S.tut||S.map===0||S.inf||S.phase!=='prep'||SP.on||S.peeking)return;const us=S.units,cnt={};for(const u of us)cnt[u.c]=(cnt[u.c]||0)+1;
  if(S.wave===1&&!S.spins&&tip('types','Hay cuatro tipos de personaje:<br>🗡️ <b>De cerca</b> (Jinete, Navajero, Púgil): van delante y pegan fuerte.<br>🎯 <b>De lejos</b> (Pistolero, Cazabúfalos, Dinamitero, Escopetero): mejor detrás.<br>🛡️ <b>Tanque</b> (Ayudante): aguanta y atrae a los enemigos.<br>✚ <b>Apoyo</b> (Doctor cura, Tahúr da oro y trucos). Combínalos.',['#mach'],{btn:'Entendido'}))return;
  if(over()&&tip('cap','Te has pasado del <b>máximo de personajes</b>. Fusiona dos (arrastra uno encima de otro) para poder tirar y pelear.',['#info'],{btn:'Vale'}))return;
  if(Object.values(cnt).some(n=>n>=2)&&tip('fuse1','Tienes dos personajes de la <b>misma clase</b>. <b>Arrastra uno encima del otro</b> para fusionarlos: el que recibe sube de nivel. Si el que absorbes es más raro o tiene niveles, sube más.',['field'],{btn:'Vale'}))return;
@@ -1429,7 +1445,11 @@ function lvlTips(){if(!S||S.tut||S.map===0||S.inf||S.phase!=='prep'||SP.on)retur
  if(S.lv>=3&&S.wave===1&&tip('rules','Cada nivel añade <b>reglas</b> que lo hacen más difícil (enemigos con más vida, uno más por oleada…). Las ves al elegir el nivel en el mapa.',['#wave'],{btn:'Vale'}))return}
 function shopTip(){if(S&&!S.tut&&S.phase==='prep'&&$('shopBtn').classList.contains('can'))tip('shop','Ya tienes <b>plata</b> para la <b>tienda</b>. Ganas 1 por cada oleada superada y 2 por cada minijefe. Con ella compras objetos que mejoran a tu cuadrilla.',['#shopBtn'],{btn:'Vale'})}
 function render(){if(!S)return;render2();if(!S.tut&&S.map>0)setTimeout(()=>{lvlTips();shopTip();synTip()},0)}
-function render2(){const M=S.M;
+function enPrev(){const e=$('enPrev');if(!e)return;if(!S||S.phase!=='prep'||!S.en.length){e.hidden=true;return}const g={};let cerca=0,lejos=0,jefe=0;
+ for(const x of S.en){(g[x.t]=g[x.t]||{n:0,b:x.boss}).n++;if(x.boss)jefe++;else if(x.rng>2)lejos++;else cerca++}
+ e.innerHTML=`<b>Vienen</b>${Object.entries(g).map(([t,o])=>`<span class="ep${o.b?' bo':''}">${ESPR[t]?`<img src="${ESPR[t].idle.src}" alt="">`:ENE[t].e}×${o.n}</span>`).join('')}<small>${[cerca&&`🗡️ ${cerca} de cerca`,lejos&&`🎯 ${lejos} de lejos`,jefe&&`💀 ${jefe} jefe`].filter(Boolean).join(' · ')} · <u>ver</u></small>`;e.hidden=false}
+function peek(ms){if(!S||S.phase!=='prep')return;S.peeking=1;drawer(false);clearTimeout(peek.t);peek.t=setTimeout(()=>{if(!S)return;S.peeking=0;if(S.phase==='prep')drawer(true);render()},ms||1500)}
+function render2(){const M=S.M;enPrev();
  {const a=Math.max(1,S.wave-1),z=Math.min(M.waves,a+4);let h='';for(let w=a;w<=z;w++)h+=`<span class="${w===S.wave?'cur':''}">${w}${w===M.duel?IMG('ui-duelo','ri'):w===M.boss||(M.minis||[]).includes(w)?IMG('ui-jefe','ri'):''}</span>`;$('ribbon').innerHTML=h}
  $('spinInfo').innerHTML=`${IMG('ui-oro','sci')}<b>${cost()}</b>`;$('spinInfo').classList.toggle('poor',S.gold<cost());{const a=$('adSpin');if(a)a.hidden=!(S.map>0&&!S.tut&&S.phase==='prep'&&!S.spinning&&S.gold<cost()&&S.adSpinW!==S.wave&&!over())}
  $('shopBtn').hidden=S.phase!=='prep'||!!S.tut;$('shopBtn').classList.toggle('can',S.phase==='prep'&&!S.tut&&(S.shopItems||[]).some(o=>!o.sold&&S.silver>=o.p));
@@ -1478,7 +1498,7 @@ $('odds').addEventListener('click',()=>{if(!S)return;const ps=gradeP(),ws=S.sel.
 $('bookBtn').addEventListener('click',()=>book());
 $('bookTabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');b&&book(b.dataset.t)});
 $('book').addEventListener('click',e=>{const b=e.target.closest('[data-bk]');if(!b)return;bookEntry(b.dataset.bt,b.dataset.bk)});
-$('machTab').onclick=()=>{drawer($('machine').classList.contains('closed'));sfx('click',0,0)};$('fight2').onclick=()=>$('fight').click();
+$('machTab').onclick=()=>{if(S)S.peeking=0;clearTimeout(peek.t);drawer($('machine').classList.contains('closed'));sfx('click',0,0)};$('enPrev').onclick=()=>peek(2200);$('fight2').onclick=()=>$('fight').click();
 $('pgPrev').onclick=()=>bookTurn(-1);$('pgNext').onclick=()=>bookTurn(1);
 {let sx=null;const bk=$('bkWrap');bk.addEventListener('pointerdown',e=>{sx=e.clientX});bk.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>45)bookTurn(dx<0?1:-1)})}
 $('bookClose').addEventListener('click',()=>$('book').classList.remove('on'));
@@ -1675,7 +1695,7 @@ function opts(){const v={vib:P.vib??1,q:P.q??2,spd:P.spd??1};
  document.querySelectorAll('#opts .seg[data-o]').forEach(s=>[...s.children].forEach(b=>b.classList.toggle('on',+b.dataset.v===v[s.dataset.o])));
  $('volM').value=P.vm??60;$('volS').value=P.vs??80;$('volMv').textContent=$('volM').value;$('volSv').textContent=$('volS').value;
  const inRun=!!S;$('optGame').hidden=!inRun;$('optMenu').hidden=inRun;if(inRun)PAUSED=true;
- $('testAll').checked=!!P.test;$('optReset').textContent='Borrar todo el progreso';$('optReset').dataset.k='';$('opts').classList.add('on')}
+ $('testAll').checked=!!P.test;$('optPeek').checked=P.peek!==0;$('optReset').textContent='Borrar todo el progreso';$('optReset').dataset.k='';$('opts').classList.add('on')}
 function closeOpts(){$('opts').classList.remove('on');PAUSED=false}
 $('tOpts').onclick=opts;$('optClose').onclick=closeOpts;$('cfgBtn').onclick=opts;$('optResume').onclick=closeOpts;
 $('optQuit').onclick=()=>{const b=$('optQuit');if(b.dataset.k!=='1'){b.dataset.k='1';b.textContent='¿Seguro? Pierdes esta partida';setTimeout(()=>{b.dataset.k='';b.textContent='Abandonar partida'},3000);return}
@@ -1683,7 +1703,7 @@ $('optQuit').onclick=()=>{const b=$('optQuit');if(b.dataset.k!=='1'){b.dataset.k
 for(const [id,k] of [['volM','vm'],['volS','vs']])$(id).addEventListener('input',e=>{P[k]=+e.target.value;$(id+'v').textContent=P[k];actx();applyVol();if(k==='vs')sfx('coin',0,80);saveP()});
 $('opts').addEventListener('click',e=>{const b=e.target.closest('.seg[data-o] button');if(!b)return;const k=b.parentElement.dataset.o,v=+b.dataset.v;P[k]=v;saveP();
  if(k==='q'){fit();vids();applyQ()}if(k==='spd'){speed=v;$('speed').innerHTML=IMG('ic-vel','ib')+'×'+speed}if(k==='vib'&&v)vib(40);opts()});
-$('testAll').onchange=e=>{P.test=e.target.checked?1:0;saveP()};
+$('testAll').onchange=e=>{P.test=e.target.checked?1:0;saveP()};$('optPeek').onchange=e=>{P.peek=e.target.checked?1:0;saveP()};
 $('optReset').onclick=()=>{const b=$('optReset');if(b.dataset.k!=='1'){b.dataset.k='1';b.textContent='¿Seguro? Pulsa otra vez para borrarlo todo';return}
  try{localStorage.removeItem('manco_prog_v1')}catch(e){}location.reload()};
 const STORE=[['maq','Máquina de oro','Para la tragaperras'],['maq2','Máquina helada','Para la tragaperras'],['jin','Jinete esqueleto','Para el Jinete'],['pis','Pistolero de gala','Para el Pistolero'],['man','Sombrero de copa','Para el Manco'],['fx','Bote de fuego','Efecto de premio'],['pack','Pack del Forajido','Sin anuncios + aspectos']];
@@ -1759,6 +1779,13 @@ function retosOpen(){const e=evNow();if(!P.tut){msg('Retos','<p>Supera primero e
 $('msgP').addEventListener('click',ev=>{const b=ev.target.closest('[data-reto]');if(!b)return;const d=retoDef(b.dataset.reto);$('msg').classList.remove('on');$('title').classList.remove('on');$('menu').classList.remove('on');track('reto_empieza',{tipo:d.kind});start(d.map,d.cls,d.lv);S.reto=d});
 $('tEvent').onclick=()=>P.tut?evs():retosOpen();
 evBanner();setInterval(evBanner,60000);
+// ================= HISTORIA (antes del tutorial) =================
+const LORE=[['art/v/lore-1.webp','art/v/menu.webp','Hace mucho, el bandido más temido del Oeste le hizo trampas al Diablo en una partida de cartas. Lo pillaron. Perdió el brazo… y la vida.'],
+ ['art/v/lore-2.webp','art/v/bg0.webp','Ahora es <b>el Manco</b>: un esqueleto atado para siempre a su vieja tragaperras. Y cada noche, los <b>Desalmados</b> salen de las tumbas y atacan el saloon <b>por la derecha</b>.'],
+ ['art/v/lore-3.webp','art/v/bg1.webp','Su máquina invoca a una <b>cuadrilla</b> de forasteros. Tú los colocas en <b>la mitad izquierda</b> y aguantas <b>ronda tras ronda</b>. Si te tumban, pierdes una vida. ¿Te apuntas, forastero?']];
+function lore(done){let i=0;const o=$('lore');const show=()=>{const [a,b,t]=LORE[i];o.style.setProperty('--img',`url(${a}),url(${b})`);$('loreT').innerHTML=t;$('loreN').textContent=i<LORE.length-1?'Siguiente':'¡A jugar!';$('loreD').innerHTML=LORE.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('');o.classList.remove('fx');void o.offsetWidth;o.classList.add('fx')};
+ const end=()=>{o.classList.remove('on');P.lore=1;saveP();track('historia_vista',{hasta:i+1});done()};
+ $('loreN').onclick=()=>{if(++i>=LORE.length)end();else show()};$('loreS').onclick=end;o.classList.add('on');show()}
 // ================= MENÚ DE JUEGO (hub con modos) =================
 function hub(){S=null;['menu','load','msg','pick','lvls','chal','evs'].forEach(i=>$(i)&&$(i).classList.remove('on'));$('title').classList.remove('on');
  const done=Object.values(P.lv||{}).reduce((a,b)=>a+b,0),d=retoDef('d'),w=retoDef('w'),e=evNow(),inf=(P.inf&&P.inf.best)||0,infOk=infUnlocked();
