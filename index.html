@@ -742,6 +742,15 @@ label.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px
 .trLbl{z-index:1!important}#trNodes .trn{z-index:2}
 </style>
 <style>#trCbox .trbT{left:27%!important;transform:translate(-50%,calc(var(--crop,0px)*.85))!important}</style>
+<style>
+.trn.mn{width:calc(var(--ns)*.56);height:calc(var(--ns)*.56);border-radius:50%;border:2px solid #6b5a3a!important;background:radial-gradient(circle at 35% 30%,#3a2d4a,#140d1c)!important;box-shadow:0 2px 4px #000c;display:grid;place-items:center}
+.trn.mn i{font-style:normal;font-weight:900;font-size:calc(var(--ns)*.28);color:#8c7d9c;line-height:1}
+.trn.mn.ok{border-color:var(--c)!important;box-shadow:0 0 8px var(--c),0 2px 4px #000c}.trn.mn.ok i{color:#fff}
+.trn.mn.own{border-color:var(--c)!important;background:radial-gradient(circle at 35% 30%,var(--c),#2a1830)!important;box-shadow:0 0 10px var(--c)}.trn.mn.own i{color:#fff;text-shadow:0 1px 2px #000}
+.trn.mn.lock{opacity:.75}
+.trn .rn{position:absolute;right:-6%;bottom:-4%;font-style:normal;font:400 calc(var(--ns)*.26) Rye,serif;color:#ffd84a;background:#140d1c;border:1px solid #ffd84a88;border-radius:6px;padding:0 4px;line-height:1.3}
+.tiIc.mnI{display:grid;place-items:center;border-radius:50%;border:3px solid var(--c);background:radial-gradient(circle,#3a2d4a,#140d1c);font-size:28px;font-weight:900;color:#fff;width:56px;height:56px}
+</style>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -1012,7 +1021,7 @@ function start(map,sel,lv){setTimeout(()=>track(map===0?'tutorial_empieza':'part
   units:[],items:[],grid:null,prevWins:new Set(),phase:'prep',en:[],fx:[],shots:[],dry:0,fuse:false,tut:map===0?{}:null};
  S.grid=[0,1,2].map(()=>[sym(),sym(),sym()]);S.M=lvMap(map,S.lv||1);if(map>0){if(S.lv>=4)S.disc*=1.15;if(S.lv>=7)S.lives=4}
  skin(map);metaStart();prep();metaAfter()}
-function metaStart(){if(S.map===0)return;S.gold+=40*TL('banco-1');S.silver+=TL('tienda-1');S.lives+=TL('banco-6')-(TL('banco-9')?1:0);S.cap+=TL('cuadrilla-4');S.baseNud+=TL('maquina-2')+TL('maquina-8');S.luck=1+.15*TL('maquina-3');S.gHp*=1+.04*TL('cuadrilla-1');S.gAtk*=1+.04*TL('cuadrilla-2')}
+function metaStart(){if(S.map===0)return;S.gold+=40*TL('banco-1');S.silver+=TL('tienda-1');S.lives+=TL('banco-6')-(TL('banco-9')?1:0);S.cap+=TL('cuadrilla-4');S.baseNud+=TL('maquina-2')+TL('maquina-8');S.luck=1+.15*TL('maquina-3');S.gHp*=1+.04*TL('cuadrilla-1');S.gAtk*=1+.04*TL('cuadrilla-2');S.gHp*=1+.02*TS('hp');S.gAtk*=1+.02*TS('atk');S.gold+=10*TS('gold');S.disc*=1-.01*TS('disc');S.luck*=1+.02*TS('luck')}
 function metaAfter(){if(S.map===0)return;if(TL('cuadrilla-7')){const u=mkUnit(rnd(S.sel),1);place(u);setTimeout(()=>toast('Veterano: '+CL[u.c].n+' se une a la cuadrilla'),400)}if(TL('tienda-5a'))setTimeout(()=>{if(S&&S.phase==='prep')amulet()},700);render()}
 function sym(){if(Math.random()<S.wild)return 'wild';if(S.map>0&&!S.tut&&Math.random()<BLANK)return 'vacio';const ks=S.sel,ws=ks.map(k=>CL[k].w*(S.wb[k]||1)),t=ws.reduce((a,b)=>a+b,0);let r=Math.random()*t;for(let i=0;i<ks.length;i++){r-=ws[i];if(r<0)return ks[i]}return ks[0]}
 const SE=s=>s==='wild'?'✋':CL[s].e;
@@ -1227,7 +1236,7 @@ function endWave(win){if(endWave.d)return;endWave.d=1;S.phase='end';banner(win?'
  setTimeout(()=>{endWave.d=0;endWave2(win)},1100)}
 function winFly(){const M=S.M;
  const tah=board().filter(u=>u.c==='tahur').reduce((a,u)=>a+40+(u.br===1?40:0)+(u.marks.naipe||0)*3,0)+board().reduce((a,u)=>a+(u.marks.naipe||0)*3*(u.c!=='tahur'),0);
- const dv=TL('banco-9')?2:1,rate=((S.bank?.2:.1)+.02*TL('banco-4'))*dv,inter=S.tut?0:Math.min((S.bank||TL('banco-5a')?100:50)*dv,Math.floor(Math.max(0,S.gold)*rate));const base=Math.round((S.tut?({1:100,2:100,3:250,4:450}[S.wave]||200):S.diff===0?250:200)*(1+.1*TL('banco-3')));
+ const dv=TL('banco-9')?2:1,rate=((S.bank?.2:.1)+.02*TL('banco-4'))*dv,inter=S.tut?0:Math.min((S.bank||TL('banco-5a')?100:50)*dv,Math.floor(Math.max(0,S.gold)*rate));const base=Math.round((S.tut?({1:100,2:100,3:250,4:450}[S.wave]||200):S.diff===0?250:200)*(1+.1*TL('banco-3')+.02*TS('pay')));
  const gain=base+inter+tah+(CTL('tahur','a')?board().filter(u=>u.c==='tahur').length*20:0)+(((M.minis||[]).includes(S.wave)||S.wave===M.boss)?150*TL('banco-8'):0);
  S.skW=(S.skW||0)+1;if((M.minis||[]).includes(S.wave))S.skD=(S.skD||0)+1;if(S.wave===M.boss)S.skB=(S.skB||0)+1;
  if(S.inf&&S.wave%10===0)S.skB=(S.skB||0)+1;
@@ -1828,14 +1837,39 @@ const CTC={v:[25,45],d:[30,50],a:[75],b:[75],m:[150]};
 TREE.forEach(b=>b.nodes.forEach(n=>n.c=n.c.map(x=>Math.round(x*1.5))));
 P.tr=P.tr||{};P.fk=P.fk||{};P.ct=P.ct||{};P.sk=P.sk||0;P.mast=P.mast||{};P.fc=P.fc||{};
 const NODE=id=>{const [b,k]=id.split('-');const br=TREE.find(x=>x.id===b);return br&&{br,nd:br.nodes.find(n=>n.k===k)}};
-function TL(id){if(!S||S.map===0)return 0;const [b,k]=id.split('-');if((k==='5a'||k==='5b')&&(P.fk[b]||k)!==k)return 0;return P.tr[id]||0}
+function TL(id){if(!S||S.map===0)return 0;const [b,k]=id.split('-');if((k==='5a'||k==='5b')&&(P.fk[b]||k)!==k)return 0;let n=0;for(const x of (TG[b]||[]))if(x.fx===id&&own2(x.u))n++;return n}
 function CTL(c,k){if(!S||S.map===0)return 0;return (P.ct[c]||{})[k]||0}
 const SKI=()=>`<img class="ski" src="art/v/tp-coin.webp" alt="calaveras">`;
+// ================= ÁRBOL NUEVO: nodos pequeños, notables y piedra clave =================
+// Cada nodo se compra una vez. Las mejoras gordas (notables) van separadas con nodos pequeños entre medias.
+const MINS={maquina:[['disc','Engranaje','Tiradas un 1% más baratas','⚙'],['luck','Trébol','+2% de suerte en las rarezas','☘']],
+ cuadrilla:[['hp','Cuero','+2% de vida a la cuadrilla','♥'],['atk','Pólvora','+2% de daño a la cuadrilla','✦']],
+ banco:[['gold','Monedero','+10 de oro al empezar','$'],['pay','Propina','+2% de paga del sheriff','¢']],
+ tienda:[['gold','Calderilla','+10 de oro al empezar','$'],['disc','Descuento','Tiradas un 1% más baratas','%']]};
+const ROM=['','I','II','III','IV'];
+const TG={};// por rama: lista de nodos {u,kind:'m'|'n'|'k',fx,lvl,st,step,fork}
+(function buildTG(){for(const br of TREE){const it=[];br.nodes.forEach((nd,i)=>nd.c.forEach((c,L)=>it.push({fx:br.id+'-'+nd.k,k:nd.k,L,c,w:nd.k==='9'?99:i+L*3.6,nd})));
+  it.sort((a,b)=>a.w-b.w||(a.k<b.k?-1:1));const out=[];let step=0,mi=0,prevFork=false;
+  for(let i=0;i<it.length;i++){const x=it[i],isF=x.k==='5a'||x.k==='5b';
+   if(i>0&&!(isF&&prevFork)){const m=MINS[br.id][mi++%2];out.push({kind:'m',st:m[0],nm:m[1],d:m[2],gl:m[3],step:step++,c:Math.round(3+out.length*.7)})}
+   if(isF&&prevFork)step--;out.push({kind:x.k==='9'?'k':'n',fx:x.fx,k:x.k,lvl:x.L+1,max:x.nd.c.length,nd:x.nd,c:x.c,step:step++,fork:isF?x.k:null});prevFork=isF}
+  out.forEach((n,i)=>n.u=br.id+':'+i);TG[br.id]=out}})();
+const T2N=u=>{const [b]=u.split(':');return (TG[b]||[]).find(n=>n.u===u)};
+const own2=u=>!!(P.t2&&P.t2[u]);
+function t2Prev(n){const L=TG[n.u.split(':')[0]],i=L.indexOf(n);let j=i-1;while(j>=0&&L[j].step===n.step)j--;if(j<0)return [];const s=L[j].step;return L.filter(x=>x.step===s)}
+function t2Pre(n){const pv=t2Prev(n);return !pv.length||pv.some(x=>own2(x.u)&&!(x.fork&&!forkOn(x)))||pv.some(x=>own2(x.u))}
+const forkOn=x=>{const b=x.u.split(':')[0];return (P.fk[b]||x.fork)===x.fork};
+function t2Gate(n){return n.kind==='m'?'':trGate(n.k)}
+function t2State(n){if(own2(n.u))return 'own';if(t2Gate(n)||!t2Pre(n))return 'lock';if(n.fork&&P.fk[n.u.split(':')[0]]&&!forkOn(n))return 'lock';return 'ok'}
+function TS(st){let s=0;if(!S||S.map===0)return 0;for(const b in TG)for(const n of TG[b])if(n.kind==='m'&&n.st===st&&own2(n.u))s++;return s}
+// migración desde el árbol por niveles: devuelve las calaveras gastadas
+(function t2Mig(){if(P.t2)return;P.t2={};let n=0;for(const id in P.tr){const x=NODE(id);if(x)for(let i=0;i<P.tr[id];i++)n+=x.nd.c[i]||0}if(n){P.sk+=n;P.tr={};P.fk={};P._t2ref=n}saveP()})();
+
 function trGate(k){if(P.test)return '';const c=(P.lv&&P.lv[1])||0;if(['5a','5b','6','7','8'].includes(k)&&c<3)return 'Se abre al superar el nivel 3 del cementerio';if(k==='9'&&c<6)return 'Se abre al superar el nivel 6 del cementerio';return ''}
 function trPre(br,k){const L=id=>P.tr[br.id+'-'+id]||0;if(k==='1')return true;if(k==='5a'||k==='5b')return L('4')>0;if(k==='6')return L('5a')>0||L('5b')>0;const ks=br.nodes.map(n=>n.k),i=ks.indexOf(k);return L(ks[i-1])>0}
 function trState(br,nd){const id=br.id+'-'+nd.k,l=P.tr[id]||0;if(l>=nd.c.length)return 'own';if(trGate(nd.k)||!trPre(br,nd.k))return l?'own':'lock';return l?'own':'ok'}
 function ctPre(c,k){const t=P.ct[c]||{};if(!unlocked().includes(c))return 'Consigue antes esta clase';if(k==='v')return '';if(k==='d')return t.v?'':'Compra antes Vida';if(k==='a'||k==='b')return t.d?'':'Compra antes Daño';if(k==='m'){if(!(t.a&&t.b))return 'Compra antes los dos talentos';if(!P.mast[c]&&!P.test)return 'Supera un mapa llevando esta clase';return ''}}
-function anyBuy(){for(const br of TREE)for(const nd of br.nodes){const l=P.tr[br.id+'-'+nd.k]||0;if(l<nd.c.length&&!trGate(nd.k)&&trPre(br,nd.k)&&P.sk>=nd.c[l])return true}
+function anyBuy(){for(const b in TG)for(const n of TG[b])if(t2State(n)==='ok'&&P.sk>=n.c)return true;
  for(const c of unlocked())for(const k in CTC){const l=(P.ct[c]||{})[k]||0;if(l<CTC[k].length&&!ctPre(c,k)&&P.sk>=CTC[k][l])return true}return false}
 function skulls(){if(!S||S.skDone)return 0;S.skDone=1;if(S.map===0)return 0;const L=S.lv||1;let n=(S.skD||0)*3+(S.skB||0)*6;
  if(S.won){n+=8+2*L;const key=S.map+'_L'+L;if(!S.reto&&!P.fc[key]){P.fc[key]=1;n+=15+4*L}for(const u of S.units)P.mast[u.c]=1}
@@ -1850,23 +1884,24 @@ const TRF={maquina:[14,8],cuadrilla:[94,11],banco:[5,55],tienda:[95,55]};
 function along(pts,t){const seg=[];let L=0;for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);seg.push(d);L+=d}let r=t*L;for(let i=0;i<seg.length;i++){if(r<=seg[i]||i===seg.length-1){const f=Math.min(1,r/seg[i]),a=pts[i],b=pts[i+1];return {x:a[0]+(b[0]-a[0])*f,y:a[1]+(b[1]-a[1])*f,dx:(b[0]-a[0])/seg[i],dy:(b[1]-a[1])/seg[i]}}r-=seg[i]}}
 const TRV={tab:'g',sel:null,cls:null,z:1};
 const TRD={maquina:'Tiradas más baratas y más suerte',cuadrilla:'Personajes más fuertes y más sitio',banco:'Más oro e intereses',tienda:'Plata, ofertas y amuletos'};
-function treeOpen(){$('tree').classList.add('on');treeTab(TRV.tab);requestAnimationFrame(()=>{const g=$('trG');g.scrollLeft=(g.scrollWidth-g.clientWidth)/2;g.scrollTop=(g.scrollHeight-g.clientHeight)*.55})}
+function treeOpen(){$('tree').classList.add('on');if(P._t2ref){setTimeout(()=>toast(`Árbol nuevo: te devolvemos ${P._t2ref} calaveras para que lo repartas como quieras`),400);delete P._t2ref;saveP()}treeTab(TRV.tab);requestAnimationFrame(()=>{const g=$('trG');g.scrollLeft=(g.scrollWidth-g.clientWidth)/2;g.scrollTop=(g.scrollHeight-g.clientHeight)*.55})}
 function treeTab(t){TRV.tab=t;TRV.sel=null;document.querySelectorAll('.trTab').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('trG').hidden=t!=='g';$('trC').hidden=t!=='c';$('trZ').hidden=t!=='g';treeDraw()}
 function treeDraw(){$('trSk').innerHTML=`${SKI()}<b>${P.sk}</b>`;if(TRV.tab==='g')drawG();else drawC();drawInfo();titleBadge()}
-function drawG(){const g=$('trG'),sc=$('trScene'),h=Math.max(g.clientHeight*2.1,560)*TRV.z,w=h*1376/768,ns=Math.round(h*.058);sc.style.height=h+'px';sc.style.width=w+'px';sc.style.marginLeft=Math.max(0,(g.clientWidth-w)/2)+'px';sc.style.marginTop=Math.max(0,(g.clientHeight-h)/2)+'px';sc.style.setProperty('--ns',ns+'px');
+function drawG(){const g=$('trG'),sc=$('trScene'),h=Math.max(g.clientHeight*3.2,720)*TRV.z,w=h*1376/768,ns=Math.round(h*.036);sc.style.height=h+'px';sc.style.width=w+'px';sc.style.marginLeft=Math.max(0,(g.clientWidth-w)/2)+'px';sc.style.marginTop=Math.max(0,(g.clientHeight-h)/2)+'px';sc.style.setProperty('--ns',ns+'px');
  let lines='',nodes='';const P2=(x,y)=>[x*w/100,y*h/100];
- for(const br of TREE){const pts=TRP[br.id],pos={};
-  for(const nd of br.nodes){const a=along(pts,TT[nd.k]);let x=a.x,y=a.y;const off=nd.k==='5a'?1:nd.k==='5b'?-1:0;if(off){const vx=a.dx*w,vy=a.dy*h,n=Math.hypot(vx,vy)||1;x+=off*(-vy/n)*ns*1.15/w*100;y+=off*(vx/n)*ns*1.15/h*100}pos[nd.k]=P2(x,y)}
-  const fl=P2(...TRF[br.id]),f0=P2(...pts[0]);
-  const link=(a,b)=>{const A=pos[a],B=pos[b],on=(P.tr[br.id+'-'+b]||0)>0,can=trState(br,br.nodes.find(n=>n.k===b))==='ok';lines+=`<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" class="${on?'on':can?'can':''}" style="--c:${br.col}"/>`};
-  lines+=`<line x1="${f0[0]}" y1="${f0[1]}" x2="${pos['1'][0]}" y2="${pos['1'][1]}" class="${P.tr[br.id+'-1']?'on':'can'}" style="--c:${br.col}"/>`;
-  [['1','2'],['2','3'],['3','4'],['4','5a'],['4','5b'],['5a','6'],['5b','6'],['6','7'],['7','8'],['8','9']].forEach(([a,b])=>link(a,b));
-  for(const nd of br.nodes){const id=br.id+'-'+nd.k,[x,y]=pos[nd.k],st=trState(br,nd),l=P.tr[id]||0,ks=nd.k==='9',fork=nd.k==='5a'||nd.k==='5b',off=fork&&l&&(P.fk[br.id]||nd.k)!==nd.k;
-   const fr=ks?'tp-ks':st==='lock'?'tp-lock':st==='own'?'tp-own':'tp-ok';
-   const dots=nd.c.length>1?`<i class="lv">${nd.c.map((_,i)=>i<l?'●':'○').join('')}</i>`:'';
-   nodes+=`<button class="trn ${st}${ks?' ks':''}${off?' dim':''}${TRV.sel===id?' sel':''}" data-id="${id}" style="left:${x}px;top:${y}px"><img class="fr" src="art/v/${fr}.webp" alt=""><img class="ic" src="art/v/tr-${id}.webp" alt="${nd.n}">${dots}</button>`}
-  {const a=along(pts,.3),vx=a.dx*w,vy=a.dy*h,L=Math.hypot(vx,vy)||1;let nx=-vy/L,ny=vx/L;if(ny<0){nx=-nx;ny=-ny}const lp=P2(a.x,a.y);
-   nodes+=`<div class="trLbl" style="left:${lp[0]+nx*ns*1.45}px;top:${lp[1]+ny*ns*1.45}px;--c:${br.col}"><img src="art/v/tr-${br.id}-f.webp" alt=""><span><b>${br.n}</b><small>${TRD[br.id]||''}</small></span></div>`}}
+ for(const br of TREE){const pts=TRP[br.id],L=TG[br.id],steps=Math.max(...L.map(n=>n.step))+1,pos={};
+  for(const n of L){const t=.05+.85*n.step/(steps-1),a=along(pts,t);let x=a.x,y=a.y;const vx=a.dx*w,vy=a.dy*h,nn=Math.hypot(vx,vy)||1,px=-vy/nn,py=vx/nn;
+   let off=n.fork==='5a'?1.1:n.fork==='5b'?-1.1:n.kind==='m'?(n.step%4===1?.85:-.85):0;x+=off*px*ns/w*100;y+=off*py*ns/h*100;pos[n.u]=P2(x,y)}
+  const f0=P2(...pts[0]);
+  L.forEach((n,i)=>{const pv=t2Prev(n),B=pos[n.u];const on=own2(n.u),st=t2State(n);
+   if(!pv.length)lines+=`<line x1="${f0[0]}" y1="${f0[1]}" x2="${B[0]}" y2="${B[1]}" class="${on?'on':'can'}" style="--c:${br.col}"/>`;
+   for(const p of pv){const A=pos[p.u];lines+=`<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" class="${on?'on':st==='ok'?'can':''}" style="--c:${br.col}"/>`}});
+  for(const n of L){const [x,y]=pos[n.u],st=t2State(n),dim=n.fork&&own2(n.u)&&!forkOn(n);
+   if(n.kind==='m'){nodes+=`<button class="trn mn ${st}${TRV.sel===n.u?' sel':''}" data-id="${n.u}" style="left:${x}px;top:${y}px;--c:${br.col}"><i>${n.gl}</i></button>`;continue}
+   const ks=n.kind==='k',fr=ks?'tp-ks':st==='lock'?'tp-lock':st==='own'?'tp-own':'tp-ok';
+   nodes+=`<button class="trn ${st}${ks?' ks':''}${dim?' dim':''}${TRV.sel===n.u?' sel':''}" data-id="${n.u}" style="left:${x}px;top:${y}px"><img class="fr" src="art/v/${fr}.webp" alt=""><img class="ic" src="art/v/tr-${n.fx}.webp" alt="${n.nd.n}">${n.max>1?`<i class="rn">${ROM[n.lvl]}</i>`:''}</button>`}
+  {const a=along(pts,.3),vx=a.dx*w,vy=a.dy*h,Ln=Math.hypot(vx,vy)||1;let nx=-vy/Ln,ny=vx/Ln;if(ny<0){nx=-nx;ny=-ny}const lp=P2(a.x,a.y);
+   nodes+=`<div class="trLbl" style="left:${lp[0]+nx*ns*1.8}px;top:${lp[1]+ny*ns*1.8}px;--c:${br.col}"><img src="art/v/tr-${br.id}-f.webp" alt=""><span><b>${br.n}</b><small>${TRD[br.id]||''}</small></span></div>`}}
  const cp=P2(50,61);nodes+=`<img class="trCenter" src="art/v/tp-center.webp" alt="" style="left:${cp[0]}px;top:${cp[1]}px">`;
  $('trLines').setAttribute('viewBox',`0 0 ${w} ${h}`);$('trLines').innerHTML=lines;$('trNodes').innerHTML=nodes}
 const CTN=[['v','Vida +10%','st-hp',13,54],['d','Daño +10%','st-atk',35,54],['a','','',60,32],['b','','',60,76],['m','','',86,54]];
@@ -1881,21 +1916,22 @@ function drawC(){const cls=Object.keys(CL);TRV.cls=TRV.cls||unlocked()[0];{const
 function drawInfo(){const e=$('trInfo'),s=TRV.sel;if(!s){e.classList.remove('on');return}
  let ic,nm,d,l,mx,cost,why,extra='',fork=null;
  if(s.startsWith('c:')){const c=TRV.cls,k=s.slice(2),t=P.ct[c]||{},row=CTN.find(x=>x[0]===k);l=t[k]||0;mx=CTC[k].length;ic=row[2]||'tc-'+c+'-'+k;nm=row[1]||CTAL[c][k][0];d=row[1]?`${row[1].replace(' +10%','')} del ${CL[c].n} +10% por nivel`:CTAL[c][k][1];cost=CTC[k][l];why=ctPre(c,k);extra=`<small>${CL[c].n} · ${k==='m'?'Maestría':k==='a'||k==='b'?'Talento':'Mejora básica'}</small>`}
- else{const {br,nd}=NODE(s);l=P.tr[s]||0;mx=nd.c.length;ic='tr-'+s;nm=nd.n;d=nd.d+(mx>1?' (por nivel)':'');cost=nd.c[l];why=trGate(nd.k)||(trPre(br,nd.k)?'':'Compra antes la mejora anterior de la rama');
-  extra=`<small style="color:${br.col}">${br.n}${nd.k==='9'?' · Piedra clave':''}${nd.k==='5a'||nd.k==='5b'?' · Cruce: solo llevas una':''}</small>`;
-  if((nd.k==='5a'||nd.k==='5b')&&l)fork={b:br.id,k:nd.k,act:(P.fk[br.id]||nd.k)===nd.k}}
+ else{const n=T2N(s),br=TREE.find(b=>b.id===s.split(':')[0]);l=own2(s)?1:0;mx=1;cost=n.c;const st=t2State(n);why=l?'':(t2Gate(n)||(st==='lock'?(n.fork&&P.fk[br.id]&&!forkOn(n)?'Ya elegiste el otro camino del cruce':'Compra antes el nodo anterior'):''));
+  if(n.kind==='m'){ic=null;nm=n.nm;d=n.d+'.';extra=`<small style="color:${br.col}">${br.n} · Nodo menor</small>`}
+  else{ic='tr-'+n.fx;nm=n.nd.n+(n.max>1?' '+ROM[n.lvl]:'');d=n.nd.d+(n.max>1?` (mejora ${n.lvl} de ${n.max}; las demás están más adelante en la rama)`:'');extra=`<small style="color:${br.col}">${br.n} · ${n.kind==='k'?'Piedra clave':n.fork?'Cruce: solo llevas uno de los dos caminos':'Notable'}</small>`;
+   if(n.fork&&l)fork={b:br.id,k:n.fork,act:forkOn(n)}}}
  const maxed=l>=mx;let btn;
  if(fork&&maxed)btn=fork.act?`<button class="trBuy" disabled>La llevas</button>`:`<button class="trBuy" data-fork="${fork.b}:${fork.k}">Llevar esta</button>`;
  else if(maxed)btn=`<button class="trBuy" disabled>Completa</button>`;
  else if(why)btn=`<button class="trBuy" disabled>🔒 ${why}</button>`;
  else btn=`<button class="trBuy" data-buy="1" ${P.sk<cost?'disabled':''}>Comprar ${SKI()}${cost}</button>`;
- e.innerHTML=`<img class="tiIc" src="art/v/${ic}.webp" alt=""><div class="tiT">${extra}<b>${nm}</b>${mx>1?` <span>nivel ${l}/${mx}</span>`:''}<p>${d}</p></div>${btn}<button class="tiX" aria-label="Cerrar">✕</button>`;e.classList.add('on')}
+ e.innerHTML=`${ic?`<img class="tiIc" src="art/v/${ic}.webp" alt="">`:`<span class="tiIc mnI" style="--c:${(TREE.find(b=>b.id===s.split(':')[0])||{}).col}">${(T2N(s)||{}).gl||''}</span>`}<div class="tiT">${extra}<b>${nm}</b>${mx>1?` <span>nivel ${l}/${mx}</span>`:''}<p>${d}</p></div>${btn}<button class="tiX" aria-label="Cerrar">✕</button>`;e.classList.add('on')}
 function trBuy(){const s=TRV.sel;if(!s)return;
  if(s.startsWith('c:')){const c=TRV.cls,k=s.slice(2),t=P.ct[c]=P.ct[c]||{},l=t[k]||0;if(l>=CTC[k].length||ctPre(c,k))return;const cst=CTC[k][l];if(P.sk<cst)return;P.sk-=cst;t[k]=l+1;track('arbol_compra',{nodo:c+'_'+k,nivel:l+1})}
- else{const {br,nd}=NODE(s),l=P.tr[s]||0;if(l>=nd.c.length||trGate(nd.k)||!trPre(br,nd.k))return;const cst=nd.c[l];if(P.sk<cst)return;P.sk-=cst;P.tr[s]=l+1;track('arbol_compra',{nodo:s,nivel:l+1});if((nd.k==='5a'||nd.k==='5b')&&!P.fk[br.id])P.fk[br.id]=nd.k}
+ else{const n=T2N(s);if(!n||t2State(n)!=='ok'||P.sk<n.c)return;P.sk-=n.c;P.t2[s]=1;track('arbol_compra',{nodo:n.fx||('menor_'+n.st),u:s});const b=s.split(':')[0];if(n.fork&&!P.fk[b])P.fk[b]=n.fork}
  saveP();sfx('ult',0,0);vib(30);treeDraw();const n=document.querySelector('.trn.sel');if(n){n.classList.add('pop')}}
-function trReset(){let n=0;for(const id in P.tr){const x=NODE(id);if(x)for(let i=0;i<P.tr[id];i++)n+=x.nd.c[i]||0}for(const c in P.ct)for(const k in P.ct[c])for(let i=0;i<P.ct[c][k];i++)n+=CTC[k][i]||0;
- P.sk+=n;P.tr={};P.fk={};P.ct={};saveP();TRV.sel=null;treeDraw();toast(`Te devuelve ${n} calaveras`)}
+function trReset(){let n=0;for(const u in P.t2){const x=T2N(u);if(x&&P.t2[u])n+=x.c}for(const c in P.ct)for(const k in P.ct[c])for(let i=0;i<P.ct[c][k];i++)n+=CTC[k][i]||0;
+ P.sk+=n;P.tr={};P.t2={};P.fk={};P.ct={};saveP();TRV.sel=null;treeDraw();toast(`Te devuelve ${n} calaveras`)}
 $('trTop').addEventListener('click',e=>{const t=e.target.closest('.trTab');if(t)treeTab(t.dataset.t)});
 $('trClose').onclick=()=>{$('tree').classList.remove('on');titleBadge()};
 $('trReset').onclick=()=>{const b=$('trReset');if(b.dataset.k!=='1'){b.dataset.k='1';b.textContent='¿Seguro?';setTimeout(()=>{b.dataset.k='';b.textContent='Reiniciar'},2500);return}b.dataset.k='';b.textContent='Reiniciar';trReset()};
@@ -1907,7 +1943,7 @@ $('trInfo').addEventListener('click',e=>{if(e.target.closest('.tiX')){TRV.sel=nu
 $('tTree').onclick=treeOpen;
 // ---------- mover y hacer zoom en el árbol ----------
 const PZ={pts:new Map(),d0:0,z0:1,moved:false,last:null,raf:0};
-const ZMIN=()=>{const g=$('trG'),b=Math.max(g.clientHeight*2.1,560);return Math.min(1,Math.max(g.clientHeight/b,g.clientWidth/(b*1376/768)))},ZMAX=1.7;
+const ZMIN=()=>{const g=$('trG'),b=Math.max(g.clientHeight*3.2,720);return Math.min(1,Math.max(g.clientHeight/b,g.clientWidth/(b*1376/768)))},ZMAX=1.7;
 function zoomTo(z,cx,cy){const g=$('trG'),sc=$('trScene'),gr=g.getBoundingClientRect();z=Math.max(ZMIN(),Math.min(ZMAX,z));if(Math.abs(z-TRV.z)<.001)return;
  const ox=cx-gr.left,oy=cy-gr.top,fx=(g.scrollLeft+ox-sc.offsetLeft)/sc.offsetWidth,fy=(g.scrollTop+oy-sc.offsetTop)/sc.offsetHeight;
  TRV.z=z;drawG();g.scrollLeft=fx*sc.offsetWidth+sc.offsetLeft-ox;g.scrollTop=fy*sc.offsetHeight+sc.offsetTop-oy}
