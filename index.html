@@ -730,6 +730,7 @@ label.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px
 .evDate{font-size:10.5px;color:#7dffb0;font-weight:700;letter-spacing:.5px;text-transform:uppercase}.evCIn b{font:400 15px Rye,serif;color:#ffd84a}.evCIn small{font-size:11px;color:#eee}
 </style>
 
+<style>#toast{position:fixed!important;left:50%!important;top:18%!important;z-index:300!important;font-size:14px}</style>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -948,7 +949,7 @@ const cost=()=>{if(!S)return 0;if(S.freeSpin)return 0;if(TL('maquina-5a')&&S.spi
 const payOk=()=>S.gold>=cost()||(TL('banco-5b')&&!S.loan&&S.gold-cost()>=-100);
 function face(f,ms){const e=$('face');if(!e)return;const im=e.querySelector('img'),i={'😁':2,'🤩':1,'🤑':1,'😠':3}[f]||0;im.src=ICON.face[i];e.classList.add('pop');clearTimeout(face.t);face.t=setTimeout(()=>{e.classList.remove('pop');im.src=ICON.face[0]},ms||1400)}
 function goldFx(n){if(n>0)sfx('coin',0,60);const e=$('goldFx');if(!e)return;e.textContent=(n>0?'+':'−')+Math.abs(n);e.style.color=n>0?'#7dd36b':'#ff8070';e.classList.remove('go');void e.offsetWidth;e.classList.add('go')}
-function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)}
+function toast(t){const e=$('toast');if(e.parentNode!==document.body)document.body.appendChild(e);e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)}
 function tut(t,tg){const e=$('tut');e.classList.remove('on');if(!t){if(SP.key==='tut')spot('');return}spot('<b>El Manco:</b> '+t,tg||[],{key:'tut'})}
 const name=u=>u.f3>=0?CL[u.c].br[u.br].f3[u.f3].n:u.br>=0?CL[u.c].br[u.br].n:CL[u.c].n;
 const form=u=>u.c+':'+u.br+':'+u.f3;
@@ -1774,15 +1775,16 @@ async function adInit(){const A=ADM();if(!A||AD.init)return;AD.init=true;
   A.addListener('onRewardedVideoAdDismissed',()=>{const cb=AD.cb;AD.cb=null;AD.rew=false;adRewPrep();adEnd();if(AD.got&&cb)setTimeout(cb,250);else if(!AD.got)toast('Tienes que ver el anuncio entero para el premio')});
   A.addListener('onRewardedVideoAdFailedToShow',()=>{AD.cb=null;AD.rew=false;adRewPrep();adEnd()});
   A.addListener('interstitialAdDismissed',()=>{AD.int=false;adIntPrep();adEnd()});
-  AD.ok=true;adRewPrep();adIntPrep()}catch(e){AD.ok=false}}
-async function adRewPrep(){const A=ADM();if(!A||AD.rew)return;try{await A.prepareRewardVideoAd({adId:ADID.rew,isTesting:ADTEST});AD.rew=true}catch(e){AD.rew=false;setTimeout(adRewPrep,30000)}}
+  AD.ok=true;adRewPrep();adIntPrep()}catch(e){AD.ok=false;AD.init=false;AD.err=(e&&(e.code||e.message))||'init'}}
+async function adRewPrep(){const A=ADM();if(!A||AD.rew||AD.loading)return;AD.loading=1;try{await A.prepareRewardVideoAd({adId:ADID.rew,isTesting:ADTEST});AD.rew=true;AD.err=''}catch(e){AD.rew=false;AD.err=(e&&(e.code||e.message))||'sin anuncio';setTimeout(adRewPrep,30000)}AD.loading=0}
 async function adIntPrep(){const A=ADM();if(!A||AD.int)return;try{await A.prepareInterstitial({adId:ADID.int,isTesting:ADTEST});AD.int=true}catch(e){AD.int=false}}
 function adStart(){try{SND.ctx&&SND.ctx.suspend()}catch(e){}}
 function adEnd(){try{SND.ctx&&SND.ctx.resume()}catch(e){}}
 // ver un anuncio con premio: cb() solo si se ve entero
 function watchAd(cb0){const why=AD.why||'otro';AD.why=null;const cb=()=>{track('anuncio_visto',{tipo:why});cb0()};const A=ADM();
  if(!A){adFake(cb);return}
- if(!AD.ok||!AD.rew){toast('Ahora no hay anuncio disponible. Prueba en un momento');adRewPrep();return}
+ if(!AD.ok){toast('Los anuncios aún se están preparando. Prueba en unos segundos');adInit();return}
+ if(!AD.rew){toast('Cargando anuncio…');adRewPrep();let t=0;const w=setInterval(()=>{t+=250;if(AD.rew){clearInterval(w);AD.why=why;watchAd(cb0)}else if(t>=9000){clearInterval(w);toast('Ahora mismo no hay anuncios disponibles. Prueba más tarde'+(AD.err?' ('+String(AD.err).slice(0,40)+')':''))}},250);return}
  AD.got=false;AD.cb=cb;adStart();A.showRewardVideoAd().catch(()=>{AD.cb=null;AD.rew=false;adEnd();adRewPrep();toast('El anuncio no se pudo cargar')})}
 // en la web (sin AdMob) se simula para poder probarlo
 function adFake(cb){const o=$('adFake');let n=4;o.classList.add('on');const t=()=>{$('adFakeN').textContent=n;if(n--<=0){o.classList.remove('on');cb()}else setTimeout(t,700)};adStart();t();setTimeout(adEnd,3600)}
