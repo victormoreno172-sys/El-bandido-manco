@@ -730,6 +730,18 @@ label.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px
 </style>
 
 <style>#toast{position:fixed!important;left:50%!important;top:18%!important;z-index:300!important;font-size:14px}</style>
+<style>
+.trLbl{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:6px;pointer-events:none;padding:4px 10px 4px 4px;border-radius:12px;background:#0b0714cc;border:2px solid var(--c);box-shadow:0 0 12px #000c,0 0 10px color-mix(in srgb,var(--c) 40%,transparent);white-space:nowrap;font-size:calc(var(--ns)*.26)}
+.trLbl img{height:calc(var(--ns)*.85);width:auto}
+.trLbl span{display:flex;flex-direction:column;line-height:1.05}
+.trLbl b{font:400 calc(var(--ns)*.34) Rye,serif;color:var(--c);text-shadow:0 2px 2px #000}
+.trLbl small{font-size:calc(var(--ns)*.22);color:#f1e6ff;font-weight:700}
+#trC{overflow:hidden}
+#trC::before{content:'';position:absolute;inset:-20px;background:url(art/v/clases-bg.webp) center/cover;filter:blur(14px) brightness(.55) saturate(1.2)}
+#trCbox{z-index:1;position:absolute!important;left:50%;top:50%;transform:translate(-50%,-50%);max-width:none!important}
+.trLbl{z-index:1!important}#trNodes .trn{z-index:2}
+</style>
+<style>#trCbox .trbT{left:27%!important;transform:translate(-50%,calc(var(--crop,0px)*.85))!important}</style>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -1837,6 +1849,7 @@ const TT={'1':.06,'2':.155,'3':.25,'4':.345,'5a':.445,'5b':.445,'6':.545,'7':.64
 const TRF={maquina:[14,8],cuadrilla:[94,11],banco:[5,55],tienda:[95,55]};
 function along(pts,t){const seg=[];let L=0;for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);seg.push(d);L+=d}let r=t*L;for(let i=0;i<seg.length;i++){if(r<=seg[i]||i===seg.length-1){const f=Math.min(1,r/seg[i]),a=pts[i],b=pts[i+1];return {x:a[0]+(b[0]-a[0])*f,y:a[1]+(b[1]-a[1])*f,dx:(b[0]-a[0])/seg[i],dy:(b[1]-a[1])/seg[i]}}r-=seg[i]}}
 const TRV={tab:'g',sel:null,cls:null,z:1};
+const TRD={maquina:'Tiradas más baratas y más suerte',cuadrilla:'Personajes más fuertes y más sitio',banco:'Más oro e intereses',tienda:'Plata, ofertas y amuletos'};
 function treeOpen(){$('tree').classList.add('on');treeTab(TRV.tab);requestAnimationFrame(()=>{const g=$('trG');g.scrollLeft=(g.scrollWidth-g.clientWidth)/2;g.scrollTop=(g.scrollHeight-g.clientHeight)*.55})}
 function treeTab(t){TRV.tab=t;TRV.sel=null;document.querySelectorAll('.trTab').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('trG').hidden=t!=='g';$('trC').hidden=t!=='c';$('trZ').hidden=t!=='g';treeDraw()}
 function treeDraw(){$('trSk').innerHTML=`${SKI()}<b>${P.sk}</b>`;if(TRV.tab==='g')drawG();else drawC();drawInfo();titleBadge()}
@@ -1852,11 +1865,12 @@ function drawG(){const g=$('trG'),sc=$('trScene'),h=Math.max(g.clientHeight*2.1,
    const fr=ks?'tp-ks':st==='lock'?'tp-lock':st==='own'?'tp-own':'tp-ok';
    const dots=nd.c.length>1?`<i class="lv">${nd.c.map((_,i)=>i<l?'●':'○').join('')}</i>`:'';
    nodes+=`<button class="trn ${st}${ks?' ks':''}${off?' dim':''}${TRV.sel===id?' sel':''}" data-id="${id}" style="left:${x}px;top:${y}px"><img class="fr" src="art/v/${fr}.webp" alt=""><img class="ic" src="art/v/tr-${id}.webp" alt="${nd.n}">${dots}</button>`}
-  nodes+=`<div class="trFlag" style="left:${fl[0]}px;top:${fl[1]}px;--c:${br.col}"><img src="art/v/tr-${br.id}-f.webp" alt=""><b>${br.n}</b></div>`}
+  {const a=along(pts,.3),vx=a.dx*w,vy=a.dy*h,L=Math.hypot(vx,vy)||1;let nx=-vy/L,ny=vx/L;if(ny<0){nx=-nx;ny=-ny}const lp=P2(a.x,a.y);
+   nodes+=`<div class="trLbl" style="left:${lp[0]+nx*ns*1.45}px;top:${lp[1]+ny*ns*1.45}px;--c:${br.col}"><img src="art/v/tr-${br.id}-f.webp" alt=""><span><b>${br.n}</b><small>${TRD[br.id]||''}</small></span></div>`}}
  const cp=P2(50,61);nodes+=`<img class="trCenter" src="art/v/tp-center.webp" alt="" style="left:${cp[0]}px;top:${cp[1]}px">`;
  $('trLines').setAttribute('viewBox',`0 0 ${w} ${h}`);$('trLines').innerHTML=lines;$('trNodes').innerHTML=nodes}
 const CTN=[['v','Vida +10%','st-hp',13,54],['d','Daño +10%','st-atk',35,54],['a','','',60,32],['b','','',60,76],['m','','',86,54]];
-function drawC(){const cls=Object.keys(CL);TRV.cls=TRV.cls||unlocked()[0];
+function drawC(){const cls=Object.keys(CL);TRV.cls=TRV.cls||unlocked()[0];{const c=$('trC'),bx=$('trCbox');if(c.clientWidth){const s=Math.max(c.clientWidth/1376,c.clientHeight/768);bx.style.width=1376*s+'px';bx.style.height=768*s+'px';bx.style.setProperty('--crop',Math.max(0,(768*s-c.clientHeight)/2)+'px')}}
  $('trCls').innerHTML=cls.map(c=>{const u=unlocked().includes(c),ok=!!SPR[c];return `<button class="trc${TRV.cls===c?' on':''}" data-c="${c}" ${u?'':'disabled'}>${ok?`<img src="art/v/c-${c}-idle.webp" alt="">`:`<span>${CL[c].e}</span>`}<b>${CL[c].n}</b>${u?'':'<i>🔒</i>'}</button>`}).join('');
  const c=TRV.cls,t=P.ct[c]||{};let h=`<div class="trbT">${CL[c].n}</div><svg class="trbL" viewBox="0 0 100 100" preserveAspectRatio="none">`;
  for(const [a,b] of [['v','d'],['d','a'],['d','b'],['a','m'],['b','m']]){const A=CTN.find(x=>x[0]===a),B=CTN.find(x=>x[0]===b);h+=`<line x1="${A[3]}" y1="${A[4]}" x2="${B[3]}" y2="${B[4]}" class="${t[b]?'on':''}"/>`}
@@ -1893,7 +1907,7 @@ $('trInfo').addEventListener('click',e=>{if(e.target.closest('.tiX')){TRV.sel=nu
 $('tTree').onclick=treeOpen;
 // ---------- mover y hacer zoom en el árbol ----------
 const PZ={pts:new Map(),d0:0,z0:1,moved:false,last:null,raf:0};
-const ZMIN=()=>{const g=$('trG');return Math.min(1,g.clientHeight/Math.max(g.clientHeight*2.1,560))},ZMAX=1.7;
+const ZMIN=()=>{const g=$('trG'),b=Math.max(g.clientHeight*2.1,560);return Math.min(1,Math.max(g.clientHeight/b,g.clientWidth/(b*1376/768)))},ZMAX=1.7;
 function zoomTo(z,cx,cy){const g=$('trG'),sc=$('trScene'),gr=g.getBoundingClientRect();z=Math.max(ZMIN(),Math.min(ZMAX,z));if(Math.abs(z-TRV.z)<.001)return;
  const ox=cx-gr.left,oy=cy-gr.top,fx=(g.scrollLeft+ox-sc.offsetLeft)/sc.offsetWidth,fy=(g.scrollTop+oy-sc.offsetTop)/sc.offsetHeight;
  TRV.z=z;drawG();g.scrollLeft=fx*sc.offsetWidth+sc.offsetLeft-ox;g.scrollTop=fy*sc.offsetHeight+sc.offsetTop-oy}
