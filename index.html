@@ -774,6 +774,34 @@ label.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px
 .loF{display:flex;align-items:center;gap:10px}.loF .big{margin:0;min-width:150px}.loF .sec{margin:0}
 #loreD{flex:1;display:flex;gap:6px}#loreD i{width:10px;height:10px;border-radius:50%;background:#ffffff44}#loreD i.on{background:#ffd84a}
 </style>
+<div class="ov scr" id="lib"><div class="hubTop"><button class="hubBack" id="libClose">‹ Volver</button><div class="hubH"><h1>Biblioteca del Sheriff</h1></div><div id="libPct"></div></div>
+ <div id="libTabs"></div><div id="libBody"><div id="libGrid"></div><div id="libInfo"></div></div></div>
+<style>
+#lib{z-index:60}
+#libPct{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.lpBar{position:relative;width:150px;height:18px;border-radius:999px;background:#0009;border:1px solid #c9a24a;overflow:hidden}.lpBar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#7dffb0,#ffd84a)}.lpBar span{position:relative;display:block;text-align:center;font-size:11px;font-weight:800;line-height:18px;text-shadow:0 1px 2px #000}
+.lpM{padding:2px 8px;border-radius:8px;border:1px solid #ffffff33;background:#0007;color:#aaa;font-size:11px;font-weight:700;display:flex;align-items:center;gap:3px}.lpM img{width:14px}
+.lpM.can{border-color:#ffd84a;color:#ffd84a;animation:pulseB 1.2s infinite}.lpM.got{color:#7dffb0;border-color:#7dffb066}
+#libTabs{position:relative;z-index:1;display:flex;gap:6px;overflow-x:auto;flex:none}
+#libTabs button{flex:none;padding:6px 12px;border-radius:10px 10px 0 0;border:2px solid #6b5a3a;border-bottom:0;background:#2a1d40;color:#d9c9f0;font:400 14px Rye,serif}#libTabs button small{font:700 11px sans-serif;opacity:.8}
+#libTabs button.on{background:#4a3418;color:#ffd84a;border-color:#c9a24a}
+#libBody{position:relative;z-index:1;flex:1;min-height:0;display:grid;grid-template-columns:1.25fr 1fr;gap:10px;margin-top:-10px;padding-top:10px;border-top:2px solid #c9a24a}
+#libGrid{overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;align-content:start;padding:4px}
+.lt{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border-radius:12px;border:2px solid #6b5a3a;background:radial-gradient(circle at 50% 30%,#3a2d4a,#140d1c);color:#f1e6ff}
+.lt .ltI{width:56px;height:56px;object-fit:contain}.lt .em{display:grid;place-items:center;font-size:34px}.lt .fl{transform:scaleX(-1)}
+.lt b{font-size:11px;line-height:1.1;text-align:center}.lt i{position:absolute;top:3px;right:5px;font-style:normal;font-size:10px;font-weight:800;color:#ff8a6a}
+.lt.dk .ltI,.lt.dk .em{filter:brightness(0) opacity(.55)}.lt.dk b{color:#8c7d9c}.lt.sel{border-color:#ffd84a;box-shadow:0 0 12px #ffd84a88}.lt.bo{border-color:#a8742a}
+#libInfo{overflow-y:auto;padding:10px 12px;border-radius:14px;background:linear-gradient(#2a1d40ee,#140d1cee);border:2px solid #c9a24a;box-shadow:inset 0 0 30px #0008}
+.liTop{display:flex;align-items:center;gap:12px;margin-bottom:6px}.liTop .lbI{width:84px;height:84px;object-fit:contain;flex:none;filter:drop-shadow(0 4px 6px #000)}.liTop .lbI.fl{transform:scaleX(-1)}.liTop .em{display:grid;place-items:center;font-size:50px}.liTop .dk{filter:brightness(0) opacity(.5)}
+.liTop h3{margin:0;font:400 22px Rye,serif;color:#ffd84a}.lsub{margin:0;font-size:12px;color:#d9c9f0}
+.lsb{display:grid;grid-template-columns:22px 82px 1fr 40px;align-items:center;gap:6px;font-size:12px;margin:3px 0}.lsb .lsi{width:20px;height:20px}.lsb div{height:8px;border-radius:4px;background:#0008;overflow:hidden}.lsb div i{display:block;height:100%;background:linear-gradient(90deg,#c9a24a,#ffd84a)}.lsb b{text-align:right}
+.lp{font-size:12.5px;margin:8px 0}.lh{margin:10px 0 4px;font:400 15px Rye,serif;color:#ffd84a}.lhint{font-size:12.5px;color:#d9c9f0}
+.lmk{display:flex;gap:8px;align-items:center;background:#0005;border-radius:10px;padding:6px}.lmk .lmi{width:44px;height:44px;object-fit:contain}.lmk p{margin:0;font-size:12px}
+.lev{display:flex;flex-direction:column;gap:6px}.lbr{display:flex;flex-wrap:wrap;gap:4px}.lf2,.lf3{padding:3px 8px;border-radius:8px;font-size:11.5px;background:#0006;border:1px solid #ffd84a55}.lf3{border-color:#c77dff66}.lf2 img{width:14px;vertical-align:middle}.dk{opacity:.55}
+.lrow{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;font-weight:700}.lrow2{display:flex;gap:8px;font-size:12.5px;margin:4px 0}.lrow2 b{color:#ffd84a;flex:none}
+.lore{margin:4px 0;font-size:12.5px;font-style:italic;color:#f6ead2}.lore.lk{font-style:normal;color:#8c7d9c}
+</style>
+<style>#lib .hubH h1{font-size:clamp(18px,3vw,26px);white-space:nowrap}</style>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -923,7 +951,7 @@ function bookPages(tab){const P2=[],pic=k=>SPR[k]?`<img src="${SPR[k].idle.src}"
   const per=tab==='ene'?4:6;const pg=[];for(let i=0;i<items.length;i+=per)pg.push(`<div class="bgrid2 n${per}">${items.slice(i,i+per).join('')}</div>`);
   for(let i=0;i<pg.length;i+=2)P2.push([pg[i],pg[i+1]||'<div class="bnote big">Fin del capítulo.</div>'])}
  return P2}
-function book(tab){BOOK.tab=tab||'cls';BOOK.i=0;BOOK.pages=bookPages(BOOK.tab);
+function bookOld(tab){BOOK.tab=tab||'cls';BOOK.i=0;BOOK.pages=bookPages(BOOK.tab);
  const T={cls:'Clases',ene:'Enemigos',amu:'Amuletos',item:'Objetos',mark:'Marcas',band:'Bandos'};
  const all=t=>({cls:Object.keys(CL).length*7,ene:Object.keys(ENE).length,amu:AMU.length,item:Object.keys(ITEMS).length,mark:Object.keys(MARK).length,band:5})[t];
  const got=t=>t==='cls'?Object.keys((P.codex||{}).cls||{}).length+Object.keys((P.codex||{}).form||{}).length:t==='band'?Object.keys(BANDS).filter(k=>Object.keys(CL).some(c=>CL[c].br.some((b,i)=>b.band===k&&known('form',c+':'+i)))).length:Object.keys((P.codex||{})[t]||{}).length;
@@ -1165,7 +1193,7 @@ function hurtE(u,e,d,area){if(e.hp<=0)return;const bt=bandTier();if(area&&bt.min
  if(u.marks&&u.marks.mandibula&&Math.random()<.03*u.marks.mandibula)e.stun=Math.max(e.stun,.6);
  if(u.marks&&u.marks.perdigon)e.x+=2*u.marks.perdigon;
  if(e.hp<=0)kill(u,e)}
-function kill(u,e){S.kills++;dieFx(e,1);const bt=bandTier();const g=Math.round((e.boss?60:6)+(bt.foraj>1?5:0));const g2=g+TL('banco-2');S.gold+=g2;S.earn+=g2;if(e.boss)S.silver+=2+TL('tienda-3');
+function kill(u,e){S.kills++;P.kc=P.kc||{};P.kc[e.t]=(P.kc[e.t]||0)+1;dieFx(e,1);const bt=bandTier();const g=Math.round((e.boss?60:6)+(bt.foraj>1?5:0));const g2=g+TL('banco-2');S.gold+=g2;S.earn+=g2;if(e.boss)S.silver+=2+TL('tienda-3');
  if(u&&u.c==='navajero'&&CTL('navajero','m')&&u.s)u.s.aps*=1.1;if(u&&u.c==='jinete'&&CTL('jinete','b'))u.charged=0;
  const boom=(u.marks&&u.marks.polvora)||bt.minero>1;if(boom){const R=CELL()*1.2,dm=e.max*.08*((u.marks&&u.marks.polvora)||1);for(const o of S.en)if(o!==e&&o.hp>0&&dist(o,e)<R){o.hp-=dm;if(o.hp<=0)kill(u,o)}S.fx.push({x:e.x,y:e.y,boom:R,t:.3})}
  if(e.summon&&!e.did){}
@@ -1779,6 +1807,67 @@ function retosOpen(){const e=evNow();if(!P.tut){msg('Retos','<p>Supera primero e
 $('msgP').addEventListener('click',ev=>{const b=ev.target.closest('[data-reto]');if(!b)return;const d=retoDef(b.dataset.reto);$('msg').classList.remove('on');$('title').classList.remove('on');$('menu').classList.remove('on');track('reto_empieza',{tipo:d.kind});start(d.map,d.cls,d.lv);S.reto=d});
 $('tEvent').onclick=()=>P.tut?evs():retosOpen();
 evBanner();setInterval(evBanner,60000);
+// ================= BIBLIOTECA (estilo códice): rejilla + ficha, se completa al jugar =================
+const ELORE={coy:['Los coyotes del desierto murieron de sed hace un siglo. Aún persiguen el olor del agua.','Cazan en manada: si ves uno, vienen tres.','Su aullido despierta a las tumbas. Por eso nunca vienen solos.'],
+ bui:['Siempre llega cuando huele a pólvora.','Se lanza en picado contra el más débil.','Dicen que fueron ellos los que se comieron el brazo del Manco.'],
+ ban:['Forajidos que murieron sin pagar sus deudas.','Atacan cuerpo a cuerpo con cuchillos oxidados.','El Manco cabalgó con algunos de ellos. No les guarda cariño.'],
+ pis:['Dispara desde lejos, igual que en vida.','Ponle delante a alguien que aguante.','Nunca falló un tiro… hasta que se pegó uno a sí mismo.'],
+ duel1:['Nadie le ha visto la cara. Nadie que siga vivo.','Reta en duelo al más rápido de tu cuadrilla.','Jugaba con el Manco la noche de la partida contra el Diablo. Él sí pagó.'],
+ boss1:['Cava una tumba por cada forastero que llega al pueblo.','Su pala golpea a varios a la vez.','Enterró al Manco… y el Manco salió esa misma noche.'],
+ min:['Buscaban oro y encontraron otra cosa.','Golpean fuerte y no sienten dolor.','Siguen picando la roca de noche. Se les oye desde el saloon.'],
+ mur:['Vienen en nubes desde lo más hondo de la mina.','Rápidos y débiles: no dejes que te rodeen.','La luz verde de la máquina los vuelve locos.'],
+ car:['Una carretilla llena de dinamita… y nadie la empuja.','Explota al llegar: mantén a los tuyos separados.','El Capataz la carga cada noche con pólvora robada.'],
+ duel2:['El más grande de los mineros.','Su puño aturde a quien se pone delante.','Pasó cien años atrapado en un derrumbe. Salió a puñetazos.'],
+ coyA:['El jefe de la manada, con el lomo en llamas verdes.','Cuando aúlla, la manada se vuelve más fiera.','Lleva el collar de un sheriff. Nadie sabe de quién.'],
+ banA:['Manda a los bandidos fantasma del cementerio.','Dos revólveres y ninguna piedad.','Le debe dinero al Manco desde 1873.'],
+ minA:['Vigila que nadie deje de picar.','Su mazo hace temblar el suelo.','Sus cadenas son las de los mineros que intentaron huir.'],
+ murA:['Bebe la luz de las linternas.','Se cura con cada mordisco.','Lleva una corona de huesos: dice ser el rey de la mina.'],
+ boss2:['El dueño de la mina maldita.','Lanza carretillas y manda a todos sus mineros.','Firmó el mismo trato que el Manco con el Diablo… y lo cumplió.']};
+const LTIER=[1,10,50],LMIL=[[25,25],[50,50],[75,100],[100,200]];
+const LIB={tab:'cls',sel:null};
+const LT={cls:'Personajes',ene:'Enemigos',amu:'Amuletos',item:'Objetos',mark:'Marcas',band:'Bandos'};
+const clsKnown=c=>known('cls',c)||unlocked().includes(c);
+const bandKnown=k=>Object.keys(CL).some(c=>CL[c].br.some((b,i)=>b.band===k&&known('form',c+':'+i)));
+function libList(t){if(t==='cls')return Object.keys(CL).map(k=>({k,ok:clsKnown(k)}));if(t==='ene')return Object.keys(ENE).map(k=>({k,ok:known('ene',k)}));
+ if(t==='amu')return AMU.map((a,i)=>({k:String(i),ok:known('amu',a.n)}));if(t==='item')return Object.keys(ITEMS).map(k=>({k,ok:known('item',k)}));
+ if(t==='mark')return Object.keys(MARK).map(k=>({k,ok:known('mark',k)}));return Object.keys(BANDS).map(k=>({k,ok:bandKnown(k)}))}
+function libForms(){let n=0,t=0;for(const c of Object.keys(CL))CL[c].br.forEach((b,i)=>{t+=1+b.f3.length;if(known('form',c+':'+i))n++;b.f3.forEach((_,j)=>{if(known('form',c+':'+i+':'+j))n++})});return [n,t]}
+function libPct(){let n=0,t=0;for(const k in LT){const L=libList(k);t+=L.length;n+=L.filter(x=>x.ok).length}const [fn,ft]=libForms();return Math.floor(100*(n+fn)/(t+ft))}
+function libIcon(t,k,big){const c=big?'lbI':'ltI';
+ if(t==='cls')return SPR[k]?`<img class="${c}" src="${SPR[k].idle.src}" alt="">`:`<span class="${c} em">${CL[k].e}</span>`;
+ if(t==='ene')return ESPR[k]?`<img class="${c}" src="${ESPR[k].idle.src}" alt="">`:`<span class="${c} em">${ENE[k].e}</span>`;
+ if(t==='amu')return `<img class="${c}" src="${AMU_I(+k)}" alt="">`;if(t==='item')return IT_I[k]?`<img class="${c}" src="art/v/it-${k}.webp" alt="">`:`<span class="${c} em">${ITEMS[k][0]}</span>`;
+ if(t==='mark')return mkIcon(k,c);return bdIcon(k,c)}
+function libName(t,k){return t==='cls'?CL[k].n:t==='ene'?ENE[k].n:t==='amu'?AMU[+k].n:t==='item'?ITEMS[k][1]:t==='mark'?MARK[k][0]:BANDS[k].n}
+function book(tab){LIB.tab=tab||LIB.tab||'cls';LIB.sel=null;libDraw();$('lib').classList.add('on')}
+function libDraw(){const t=LIB.tab,L=libList(t),pct=libPct();P.libR=P.libR||{};
+ $('libTabs').innerHTML=Object.keys(LT).map(k=>{const l=libList(k);return `<button data-lt="${k}" class="${k===t?'on':''}">${LT[k]} <small>${l.filter(x=>x.ok).length}/${l.length}</small></button>`}).join('');
+ $('libPct').innerHTML=`<div class="lpBar"><i style="width:${pct}%"></i><span>Completado ${pct}%</span></div>${LMIL.map(([p,r])=>{const got=P.libR[p];const can=pct>=p&&!got;return `<button class="lpM${got?' got':can?' can':''}" data-lm="${p}" ${can?'':'disabled'}>${p}% · ${got?'✔':SKI()+r}</button>`}).join('')}`;
+ if(!LIB.sel||!L.some(x=>x.k===LIB.sel))LIB.sel=(L.find(x=>x.ok)||L[0]).k;
+ $('libGrid').innerHTML=L.map(x=>{const kc=t==='ene'?((P.kc||{})[x.k]||0):0;return `<button class="lt${x.ok?'':' dk'}${LIB.sel===x.k?' sel':''}${t==='ene'&&ENE[x.k].boss?' bo':''}" data-lk="${x.k}">${libIcon(t,x.k)}<b>${x.ok?libName(t,x.k):'???'}</b>${kc?`<i>×${kc}</i>`:''}</button>`}).join('');
+ libInfo()}
+function statBar(ic,l,v,max,txt){return `<div class="lsb">${IMG(ic,'lsi')}<span>${l}</span><div><i style="width:${Math.min(100,100*v/max)}%"></i></div><b>${txt??v}</b></div>`}
+function libInfo(){const t=LIB.tab,k=LIB.sel,e=$('libInfo');const it=libList(t).find(x=>x.k===k);if(!it){e.innerHTML='';return}
+ if(!it.ok){e.innerHTML=`<div class="liTop">${libIcon(t,k,1).replace('class="','class="dk ')}<div><h3>???</h3><p class="lsub">Aún no descubierto</p></div></div><p class="lhint">${t==='cls'?'Se desbloquea jugando la campaña.':t==='ene'?'Aparece en los mundos de la campaña.':t==='band'?'Asciende a ★★ a un personaje de este bando.':'Consíguelo en una partida para verlo aquí.'}</p>`;return}
+ let h='';
+ if(t==='cls'){const C=CL[k],all=Object.values(CL),mx=s=>Math.max(...all.map(x=>x[s]||0));
+  h=`<div class="liTop">${libIcon(t,k,1)}<div><h3>${C.n}</h3><p class="lsub">${C.t}</p></div></div>
+  ${statBar('st-hp','Vida',C.hp,mx('hp'))}${statBar('st-atk',k==='doctor'?'Curación':'Ataque',C.atk||C.heal,Math.max(mx('atk'),mx('heal')))}${statBar('st-aps','Golpes/s',C.aps,mx('aps'))}${statBar('st-rng','Alcance',C.rng,mx('rng'))}${statBar('st-mv','Movimiento',C.mv,mx('mv'))}${statBar('st-arm','Armadura',C.arm,mx('arm'),Math.round(C.arm*100)+'%')}
+  <p class="lp"><b>Pasiva:</b> ${C.pas}</p><div class="lmk">${mkIcon(C.mark,'lmi')}<p><b>Al fusionarlo da: ${MARK[C.mark][0]}</b><br>${MARK[C.mark][1]}</p></div>
+  <p class="lh">Evoluciones</p><div class="lev">${C.br.map((b,i)=>{const kk=k+':'+i,ok=known('form',kk);return `<div class="lbr"><span class="lf2${ok?'':' dk'}">★★ ${ok?b.n:'???'}${ok?' · '+bdIcon(b.band,'hi')+BANDS[b.band].n:''}</span>${b.f3.map((f,j)=>{const o3=known('form',kk+':'+j);return `<span class="lf3${o3?'':' dk'}">★★★ ${o3?f.n:'???'}</span>`}).join('')}</div>`}).join('')}</div>`}
+ else if(t==='ene'){const E=ENE[k],n=(P.kc||{})[k]||0,lr=ELORE[k]||[];
+  h=`<div class="liTop">${libIcon(t,k,1)}<div><h3>${E.n}</h3><p class="lsub">${E.boss?'💀 Jefe':E.rng>2?'🎯 De lejos':'🗡️ De cerca'} · derrotados: <b>${n}</b></p></div></div>
+  <div class="lrow"><span>❤ ${E.hp}</span><span>⚔ ${E.atk}</span><span>⏱ ${E.aps}/s</span><span>🛡 ${Math.round(E.arm*100)}%</span></div>
+  <p class="lh">Lo que se sabe</p>${lr.map((l,i)=>n>=LTIER[i]?`<p class="lore">«${l}»</p>`:`<p class="lore lk">🔒 Derrota ${LTIER[i]} para saber más</p>`).join('')}`}
+ else if(t==='amu'){const a=AMU[+k];h=`<div class="liTop">${libIcon(t,k,1)}<div><h3>${a.n}</h3><p class="lsub">Amuleto</p></div></div><p class="lp">${a.d}</p>`}
+ else if(t==='item'){const x=ITEMS[k];h=`<div class="liTop">${libIcon(t,k,1)}<div><h3>${x[1]}</h3><p class="lsub">Objeto</p></div></div><p class="lp">${x[2]}. Afecta ${ITFOR(k)}.</p>`}
+ else if(t==='mark'){const cl=Object.keys(CL).find(c=>CL[c].mark===k);h=`<div class="liTop">${libIcon(t,k,1)}<div><h3>${MARK[k][0]}</h3><p class="lsub">Marca${cl?' · la da el '+CL[cl].n:''}</p></div></div><p class="lp">${MARK[k][1]}. Sube hasta el nivel V fusionando más personajes de esa clase.</p>`}
+ else{const B=BANDS[k];h=`<div class="liTop">${libIcon(t,k,1)}<div><h3 style="color:${B.c}">${B.n}</h3><p class="lsub">Bando</p></div></div><div class="lrow2"><b>Con 2</b><span>${B.d[0]}</span></div><div class="lrow2"><b>Con 4</b><span>${B.d[1]}</span></div>`}
+ e.innerHTML=h}
+$('libTabs').onclick=ev=>{const b=ev.target.closest('[data-lt]');if(!b)return;LIB.tab=b.dataset.lt;LIB.sel=null;sfx('page',0,0);libDraw()};
+$('libGrid').onclick=ev=>{const b=ev.target.closest('[data-lk]');if(!b)return;LIB.sel=b.dataset.lk;sfx('tick',0,0);libDraw()};
+$('libPct').onclick=ev=>{const b=ev.target.closest('[data-lm]');if(!b||b.disabled)return;const p=+b.dataset.lm,r=(LMIL.find(x=>x[0]===p)||[0,0])[1];P.libR[p]=1;P.sk+=r;saveP();sfx('coin',0,0);toast(`¡Biblioteca al ${p}%! +${r} calaveras`);track('biblioteca_premio',{pct:p});libDraw();titleBadge()};
+$('libClose').onclick=()=>$('lib').classList.remove('on');
 // ================= HISTORIA (antes del tutorial) =================
 const LORE=[['art/v/lore-1.webp','art/v/menu.webp','Hace mucho, el bandido más temido del Oeste le hizo trampas al Diablo en una partida de cartas. Lo pillaron. Perdió el brazo… y la vida.'],
  ['art/v/lore-2.webp','art/v/bg0.webp','Ahora es <b>el Manco</b>: un esqueleto atado para siempre a su vieja tragaperras. Y cada noche, los <b>Desalmados</b> salen de las tumbas y atacan el saloon <b>por la derecha</b>.'],
