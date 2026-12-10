@@ -1573,7 +1573,7 @@ function retoCard(d){const rules=LVR.slice(1,d.lv).filter(Boolean),done=retoDone
  <p>Premio: <b>${SKI()} ${d.rew} calaveras</b>${done?' · <span class="rok">¡Conseguido!</span>':''}</p>
  <button class="big" data-reto="${d.kind}">${done?'Jugar otra vez':'Jugar reto'}</button></div>`}
 // ---- eventos: se programan aquí por fechas, sin actualizar la app ----
-const EVENTS=[{id:'anonuevo27',from:'2026-12-31',to:'2027-01-15',name:'Año Nuevo en el saloon',d:'Las calaveras valen el doble. Supera 3 niveles durante el evento y llévate la Máquina de Año Nuevo y 100 calaveras.',sk:2,goal:3,prize:'maqAN',prizeN:'Máquina de Año Nuevo',bonus:100}];
+const EVENTS=[{id:'navidad26',from:'2026-12-20',to:'2027-01-15',name:'Navidad en el saloon',d:'Las calaveras valen el doble. Supera 3 niveles durante el evento y llévate la Máquina navideña y 100 calaveras.',sk:2,goal:3,prize:'maqNav',prizeN:'Máquina navideña',bonus:100}];
 const evNow=()=>{const t=DAYK();return EVENTS.find(e=>t>=e.from&&t<=e.to)||null};
 function evWin(){const e=evNow();if(!e||!S||S.map===0)return '';P.ev=P.ev||{};const st=P.ev[e.id]=P.ev[e.id]||{w:0,got:0};st.w++;
  if(!st.got&&st.w>=e.goal){st.got=1;P.own=P.own||[];if(!P.own.includes(e.prize))P.own.push(e.prize);P.sk+=e.bonus;saveP();track('evento_premio',{evento:e.id});return `<p class="evp">🎆 <b>${e.name}</b>: ¡premio conseguido! <b>${e.prizeN}</b> y <b>+${e.bonus} calaveras</b>.</p>`}
