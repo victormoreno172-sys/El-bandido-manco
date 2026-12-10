@@ -27,7 +27,7 @@ jobs:
           mkdir -p www && cp -r ../index.html ../icono.png ../art ../fonts www/
           npm install --no-audit --no-fund
           # Estadísticas: solo si está el archivo de Firebase (app/google-services.json)
-          if [ -f google-services.json ]; then npm install --no-audit --no-fund --no-save @capacitor-firebase/analytics@^7 firebase@^11; fi
+          if [ -f google-services.json ]; then npm install --no-audit --no-fund @capacitor-firebase/analytics@^7 firebase@^11; fi
           npx cap add android
           if [ -f google-services.json ]; then cp google-services.json android/app/google-services.json && echo "Firebase Analytics activado"; fi
           npx capacitor-assets generate --android --iconBackgroundColor '#1d140c' --iconBackgroundColorDark '#1d140c' --splashBackgroundColor '#1d140c' --splashBackgroundColorDark '#1d140c'
