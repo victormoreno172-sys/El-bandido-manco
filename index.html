@@ -1044,7 +1044,9 @@ const bdIcon=(k,c)=>BDI[k]?IMG('bd-'+k,c):'⚑';const qIcon=(g,c)=>IMG('q-'+g,c)
 const AMU_I=i=>'art/v/amu-'+i+'.webp';
 const IT_I={hat:1,clover:1,vest:1,scope:1,shoes:1,saddle:1,badge:1,blade:1,engraved:1,tscope:1,fuse:1,starLey:1,scarf:1,rope:1,lamp:1,kit:1};
 const itIcon=k=>IT_I[k]?`<img src="art/v/it-${k}.webp" alt="">`:ITEMS[k][0];
-function fit(){const r=$('field').getBoundingClientRect(),d=Math.min(devicePixelRatio||1,[1,1.5,4][P.q??2]);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
+// resolución adaptativa: si la batalla va a tirones (muchos personajes), baja un poco la nitidez del campo
+var AR={cap:99,e:0,bad:0},HUDG='',DPRQ=1;
+function fit(){const r=$('field').getBoundingClientRect(),d=Math.min(devicePixelRatio||1,[1,1.5,4][P.q??2],AR.cap);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);DPRQ=d;PRE&&PRE.clear()}
 new ResizeObserver(fit).observe($('field'));
 const CELL=()=>Math.max(18,Math.min(W/18,H/8.5));
 const MID=.5,BENCH_Y=.93,Y0=.62,Y1=.9;// los personajes solo pisan la franja de abajo; arriba es fondo
@@ -1546,7 +1548,7 @@ function render2(){const M=S.M;enPrev();
  const bc=bandCount();$('syn').innerHTML=Object.keys(bc).map(k=>`<span style="border-color:${BANDS[k].c};opacity:${bc[k]>=2?1:.55}">${bdIcon(k)}${BANDS[k].n} ${bc[k]}/${bc[k]>=4?4:bc[k]>=2?4:2}${bc[k]>=2?': '+BANDS[k].d[bc[k]>=4?1:0]:''}</span>`).join('')}
 let PAUSED=false;
 const FPSQ=[30,60,120];
-function loop(t){requestAnimationFrame(loop);const cap=FPSQ[P.q??2];if(last&&t-last<900/cap)return;const dt=Math.min(.05,(t-last)/1000||0);last=t;if(S){if(!PAUSED)for(let i=0;i<speed;i++)upd(dt);paint();if(S&&S.phase==='battle'){$('gold').innerHTML=`<img class="hi" src="${ICON.oro}" alt="">${S.gold}`;$('silver').innerHTML=`<img class="hi" src="${ICON.plata}" alt="">${S.silv0??S.silver}`}}}
+function loop(t){requestAnimationFrame(loop);const cap=FPSQ[P.q??2];if(last&&t-last<900/cap)return;const raw=last?(t-last)/1000:0;const dt=Math.min(.05,raw||0);last=t;if(S&&S.phase==='battle'&&raw&&raw<.5&&!PAUSED){AR.e=AR.e*.9+raw*.1;AR.bad=AR.e>1.6/cap+.008?AR.bad+raw:0;if(AR.bad>1.5&&DPRQ>1.15){AR.cap=Math.max(1.1,DPRQ*.75);AR.bad=0;AR.e=0;fit()}}if(S){if(!PAUSED)for(let i=0;i<speed;i++)upd(dt);paint();if(S&&S.phase==='battle'){const k=S.gold+'|'+(S.silv0??S.silver);if(k!==HUDG){HUDG=k;$('gold').innerHTML=`<img class="hi" src="${ICON.oro}" alt="">${S.gold}`;$('silver').innerHTML=`<img class="hi" src="${ICON.plata}" alt="">${S.silv0??S.silver}`}}}}
 $('nuds').addEventListener('click',e=>{const b=e.target.closest('[data-n]');b&&nudge(+b.dataset.n)});
 // Palanca del Manco: se arrastra hacia abajo o se toca; vuelve sola
 const LV={p:1,drag:null,anim:0};
@@ -1571,7 +1573,7 @@ $('fuse').addEventListener('click',()=>{if(!S||S.phase!=='prep')return;S.fuse=!S
 $('inv').addEventListener('click',e=>{const a=e.target.closest('[data-am]');if(a&&S){const A=AMU.find(x=>x.n===a.dataset.am);if(A)toast(`${A.n}: ${A.d}`);return}const b=e.target.closest('[data-it]');if(!b||!S)return;const k=S.items[+b.dataset.it];toast(`${ITEMS[k][0]} ${ITEMS[k][1]}: ${ITEMS[k][2]} · ${ITFOR(k)}`)});
 $('odds').addEventListener('click',()=>{if(!S)return;const ps=gradeP(),ws=S.sel.map(k=>CL[k].w*(S.wb[k]||1)),t=ws.reduce((a,b)=>a+b,0);
  $('unitP').innerHTML=`<h2>Probabilidades ahora</h2><p class="tag">Con tus runas y la máquina de esta partida.</p><p class="tag" style="margin:8px 0 2px">Calidad de cada unidad</p>${GR.slice(0,5).map((g,i)=>`<div class="row"><span style="color:${g.c}">${g.n}</span><b>${(Math.round(ps[i]*1000)/10+'').replace('.',',')} %</b></div>`).join('')}<div class="row"><span style="color:${GR[5].c}">Leyenda del Oeste</span><b>solo con bote (0,1 % por tirada)</b></div>
- <p class="tag" style="margin:8px 0 2px">Cada casilla de la máquina</p>${S.sel.map((k,i)=>`<div class="row"><span>${CL[k].e} ${CL[k].n}</span><b>${(Math.round(ws[i]/t*(1-S.wild)*(1-(S.map>0?BLANK:0))*1000)/10+'').replace('.',',')} %</b></div>`).join('')}${S.map>0&&!S.tut?`<div class="row"><span>🌾 Matojo (no da personaje)</span><b>${(Math.round(BLANK*(1-S.wild)*1000)/10+'').replace('.',',')} %</b></div>`:''}${S.map>0?`<div class="row"><span>▫️ Vacía (no da nada)</span><b>${Math.round((1-S.wild)*BLANK*100)} %</b></div>`:''}${S.wild?`<div class="row"><span>✋ Comodín</span><b>${Math.round(S.wild*100)} %</b></div>`:''}<button class="big" id="closeU">Cerrar</button>`;
+ <p class="tag" style="margin:8px 0 2px">Cada casilla de la máquina</p>${S.sel.map((k,i)=>`<div class="row"><span>${CL[k].e} ${CL[k].n}</span><b>${(Math.round(ws[i]/t*(1-S.wild)*(1-(S.map>0?BLANK:0))*1000)/10+'').replace('.',',')} %</b></div>`).join('')}${S.map>0&&!S.tut?`<div class="row"><span>🌾 Matojo (no da personaje)</span><b>${(Math.round(BLANK*(1-S.wild)*1000)/10+'').replace('.',',')} %</b></div>`:''}${S.wild?`<div class="row"><span>✋ Comodín</span><b>${Math.round(S.wild*100)} %</b></div>`:''}<button class="big" id="closeU">Cerrar</button>`;
  $('unitOv').classList.add('on');$('closeU').onclick=()=>$('unitOv').classList.remove('on')});
 $('bookBtn').addEventListener('click',()=>book());
 $('bookTabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');b&&book(b.dataset.t)});
@@ -1583,7 +1585,7 @@ $('bookClose').addEventListener('click',()=>$('book').classList.remove('on'));
 $('shopBtn').addEventListener('click',()=>{if(S&&S.phase==='prep')shop()});
 $('speed').addEventListener('click',()=>{speed=speed===1?2:1;$('speed').innerHTML=IMG('ic-vel','ib')+'×'+speed});$('speed').innerHTML=IMG('ic-vel','ib')+'×1';
 try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}
-window.__G={retoDef:k=>retoDef(k),mkW:()=>makeWave(),amulet:a=>amulet(a),itemPick:()=>itemPick(),wTier:()=>wTier(),render:()=>render(),end:w=>endWave2(w),get S(){return S},absorb,start,P,pull,canPull,over,fight,GR,levels};
+window.__G={mkUnit:(c,g)=>mkUnit(c,g),place:u=>place(u),retoDef:k=>retoDef(k),mkW:()=>makeWave(),amulet:a=>amulet(a),itemPick:()=>itemPick(),wTier:()=>wTier(),render:()=>render(),end:w=>endWave2(w),get S(){return S},absorb,start,P,pull,canPull,over,fight,GR,levels};
 // ================= JUGO: sonido, partículas, animaciones =================
 // --- Sonido sintetizado (no necesita archivos) + música opcional art/musica.mp3 ---
 const SND={ctx:null,out:null,noise:null,on:P.snd!==0,last:{},mus:null};
@@ -1665,8 +1667,14 @@ function drawAnim(im,x,fy,w,h,o,side,pp){const now=performance.now(),n=now/1000;
  const ht=(now-(o.hurtAt||0))/1000;if(ht<.16)dx-=side*(1-ht/.16)*5;
  if(o.born&&S.phase!=='battle'){const bt=(now-o.born)/1000-.8;if(bt>=0&&bt<.32){const k=Math.sin(bt/.32*Math.PI);sy*=1-.22*k;sx*=1+.16*k;if(!o.landed){o.landed=1;puff(x,fy,8,{sp:90,up:20,r:4,t:.5,c:'200,170,130',g:-10})}}}
  cx.save();cx.translate(x+dx,fy+dy);cx.rotate(rot);cx.scale(sx*flip,sy);
- if(o.olc){const oc=outl(im,o.olc),k=w/im.naturalWidth,pp=oc._p*k;cx.globalAlpha=o.olc==='#bbb'?.55:1;cx.drawImage(oc,-w/2-pp,-h-pp,w+2*pp,h+2*pp);cx.globalAlpha=1}
- if(ht<.11)cx.filter='brightness(2.4) saturate(.4)';cx.drawImage(im,-w/2,-h,w,h);cx.restore()}
+ {const hd=Math.max(8,Math.round(h*DPRQ/4)*4),pc=preS(im,o.olc,hd),k=h/hd,pp=pc._p*k;if(ht<.11)cx.filter='brightness(2.4) saturate(.4)';cx.drawImage(pc,-w/2-pp,-h-pp,w+2*pp,h+2*pp)}cx.restore()}
+// sprite ya escalado a su tamaño en pantalla y con el contorno pegado: 1 dibujo barato por personaje y fotograma
+var PRE=new Map();
+function preS(im,c,hd){const key=im.src+'|'+(c||'')+'|'+hd;let v=PRE.get(key);if(v)return v;if(PRE.size>700)PRE.clear();
+ const nh=im.naturalHeight,s=hd/nh,wd=Math.max(1,Math.round(im.naturalWidth*s));let pd=0,oc=null;if(c){oc=outl(im,c);pd=Math.ceil(oc._p*s)}
+ v=document.createElement('canvas');v.width=wd+2*pd;v.height=hd+2*pd;const x=v.getContext('2d');x.imageSmoothingQuality='high';
+ if(oc){x.globalAlpha=c==='#bbb'?.55:1;x.drawImage(oc,0,0,oc.width,oc.height,pd-oc._p*s,pd-oc._p*s,oc.width*s,oc.height*s);x.globalAlpha=1}
+ x.drawImage(im,pd,pd,wd,hd);v._p=pd;PRE.set(key,v);return v}
 // contorno fino y brillante del color de la rareza (se prepara una vez por imagen y color)
 const OLC=new Map();
 function outl(im,c){const key=im.src+'|'+c;let o=OLC.get(key);if(o)return o;const nw=im.naturalWidth,nh=im.naturalHeight,r=Math.max(3,Math.round(nh*.018)),p=r*4;
