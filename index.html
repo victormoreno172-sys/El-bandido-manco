@@ -753,6 +753,11 @@ label.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px
 </style>
 <style>#tTree.lockd{filter:grayscale(.8) brightness(.75)}#tTree.lockd::after{content:'🔒';position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:16px}#tTree{position:relative}</style>
 <style>.fzMk{display:flex;align-items:center;gap:12px;margin:8px 0;padding:8px 10px;border-radius:12px;background:#0006;border:1px solid #ffd84a55}.fzMk .fzI{width:64px;height:64px;object-fit:contain;flex:none;filter:drop-shadow(0 0 8px #ffd84a66)}.fzMk small{display:block;font-size:11px;opacity:.75}.fzMk b{font-size:14px}</style>
+<style>.fzSl{margin:4px 0 8px}.fzSl small{display:block;font-size:11px;opacity:.85;margin-bottom:4px}.fzSl .bad{color:#ff9a7a}
+.fzR{display:flex;gap:8px;flex-wrap:wrap}.fzS{display:flex;flex-direction:column;align-items:center;gap:2px;width:68px;padding:5px 2px;border-radius:10px;background:#0005;border:1px solid #ffffff22;font-size:11px}
+.fzS .fzSi{width:40px;height:40px;object-fit:contain}.fzS.up{border-color:#7dffb0;box-shadow:0 0 10px #7dffb066}.fzS.new{border-color:#ffd84a;box-shadow:0 0 10px #ffd84a66;animation:pulseB 1.2s infinite}
+.fzS.empty{border-style:dashed;opacity:.7}.fzS.empty i{display:grid;place-items:center;width:40px;height:40px;font-style:normal;font-size:22px;color:#ffffff66;border-radius:50%;border:2px dashed #ffffff33}.fzS b{color:#7dffb0}</style>
+<style>.fzMk{margin:4px 0!important;padding:5px 8px!important}.fzMk .fzI{width:44px!important;height:44px!important}.fzS{width:60px;padding:3px 2px}.fzS .fzSi,.fzS.empty i{width:32px!important;height:32px!important}#pick .panel{max-height:96dvh;overflow-y:auto}</style>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -1305,10 +1310,16 @@ function absorb(a,b){track('fusion',{clase:a.c,rareza:a.g,con:b.g});a.lvl+=fuseG
  if(a.marks[mk])a.marks[mk]=Math.min(5,a.marks[mk]+1);else if(Object.keys(a.marks).length<slots)a.marks[mk]=1;else a.lvl+=1;
  for(const k in b.marks)if(a.marks[k])a.marks[k]=Math.min(5,a.marks[k]+1);
  S.units=S.units.filter(x=>x!==b);toast(`${name(a)} absorbe a ${name(b)}: nivel ${a.lvl} · ${MARK[mk][0]}`);checkPromo(a);render();tutStep()}
+function fzSlots(a,b){const mk=CL[b.c].mark,slots=GR[a.g].s,ks=Object.keys(a.marks),full=!a.marks[mk]&&ks.length>=slots;let h='';
+ for(let i=0;i<slots;i++){const k=ks[i];
+  if(k){const up=k===mk||b.marks[k],nv=Math.min(5,a.marks[k]+(k===mk?1:0)+(b.marks[k]&&k!==mk?1:0));h+=`<div class="fzS${up?' up':''}">${mkIcon(k,'fzSi')}<span>${ROM[a.marks[k]]||a.marks[k]}${up&&nv>a.marks[k]?` → <b>${ROM[nv]||nv}</b>`:''}</span></div>`}
+  else if(i===ks.length&&!a.marks[mk]&&!full)h+=`<div class="fzS new">${mkIcon(mk,'fzSi')}<span><b>¡Nueva!</b></span></div>`;
+  else h+=`<div class="fzS empty"><i>+</i><span>Libre</span></div>`}
+ return `<div class="fzSl"><small>Huecos de marca de ${name(a)} (${GR[a.g].n}: ${slots})${full?' · <b class="bad">sin hueco: +1 nivel en su lugar</b>':''}</small><div class="fzR">${h}</div></div>`}
 function confirmFuse(a,b){$('pick').classList.remove('shopm');const mk=CL[b.c].mark,slots=GR[a.g].s,has=a.marks[mk],n=Object.keys(a.marks).length;
  const mtxt=has?`${MARK[mk][0]} sube a nivel ${Math.min(5,has+1)}`:n<slots?`Nueva marca: ${MARK[mk][0]} I (${MARK[mk][1]})`:`Sin huecos libres: +1 nivel extra en su lugar`;
  $('pickT').textContent=`${CL[a.c].e} ${name(a)} absorbe a ${CL[b.c].e} ${name(b)}`;$('pickS').textContent=`${name(b)} desaparece.`;
- const gl=fuseGain(b);$('pickO').innerHTML=`<div class="row"><span>Nivel</span><b>${a.lvl} → ${a.lvl+gl+(!has&&n>=slots?1:0)} (${gl>1?`${GR[b.g].n} ${b.lvl>1?'de nivel '+b.lvl:''}: +${gl} niveles · `:''}+9% vida y ataque por nivel)</b></div><div class="fzMk">${mkIcon(mk,'fzI')}<div><small>${CL[b.c].n} le da</small><b>${mtxt}</b></div></div>${a.star===1&&a.lvl+gl>=5?'<p class="tag">¡Llegará a nivel 5 y podrá ascender!</p>':''}<button class="big" id="doFuse">Fusionar</button>`;
+ const gl=fuseGain(b);$('pickO').innerHTML=`<div class="row"><span>Nivel</span><b>${a.lvl} → ${a.lvl+gl+(!has&&n>=slots?1:0)} (${gl>1?`${GR[b.g].n} ${b.lvl>1?'de nivel '+b.lvl:''}: +${gl} niveles · `:''}+9% vida y ataque por nivel)</b></div><div class="fzMk">${mkIcon(mk,'fzI')}<div><small>${CL[b.c].n} le da</small><b>${mtxt}</b></div></div>${fzSlots(a,b)}${a.star===1&&a.lvl+gl>=5?'<p class="tag">¡Llegará a nivel 5 y podrá ascender!</p>':''}<button class="big" id="doFuse">Fusionar</button>`;
  $('doFuse').onclick=()=>{$('pick').classList.remove('on');absorb(a,b)};
  $('pickX').textContent='Cancelar';$('pickX').disabled=false;$('pickX').onclick=()=>{$('pick').classList.remove('on');render()};$('pick').classList.add('on')}
 function checkPromo(u){if(u.star===1&&u.lvl>=5)promo(u);else if(u.star===2&&u.lvl>=12)promo(u)}
@@ -1410,6 +1421,7 @@ function synTip(){if(!S||S.tut||S.phase!=='prep'||S.map===0)return;const bc=band
  if(Object.values(bc).some(n=>n>=2))tip('syn','¡<b>Sinergia</b>! Dos personajes ★★ del mismo <b>bando</b> dan un bonus a todo el equipo; con cuatro, uno mayor. Aquí abajo ves cómo vas. En la <b>Biblioteca</b> tienes lo que da cada bando.',['#syn'],{btn:'Entendido'});
  else if(Object.keys(bc).length)tip('syn0','Este es tu <b>bando</b>. Si juntas dos personajes ★★ del mismo bando, todo el equipo gana un bonus.',['#syn'],{btn:'Vale'})}
 function lvlTips(){if(!S||S.tut||S.map===0||S.inf||S.phase!=='prep'||SP.on)return;const us=S.units,cnt={};for(const u of us)cnt[u.c]=(cnt[u.c]||0)+1;
+ if(S.wave===1&&!S.spins&&tip('types','Hay cuatro tipos de personaje:<br>🗡️ <b>De cerca</b> (Jinete, Navajero, Púgil): van delante y pegan fuerte.<br>🎯 <b>De lejos</b> (Pistolero, Cazabúfalos, Dinamitero, Escopetero): mejor detrás.<br>🛡️ <b>Tanque</b> (Ayudante): aguanta y atrae a los enemigos.<br>✚ <b>Apoyo</b> (Doctor cura, Tahúr da oro y trucos). Combínalos.',['#mach'],{btn:'Entendido'}))return;
  if(over()&&tip('cap','Te has pasado del <b>máximo de personajes</b>. Fusiona dos (arrastra uno encima de otro) para poder tirar y pelear.',['#info'],{btn:'Vale'}))return;
  if(Object.values(cnt).some(n=>n>=2)&&tip('fuse1','Tienes dos personajes de la <b>misma clase</b>. <b>Arrastra uno encima del otro</b> para fusionarlos: el que recibe sube de nivel. Si el que absorbes es más raro o tiene niveles, sube más.',['field'],{btn:'Vale'}))return;
  if(us.some(u=>u.g>0)&&tip('rare','¿Ves el <b>contorno de color</b>? Es la <b>rareza</b>: gris, verde, azul, morado y dorado. Cuanto más rara, más fuerte y más <b>marcas</b> le caben.',['field'],{btn:'Vale'}))return;
@@ -1858,7 +1870,7 @@ const MINS={maquina:[['disc','Engranaje','Tiradas un 1% más baratas','⚙'],['l
  cuadrilla:[['hp','Cuero','+2% de vida a la cuadrilla','♥'],['atk','Pólvora','+2% de daño a la cuadrilla','✦']],
  banco:[['gold','Monedero','+10 de oro al empezar','$'],['pay','Propina','+2% de paga del sheriff','¢']],
  tienda:[['gold','Calderilla','+10 de oro al empezar','$'],['disc','Descuento','Tiradas un 1% más baratas','%']]};
-const ROM=['','I','II','III','IV'];
+const ROM=['','I','II','III','IV','V'];
 const TG={};// por rama: lista de nodos {u,kind:'m'|'n'|'k',fx,lvl,st,step,fork}
 (function buildTG(){for(const br of TREE){const it=[];br.nodes.forEach((nd,i)=>nd.c.forEach((c,L)=>it.push({fx:br.id+'-'+nd.k,k:nd.k,L,c,w:nd.k==='9'?99:i+L*3.6,nd})));
   it.sort((a,b)=>a.w-b.w||(a.k<b.k?-1:1));const out=[];let step=0,mi=0,prevFork=false;
