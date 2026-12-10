@@ -171,6 +171,7 @@ button:not(:disabled):active{transform:scale(.94)}
 label.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px;opacity:.85}
 </style>
 <div class="ov on" id="title">
+  <button id="tEvent" hidden><b id="tEventT"></b><small id="tEventS"></small></button>
   <button id="tGift"><img src="art/v/tr-banco-1.webp" alt=""><b>Regalo del Manco</b><small id="tGiftT"></small></button>
   <video class="bgv" id="titleV" src="art/v/menu-anim.mp4" poster="art/v/menu.webp" autoplay muted loop playsinline preload="auto"></video>
   <div class="tbox">
@@ -594,6 +595,16 @@ label.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px
 #adFake{position:fixed;inset:0;z-index:99;display:none;place-items:center;background:#000d}#adFake.on{display:grid}
 .afBox{background:#241a3a;border:2px solid #ffd84a;border-radius:14px;padding:18px 26px;color:#f6ead2;text-align:center}
 .afBox b{font:400 20px Rye,serif;color:#ffd84a}.afBox span{display:block;font:400 34px Rye,serif;margin-top:8px}
+</style>
+<style>
+.reto{background:#0006;border:1px solid #ffd84a55;border-radius:12px;padding:8px 12px;margin:8px 0;text-align:left}
+.reto b{font:400 17px Rye,serif;color:#ffd84a}.reto p{margin:4px 0;font-size:13px}.reto small{opacity:.7}
+.reto .rcls{color:#7dffb0}.reto .rrul{color:#ffb38a;font-size:12px}.reto .rok{color:#7dffb0;font-weight:700}
+.reto .big{min-height:38px;font-size:15px;margin:4px 0 0}.reto.done{opacity:.85}.reto.ev{border-color:#ff7de0aa;background:#3a1a3aaa}
+#msgP{max-height:62vh;overflow-y:auto}
+#tEvent{position:absolute;right:16px;top:12px;z-index:3;display:flex;flex-direction:column;align-items:flex-end;padding:6px 12px;border:2px solid #ff7de0;border-radius:10px;background:linear-gradient(#5a1f5aee,#2a0f2aee);color:#fff;box-shadow:0 0 16px #ff7de088}
+#tEvent[hidden]{display:none}#tEvent b{font:400 14px Rye,serif;color:#ffd84a}#tEvent small{font-size:11px}
+.evp{color:#ffb3f0}
 </style>
 <script>
 {
@@ -1104,8 +1115,9 @@ function endWave2(win){if(!win)track('oleada_perdida',{mundo:S.map,nivel:S.lv,ol
  if(!win&&(sp||S.lives<=0)){track('partida_perdida',{mundo:S.map,nivel:S.lv,oleada:S.wave,de_oleadas:M.waves,tiradas:S.total||0,motivo:sp?(S.wave===M.duel?'duelo':'jefe'):'vidas'});const can=!S.adRev&&S.map>0;if(!sp&&can)S.lives=0;msg('El saloon ha caído',`<p>${sp?(S.wave===M.duel?'Has perdido el duelo':'El jefe te ha vencido')+' y eso acaba la partida.':'Te has quedado sin vidas.'} Llegaste a la oleada ${S.wave} de ${M.waves}.</p>${can?`<p>${adBtn('adRetry',sp?'Ver anuncio: repetir la oleada':'Ver anuncio: seguir con 1 vida')}</p>`:''}<p>El Manco se ríe: «Vuelve cuando quieras, forastero».</p>${skLine(skulls())}`,'Volver al menú',()=>{adMaybeInterstitial();menu()});return}
  if(win&&S.wave===M.waves){let extra='';S.won=1;S.skW=(S.skW||0)+1;if(S.wave===M.boss)S.skB=(S.skB||0)+1;if((M.minis||[]).includes(S.wave))S.skD=(S.skD||0)+1;
   if(S.map===0){P.tut=1;for(const k of ['navajero','cazabufalos'])if(!P.unl.includes(k))P.unl.push(k);extra='<p>Se desbloquean el <b>Navajero</b> y el <b>Cazabúfalos</b>, y el <b>Mapa 1</b>.</p>'}
+  else if(S.reto){const d=S.reto;if(!retoDone(d)){P.retos=P.retos||{};P.retos[d.kind]=d.key;P.sk+=d.rew;extra=`<p>¡${d.name} superado! <b>+${d.rew} calaveras</b>.</p>`;track('reto_superado',{tipo:d.kind})}else extra=`<p>${d.name} superado otra vez. El premio ya lo tenías.</p>`}
   else{P.lv=P.lv||{};const was=P.lv[S.map]||0;if(S.lv>was)P.lv[S.map]=S.lv;P.beat[S.map+'_0']=1;if(M.unlock&&!P.unl.includes(M.unlock)){P.unl.push(M.unlock);extra=`<p>Nueva clase desbloqueada: <b>${CL[M.unlock].e} ${CL[M.unlock].n}</b>.</p>`}if(S.lv<10&&S.lv>was)extra+=`<p>Se abre el <b>nivel ${S.lv+1}</b>.</p>`;if(S.map===1&&S.lv===3&&was<3)extra+='<p>Se abre <b>la mina</b>.</p>'}
-  saveP();track(S.map===0?'tutorial_completo':'nivel_superado',{mundo:S.map,nivel:S.lv,vidas:S.lives,tiradas:S.total||0});msg(S.map===0?'¡Tutorial superado!':`¡Nivel ${S.lv} superado!`,`<p>El Manco murmura: «No está mal… para ser un vivo».</p>${extra}${skLine(skulls())}`,'Volver al menú',()=>{if(S&&S.map>0)adMaybeInterstitial();menu()});return}
+  saveP();track(S.map===0?'tutorial_completo':'nivel_superado',{mundo:S.map,nivel:S.lv,vidas:S.lives,tiradas:S.total||0});msg(S.map===0?'¡Tutorial superado!':S.reto?'¡Reto superado!':`¡Nivel ${S.lv} superado!`,`<p>El Manco murmura: «No está mal… para ser un vivo».</p>${extra}${evWin()}${skLine(skulls())}`,'Volver al menú',()=>{if(S&&S.map>0)adMaybeInterstitial();menu()});return}
  if(win&&S.wave===M.duel){const k=rnd(itemPool());S.items.push(k);disc('item',k);html+=`<div class="row"><span>Premio del duelo</span><b>${ITEMS[k][0]} ${ITEMS[k][1]}</b></div>`}
  if(!win&&!S.tut&&S.map>0&&!S.adRev)html+=`<p>${adBtn('adLife','Ver anuncio: recuperar la vida')}</p>`;
  msg(win?`Oleada ${S.wave} superada`:`Oleada ${S.wave} perdida`,html,'Seguir',()=>{S.wave++;prep()});
@@ -1489,7 +1501,6 @@ function title(){S=null;$('lvls')&&$('lvls').classList.remove('on');titleBadge&&
 $('tPlay').onclick=()=>menu();
 $('tBook').onclick=()=>book();
 $('menuBack').onclick=()=>{$('menu').classList.remove('on');title()};
-$('tRetos').onclick=()=>msg('Retos','<p>Muy pronto: retos semanales y mensuales con premios, y eventos especiales.</p>','Vale',()=>{});
 function opts(){const v={vib:P.vib??1,q:P.q??2,spd:P.spd??1};
  document.querySelectorAll('#opts .seg[data-o]').forEach(s=>[...s.children].forEach(b=>b.classList.toggle('on',+b.dataset.v===v[s.dataset.o])));
  $('volM').value=P.vm??60;$('volS').value=P.vs??80;$('volMv').textContent=$('volM').value;$('volSv').textContent=$('volS').value;
@@ -1542,6 +1553,37 @@ function firstSteps(where){if(P.tut||P.test){if(SP.key==='first')spot('');return
 // consejos del primer mapa (solo la primera vez)
 function tip(k,txt,tg,o){P.tips=P.tips||{};if(P.tips[k]||!S||S.tut||SP.on)return false;P.tips[k]=1;saveP();spot(txt,tg,Object.assign({key:k},o||{}));return true}
 
+// ================= RETOS (diario y semanal) Y EVENTOS POR FECHAS =================
+const dk=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const DAYK=()=>dk(new Date());
+const WEEKK=()=>{const d=new Date(),m=new Date(d);m.setDate(d.getDate()-((d.getDay()+6)%7));return 'w'+dk(m)};
+const hashS=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
+const seeded=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+function retoDef(kind){const key=kind==='d'?DAYK():WEEKK(),r=seeded(hashS(kind+key)),pool=P.unl.filter(c=>CL[c]),p=[...pool],cls=[];
+ while(cls.length<Math.min(6,pool.length))cls.push(p.splice(Math.floor(r()*p.length),1)[0]);
+ const map=kind==='w'&&((P.lv&&P.lv[1])||0)>=3?2:1,lv=kind==='d'?3+Math.floor(r()*4):7+Math.floor(r()*4);
+ return {kind,key,cls,map,lv,rew:kind==='d'?15:60,name:kind==='d'?'Reto del día':'Reto de la semana'}}
+const retoDone=d=>(P.retos||{})[d.kind]===d.key;
+function untilTxt(kind){const n=new Date(),e=new Date(n);if(kind==='d')e.setHours(24,0,0,0);else{e.setDate(n.getDate()+(7-((n.getDay()+6)%7)));e.setHours(0,0,0,0)}const h=Math.ceil((e-n)/36e5);return h>=48?`${Math.floor(h/24)} días`:`${h} h`}
+function retoCard(d){const rules=LVR.slice(1,d.lv).filter(Boolean),done=retoDone(d);
+ return `<div class="reto${done?' done':''}"><b>${d.name}</b> <small>· cambia en ${untilTxt(d.kind)}</small>
+ <p>${WN[d.map]} · dificultad de nivel ${d.lv} · ${lvMap(d.map,d.lv).waves} oleadas</p>
+ <p class="rcls">${d.cls.map(c=>CL[c].e+' '+CL[c].n).join(' · ')}</p>
+ ${rules.length?`<p class="rrul">${rules.join(' · ')}</p>`:''}
+ <p>Premio: <b>${SKI()} ${d.rew} calaveras</b>${done?' · <span class="rok">¡Conseguido!</span>':''}</p>
+ <button class="big" data-reto="${d.kind}">${done?'Jugar otra vez':'Jugar reto'}</button></div>`}
+// ---- eventos: se programan aquí por fechas, sin actualizar la app ----
+const EVENTS=[{id:'anonuevo27',from:'2026-12-31',to:'2027-01-15',name:'Año Nuevo en el saloon',d:'Las calaveras valen el doble. Supera 3 niveles durante el evento y llévate la Máquina de Año Nuevo y 100 calaveras.',sk:2,goal:3,prize:'maqAN',prizeN:'Máquina de Año Nuevo',bonus:100}];
+const evNow=()=>{const t=DAYK();return EVENTS.find(e=>t>=e.from&&t<=e.to)||null};
+function evWin(){const e=evNow();if(!e||!S||S.map===0)return '';P.ev=P.ev||{};const st=P.ev[e.id]=P.ev[e.id]||{w:0,got:0};st.w++;
+ if(!st.got&&st.w>=e.goal){st.got=1;P.own=P.own||[];if(!P.own.includes(e.prize))P.own.push(e.prize);P.sk+=e.bonus;saveP();track('evento_premio',{evento:e.id});return `<p class="evp">🎆 <b>${e.name}</b>: ¡premio conseguido! <b>${e.prizeN}</b> y <b>+${e.bonus} calaveras</b>.</p>`}
+ saveP();return st.got?'':`<p class="evp">🎆 ${e.name}: ${Math.min(st.w,e.goal)} de ${e.goal} niveles superados.</p>`}
+function evBanner(){const e=evNow(),b=$('tEvent');if(!b)return;b.hidden=!e;if(e){const st=(P.ev||{})[e.id]||{w:0,got:0};$('tEventT').textContent=e.name;$('tEventS').textContent=st.got?'¡Premio conseguido!':`${Math.min(st.w,e.goal)}/${e.goal} niveles · calaveras ×${e.sk}`}}
+function retosOpen(){const e=evNow();if(!P.tut){msg('Retos','<p>Supera primero el tutorial para desbloquear los retos.</p>','Vale',()=>{});return}
+ msg('Retos',`${e?`<div class="reto ev"><b>🎆 ${e.name}</b><p>${e.d}</p><p>Hasta el ${e.to.split('-').reverse().join('/')}</p></div>`:''}${retoCard(retoDef('d'))}${retoCard(retoDef('w'))}`,'Cerrar',()=>{})}
+$('msgP').addEventListener('click',ev=>{const b=ev.target.closest('[data-reto]');if(!b)return;const d=retoDef(b.dataset.reto);$('msg').classList.remove('on');$('title').classList.remove('on');$('menu').classList.remove('on');track('reto_empieza',{tipo:d.kind});start(d.map,d.cls,d.lv);S.reto=d});
+$('tRetos').onclick=retosOpen;$('tEvent').onclick=retosOpen;
+evBanner();setInterval(evBanner,60000);
 // ================= ESTADÍSTICAS (Firebase Analytics, solo en la app) =================
 function track(n,p){try{const F=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.FirebaseAnalytics;if(F)F.logEvent({name:n,params:p||{}}).catch(()=>{})}catch(e){}}
 // ================= ANUNCIOS (AdMob, solo voluntarios con premio + uno de vez en cuando al acabar partida) =================
@@ -1604,7 +1646,8 @@ function ctPre(c,k){const t=P.ct[c]||{};if(!unlocked().includes(c))return 'Consi
 function anyBuy(){for(const br of TREE)for(const nd of br.nodes){const l=P.tr[br.id+'-'+nd.k]||0;if(l<nd.c.length&&!trGate(nd.k)&&trPre(br,nd.k)&&P.sk>=nd.c[l])return true}
  for(const c of unlocked())for(const k in CTC){const l=(P.ct[c]||{})[k]||0;if(l<CTC[k].length&&!ctPre(c,k)&&P.sk>=CTC[k][l])return true}return false}
 function skulls(){if(!S||S.skDone)return 0;S.skDone=1;if(S.map===0)return 0;const L=S.lv||1;let n=(S.skW||0)+(S.skD||0)*2+(S.skB||0)*5;
- if(S.won){n+=10+3*L;const key=S.map+'_L'+L;if(!P.fc[key]){P.fc[key]=1;n+=20+5*L}for(const u of S.units)P.mast[u.c]=1}
+ if(S.won){n+=10+3*L;const key=S.map+'_L'+L;if(!S.reto&&!P.fc[key]){P.fc[key]=1;n+=20+5*L}for(const u of S.units)P.mast[u.c]=1}
+ {const e=evNow();if(e&&e.sk>1)n=Math.round(n*e.sk)}
  P.sk+=n;S.skGot=n;saveP();titleBadge();return n}
 const skLine=n=>n?`<p class="skg">${SKI()} <b>+${n} calaveras</b> para el Árbol${S&&S.map>0?' '+adBtn('adX2','×2 con anuncio').replace('<button','<button data-n="'+n+'"'):' del Manco'}</p>`:'';
 function titleBadge(){const b=$('tTree');if(b)b.classList.toggle('can',anyBuy())}
