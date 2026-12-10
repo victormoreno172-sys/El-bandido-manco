@@ -752,6 +752,7 @@ label.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px
 .tiIc.mnI{display:grid;place-items:center;border-radius:50%;border:3px solid var(--c);background:radial-gradient(circle,#3a2d4a,#140d1c);font-size:28px;font-weight:900;color:#fff;width:56px;height:56px}
 </style>
 <style>#tTree.lockd{filter:grayscale(.8) brightness(.75)}#tTree.lockd::after{content:'🔒';position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:16px}#tTree{position:relative}</style>
+<style>.fzMk{display:flex;align-items:center;gap:12px;margin:8px 0;padding:8px 10px;border-radius:12px;background:#0006;border:1px solid #ffd84a55}.fzMk .fzI{width:64px;height:64px;object-fit:contain;flex:none;filter:drop-shadow(0 0 8px #ffd84a66)}.fzMk small{display:block;font-size:11px;opacity:.75}.fzMk b{font-size:14px}</style>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -952,7 +953,7 @@ const sprOf=u=>SPR[u.c+':'+u.br]||SPR[u.c];
 const pose=(sp,o)=>{if(sp.v2){const n=performance.now();if(n-(o.hurtAt||0)<220)return sp.hurt;if(n-(o.atkAt||0)<200)return sp.atk;if(S&&S.phase==='battle'&&o.cd!=null&&o.cd<.22&&(o.walk||0)<.3)return sp.prep;if((o.walk||0)>.3)return Math.floor(n/150)%2?sp.walk2:sp.walk1;return sp.idle}const n=performance.now();return n-(o.hurtAt||0)<220&&ok(sp.hurt)?sp.hurt:n-(o.atkAt||0)<260&&ok(sp.atk)?sp.atk:sp.idle};
 const ICON={face:['art/v/manco-0.webp','art/v/manco-1.webp','art/v/manco-2.webp','art/v/manco-3.webp'],oro:'art/v/ui-oro.webp',plata:'art/v/ui-plata.webp',vidas:'art/v/ui-vidas.webp',libro:'art/v/ic-libro.webp',tienda:'art/v/ic-tienda.webp',manco:'art/v/manco-0.webp'};
 const IMG=(f,c)=>`<img class="${c||'hi'}" src="art/v/${f}.webp" alt="">`;
-const MKI={placa:1,espuelas:1,filo:1,punteria:1,mira:1,polvora:1};const mkIcon=(k,c)=>MKI[k]?IMG('mk-'+k,c):'◆';
+const MKI={placa:1,espuelas:1,filo:1,punteria:1,mira:1,polvora:1};const mkIcon=(k,c)=>{if(MKI[k])return IMG('mk-'+k,c);const cl=Object.keys(CL).find(x=>CL[x].mark===k);return cl&&SYMI[cl]?IMG('sym-'+cl,c):cl&&SYMALT[cl]?IMG(SYMALT[cl],c):'◆'};
 const bdIcon=(k,c)=>BDI[k]?IMG('bd-'+k,c):'⚑';const qIcon=(g,c)=>IMG('q-'+g,c);
 const AMU_I=i=>'art/v/amu-'+i+'.webp';
 const IT_I={hat:1,clover:1,vest:1,scope:1,shoes:1,saddle:1,badge:1,blade:1,engraved:1,tscope:1,fuse:1,starLey:1,scarf:1,rope:1,lamp:1,kit:1};
@@ -1307,7 +1308,7 @@ function absorb(a,b){track('fusion',{clase:a.c,rareza:a.g,con:b.g});a.lvl+=fuseG
 function confirmFuse(a,b){$('pick').classList.remove('shopm');const mk=CL[b.c].mark,slots=GR[a.g].s,has=a.marks[mk],n=Object.keys(a.marks).length;
  const mtxt=has?`${MARK[mk][0]} sube a nivel ${Math.min(5,has+1)}`:n<slots?`Nueva marca: ${MARK[mk][0]} I (${MARK[mk][1]})`:`Sin huecos libres: +1 nivel extra en su lugar`;
  $('pickT').textContent=`${CL[a.c].e} ${name(a)} absorbe a ${CL[b.c].e} ${name(b)}`;$('pickS').textContent=`${name(b)} desaparece.`;
- const gl=fuseGain(b);$('pickO').innerHTML=`<div class="row"><span>Nivel</span><b>${a.lvl} → ${a.lvl+gl+(!has&&n>=slots?1:0)} (${gl>1?`${GR[b.g].n} ${b.lvl>1?'de nivel '+b.lvl:''}: +${gl} niveles · `:''}+9% vida y ataque por nivel)</b></div><div class="row"><span>Marca</span><b style="text-align:right">${mtxt}</b></div>${a.star===1&&a.lvl+gl>=5?'<p class="tag">¡Llegará a nivel 5 y podrá ascender!</p>':''}<button class="big" id="doFuse">Fusionar</button>`;
+ const gl=fuseGain(b);$('pickO').innerHTML=`<div class="row"><span>Nivel</span><b>${a.lvl} → ${a.lvl+gl+(!has&&n>=slots?1:0)} (${gl>1?`${GR[b.g].n} ${b.lvl>1?'de nivel '+b.lvl:''}: +${gl} niveles · `:''}+9% vida y ataque por nivel)</b></div><div class="fzMk">${mkIcon(mk,'fzI')}<div><small>${CL[b.c].n} le da</small><b>${mtxt}</b></div></div>${a.star===1&&a.lvl+gl>=5?'<p class="tag">¡Llegará a nivel 5 y podrá ascender!</p>':''}<button class="big" id="doFuse">Fusionar</button>`;
  $('doFuse').onclick=()=>{$('pick').classList.remove('on');absorb(a,b)};
  $('pickX').textContent='Cancelar';$('pickX').disabled=false;$('pickX').onclick=()=>{$('pick').classList.remove('on');render()};$('pick').classList.add('on')}
 function checkPromo(u){if(u.star===1&&u.lvl>=5)promo(u);else if(u.star===2&&u.lvl>=12)promo(u)}
