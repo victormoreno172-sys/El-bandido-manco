@@ -1207,7 +1207,7 @@ function makeWave(){
  S.en=[];
  const put=(arr,x)=>arr.forEach((t,i)=>{const b=ENE[t],kk=b.boss?M.k*(lvl?(1+.06*Math.max(0,w-5)+.02*Math.max(0,w-10)**2)*LF:1):k,
    hp=b.hp*kk*D.hp*(S.map===0&&b.boss?.6:1)*(b.boss?.6*(lvl?.9:1):(lvl?1.4:1))*(lvl&&b.mini&&L>=6?1.3:1)*(S.mix&&b.boss&&!b.mini&&list.filter(x=>ENE[x].boss&&!ENE[x].mini).length>1?.65:1),
-   atk=b.atk*kk*D.atk*(S.map===0&&b.boss?.7:1)*(b.boss?.8*(lvl?.9:1):(lvl?1.35:1))*(lvl&&L>=5?1.15:1);
+   atk=b.atk*kk*D.atk*(S.map===0&&b.boss?.7:1)*(b.boss?.9*(lvl?.9:1):(lvl?1.6:1))*(lvl&&L>=5?1.15:1);
   S.en.push({t,...b,hp,max:hp,atk,mv:b.mv*D.mv*(lvl&&L>=8?1.15:1),steal:b.steal||0,elite:false,px:x+(Math.random()-.5)*.03,py:Y0+(i+1)/(arr.length+1)*(Y1-Y0),cd:.6,sk:3,stun:0,root:0,mk:0,burnT:0})});
  put(cols.front,.64);put(cols.back,.86);put(cols.boss,.76);for(const e of S.en)disc('ene',e.t)}
 function alignNuds(){const n=$('nuds'),r=$('reels'),m=$('machine'),f=$('fight2');if(!n||!r||!m)return;const rr=r.getBoundingClientRect(),mr=m.getBoundingClientRect();if(!rr.width)return;
@@ -1524,7 +1524,7 @@ function lvlTips(){if(!S||S.tut||S.map===0||S.inf||S.phase!=='prep'||SP.on||S.pe
  if(S.lv>=3&&S.wave===1&&tip('rules','Cada nivel añade <b>reglas</b> que lo hacen más difícil (enemigos con más vida, uno más por oleada…). Las ves al elegir el nivel en el mapa.',['#wave'],{btn:'Vale'}))return}
 function shopTip(){if(S&&!S.tut&&S.phase==='prep'&&$('shopBtn').classList.contains('can'))tip('shop','Ya tienes <b>plata</b> para la <b>tienda</b>. Ganas 1 por cada oleada superada y 2 por cada minijefe. Con ella compras objetos que mejoran a tu cuadrilla.',['#shopBtn'],{btn:'Vale'})}
 function render(){if(!S)return;render2();if(!S.tut&&S.map>0)setTimeout(()=>{lvlTips();shopTip();synTip()},0)}
-function enPrev(){const e=$('enPrev');if(!e)return;if(!S||S.phase!=='prep'||!S.en.length){e.hidden=true;return}const g={};let cerca=0,lejos=0,jefe=0;
+function enPrev(){const e=$('enPrev');if(!e)return;const sb=$('shopBtn');if(!S||S.phase!=='prep'||!S.en.length){e.hidden=true;sb&&sb.style.removeProperty('top');return}requestAnimationFrame(()=>{if(sb&&!e.hidden)sb.style.setProperty('top',(e.offsetTop+e.offsetHeight+8)+'px','important')});const g={};let cerca=0,lejos=0,jefe=0;
  for(const x of S.en){(g[x.t]=g[x.t]||{n:0,b:x.boss}).n++;if(x.boss)jefe++;else if(x.rng>2)lejos++;else cerca++}
  e.innerHTML=`<b>Vienen</b>${Object.entries(g).map(([t,o])=>`<span class="ep${o.b?' bo':''}">${ESPR[t]?`<img src="${ESPR[t].idle.src}" alt="">`:ENE[t].e}×${o.n}</span>`).join('')}<small>${[cerca&&`🗡️ ${cerca} de cerca`,lejos&&`🎯 ${lejos} de lejos`,jefe&&`💀 ${jefe} jefe`].filter(Boolean).join(' · ')} · <u>ver</u></small>`;e.hidden=false}
 function peek(ms){if(!S||S.phase!=='prep')return;S.peeking=1;drawer(false);clearTimeout(peek.t);peek.t=setTimeout(()=>{if(!S)return;S.peeking=0;if(S.phase==='prep')drawer(true);render()},ms||1500)}
