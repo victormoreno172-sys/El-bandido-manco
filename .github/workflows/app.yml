@@ -32,7 +32,7 @@ jobs:
           # Juego en horizontal, pantalla completa
           sed -i 's/<activity\b/<activity android:screenOrientation="sensorLandscape"/' android/app/src/main/AndroidManifest.xml
           sed -i 's#<application#<uses-permission android:name="android.permission.VIBRATE" />\n    <application#' android/app/src/main/AndroidManifest.xml
-          sed -i 's#</application>#    <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713"/>\n    </application>#' android/app/src/main/AndroidManifest.xml
+          sed -i 's#</application>#    <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3847608478429777~9594018942"/>\n    </application>#' android/app/src/main/AndroidManifest.xml
           grep -n "APPLICATION_ID" android/app/src/main/AndroidManifest.xml
           cp extra/MainActivity.java android/app/src/main/java/com/bandidomanco/juego/MainActivity.java
           grep -n screenOrientation android/app/src/main/AndroidManifest.xml

@@ -1543,9 +1543,9 @@ function firstSteps(where){if(P.tut||P.test){if(SP.key==='first')spot('');return
 function tip(k,txt,tg,o){P.tips=P.tips||{};if(P.tips[k]||!S||S.tut||SP.on)return false;P.tips[k]=1;saveP();spot(txt,tg,Object.assign({key:k},o||{}));return true}
 
 // ================= ANUNCIOS (AdMob, solo voluntarios con premio + uno de vez en cuando al acabar partida) =================
-// IDs de PRUEBA de Google: cambiar por los tuyos de AdMob antes de publicar en Play Store.
-const ADID={rew:'ca-app-pub-3940256099942544/5224354917',int:'ca-app-pub-3940256099942544/1033173712'};
-const ADTEST=true;
+// IDs reales de AdMob (Bictorious Games). No pulsar los anuncios propios.
+const ADID={rew:'ca-app-pub-3847608478429777/5795595928',int:'ca-app-pub-3847608478429777/4482514251'};
+const ADTEST=false;
 const AD={init:false,ok:false,rew:false,int:false,got:false,cb:null,lastInt:0};
 const ADM=()=>{try{return window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.AdMob}catch(e){return null}};
 async function adInit(){const A=ADM();if(!A||AD.init)return;AD.init=true;
