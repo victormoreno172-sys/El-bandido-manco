@@ -25,6 +25,7 @@ jobs:
         run: |
           cd app
           mkdir -p www && cp -r ../index.html ../icono.png ../art ../fonts www/
+          echo "{\"build\":${{ github.run_number }},\"native\":1}" > www/build.json && cat www/build.json
           npm install --no-audit --no-fund
           # Estadísticas: solo si está el archivo de Firebase (app/google-services.json)
           if [ -f google-services.json ]; then npm install --no-audit --no-fund @capacitor-firebase/analytics@^7 firebase@^11; fi
@@ -97,6 +98,19 @@ jobs:
           mkdir -p site/privacidad && cp app/privacidad.html site/privacidad/index.html
           echo "window.VER='versión 1.${{ github.run_number }}'" > site/descargar/version.js
           touch site/.nojekyll
+          cp app/www/build.json site/build.json
+          # Actualizaciones en directo: lista de archivos con su huella para que la app baje solo lo que cambia
+          N=${{ github.run_number }} python3 - <<'PY'
+          import os,hashlib,json,urllib.parse
+          base='https://victormoreno172-sys.github.io/El-bandido-manco/'
+          N=int(os.environ['N']);root='app/www';man=[]
+          for d,_,fs in os.walk(root):
+              for f in fs:
+                  p=os.path.join(d,f);rel=os.path.relpath(p,root).replace(os.sep,'/')
+                  man.append({'file_name':rel,'file_hash':hashlib.sha256(open(p,'rb').read()).hexdigest(),'download_url':base+urllib.parse.quote(rel)+'?v=%d'%N})
+          json.dump({'build':N,'native':1,'manifest':man},open('site/ota.json','w'))
+          print('ota.json:',len(man),'archivos')
+          PY
           cd site && git init -q && git checkout -q -b gh-pages
           git config user.name bot && git config user.email bot@local
           git add -A && git commit -qm "web y descarga 1.${{ github.run_number }}"
