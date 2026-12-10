@@ -966,7 +966,7 @@ $('maps').onclick=e=>{const b=e.target.closest('.dchip');if(!b||b.disabled)retur
 const LVPW={1:[[38.3,69.7],[48.0,74.9],[61.8,82.3],[74.3,73.6],[70.9,61.6],[56.7,55.7],[47.6,47.1],[56.7,40.5],[67.6,40.5],[74.6,32.6]],2:[[16.0,84.9],[29.1,72.7],[43.2,79.4],[59.7,85.7],[75.8,73.6],[66.7,59.9],[50.1,54.4],[36.1,40.1],[50.7,30.9],[68.5,38.5]]};
 const LVS={m:1,sel:0};
 function lvInfo(m,l){const M=lvMap(m,l),rules=LVR.slice(1,l).filter(Boolean),first=!P.fc[m+'_L'+l];
- const max=M.waves+(M.minis.length)*2+5+10+3*l+(first?20+5*l:0);
+ const max=M.minis.length*3+6+8+2*l+(first?15+4*l:0);
  return {M,rules,max,first}}
 function levels(m){LVS.m=m;LVS.sel=0;$('menu').classList.remove('on');const o=$('lvls');
  const img=`art/v/mundo-${m}.webp`;o.style.setProperty('--wbg',`url(${img})`);
@@ -1274,7 +1274,7 @@ function amulet(after){$('pick').classList.remove('shopm');let opts=[];const poo
 // ---------- fusión, ascenso, ficha ----------
 const FUSEL=[1,2,3,4,5,6];
 // calaveras que lleva ganadas esta partida (se cobran al acabar)
-function skPend(){if(!S||S.map===0)return 0;return (S.skW||0)+(S.skD||0)*2+(S.skB||0)*5}
+function skPend(){if(!S||S.map===0)return 0;return (S.skD||0)*3+(S.skB||0)*6}
 function skHud(){const e=$('skull');if(!e)return;e.hidden=!S||S.map===0;if(e.hidden)return;const p=S.skShown??skPend();e.innerHTML=`<img class="hi" src="art/v/tp-coin.webp" alt="Calaveras">${P.sk}${p?`<small class="skp">+${p}</small>`:''}`;e.title='Calaveras para el Árbol del Manco: las que tienes y las que llevas ganadas en esta partida'}
 const fuseGain=b=>(FUSEL[b.g]||1)+Math.max(0,(b.lvl||1)-1);
 function absorb(a,b){track('fusion',{clase:a.c,rareza:a.g,con:b.g});a.lvl+=fuseGain(b);sfx('fuse',0,0);{const p=upos(a);puff(p.x,p.y-10,18,{k:'spark',sp:160,up:120,g:120,r:2.5,t:.7,c:'125,255,176'})}const mk=CL[b.c].mark,slots=GR[a.g].s;disc('mark',mk);
@@ -1824,8 +1824,8 @@ function trState(br,nd){const id=br.id+'-'+nd.k,l=P.tr[id]||0;if(l>=nd.c.length)
 function ctPre(c,k){const t=P.ct[c]||{};if(!unlocked().includes(c))return 'Consigue antes esta clase';if(k==='v')return '';if(k==='d')return t.v?'':'Compra antes Vida';if(k==='a'||k==='b')return t.d?'':'Compra antes Daño';if(k==='m'){if(!(t.a&&t.b))return 'Compra antes los dos talentos';if(!P.mast[c]&&!P.test)return 'Supera un mapa llevando esta clase';return ''}}
 function anyBuy(){for(const br of TREE)for(const nd of br.nodes){const l=P.tr[br.id+'-'+nd.k]||0;if(l<nd.c.length&&!trGate(nd.k)&&trPre(br,nd.k)&&P.sk>=nd.c[l])return true}
  for(const c of unlocked())for(const k in CTC){const l=(P.ct[c]||{})[k]||0;if(l<CTC[k].length&&!ctPre(c,k)&&P.sk>=CTC[k][l])return true}return false}
-function skulls(){if(!S||S.skDone)return 0;S.skDone=1;if(S.map===0)return 0;const L=S.lv||1;let n=(S.skW||0)+(S.skD||0)*2+(S.skB||0)*5;
- if(S.won){n+=10+3*L;const key=S.map+'_L'+L;if(!S.reto&&!P.fc[key]){P.fc[key]=1;n+=20+5*L}for(const u of S.units)P.mast[u.c]=1}
+function skulls(){if(!S||S.skDone)return 0;S.skDone=1;if(S.map===0)return 0;const L=S.lv||1;let n=(S.skD||0)*3+(S.skB||0)*6;
+ if(S.won){n+=8+2*L;const key=S.map+'_L'+L;if(!S.reto&&!P.fc[key]){P.fc[key]=1;n+=15+4*L}for(const u of S.units)P.mast[u.c]=1}
  {const e=evNow();if(e&&e.sk>1)n=Math.round(n*e.sk)}
  P.sk+=n;S.skGot=n;saveP();titleBadge();return n}
 const skLine=n=>n?`<p class="skg">${SKI()} <b>+${n} calaveras</b> para el Árbol${S&&S.map>0?' '+adBtn('adX2','×2 con anuncio').replace('<button','<button data-n="'+n+'"'):' del Manco'}</p>`:'';
