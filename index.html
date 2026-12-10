@@ -1392,10 +1392,13 @@ function amulet(after){$('pick').classList.remove('shopm','itemm');$('pick').cla
  $('pick').classList.add('on')}
 // ---------- fusión, ascenso, ficha ----------
 const FUSEL=[1,2,3,4,5,6];
+// niveles para ascender según rareza (como Slotbound: cuanto más raro, más cuesta)
+const STARL=[[5,12],[6,14],[8,18],[10,20],[16,28],[16,28]];
+const canPromo=u=>(u.star===1&&u.lvl>=STARL[u.g][0])||(u.star===2&&u.lvl>=STARL[u.g][1]);
 // calaveras que lleva ganadas esta partida (se cobran al acabar)
 function skPend(){if(!S||S.map===0)return 0;return (S.skD||0)*3+(S.skB||0)*6}
 function skHud(){const e=$('skull');if(!e)return;e.hidden=!S||S.map===0;if(e.hidden)return;const p=S.skShown??skPend();e.innerHTML=`<img class="hi" src="art/v/tp-coin.webp" alt="Calaveras">${P.sk}${p?`<small class="skp">+${p}</small>`:''}`;e.title='Calaveras para el Árbol del Manco: las que tienes y las que llevas ganadas en esta partida'}
-const fuseGain=b=>(FUSEL[b.g]||1)+Math.max(0,(b.lvl||1)-1);
+const fuseGain=b=>(FUSEL[b.g]||1)+Math.floor(Math.max(0,(b.lvl||1)-1)/3);
 function absorb(a,b){track('fusion',{clase:a.c,rareza:a.g,con:b.g});a.lvl+=fuseGain(b);sfx('fuse',0,0);{const p=upos(a);puff(p.x,p.y-10,18,{k:'spark',sp:160,up:120,g:120,r:2.5,t:.7,c:'125,255,176'})}const mk=CL[b.c].mark,slots=GR[a.g].s;disc('mark',mk);
  if(a.marks[mk])a.marks[mk]=Math.min(5,a.marks[mk]+1);else if(Object.keys(a.marks).length<slots)a.marks[mk]=1;else a.lvl+=1;
  for(const k in b.marks)if(a.marks[k])a.marks[k]=Math.min(5,a.marks[k]+1);
@@ -1409,10 +1412,10 @@ function fzSlots(a,b){const mk=CL[b.c].mark,slots=GR[a.g].s,ks=Object.keys(a.mar
 function confirmFuse(a,b){$('pick').classList.remove('shopm');const mk=CL[b.c].mark,slots=GR[a.g].s,has=a.marks[mk],n=Object.keys(a.marks).length;
  const mtxt=has?`${MARK[mk][0]} sube a nivel ${Math.min(5,has+1)}`:n<slots?`Nueva marca: ${MARK[mk][0]} I (${MARK[mk][1]})`:`Sin huecos libres: +1 nivel extra en su lugar`;
  $('pickT').textContent=`${CL[a.c].e} ${name(a)} absorbe a ${CL[b.c].e} ${name(b)}`;$('pickS').textContent=`${name(b)} desaparece.`;
- const gl=fuseGain(b);$('pickO').innerHTML=`<div class="row"><span>Nivel</span><b>${a.lvl} → ${a.lvl+gl+(!has&&n>=slots?1:0)} (+${gl} por fusionar${gl>1?` a un ${GR[b.g].n}${b.lvl>1?' de nivel '+b.lvl:''}`:''}${!has&&n>=slots?' · +1 porque no le cabe la marca':''} · +9% vida y ataque por nivel)</b></div><div class="fzMk">${mkIcon(mk,'fzI')}<div><small>${CL[b.c].n} le da</small><b>${mtxt}</b></div></div>${fzSlots(a,b)}${a.star===1&&a.lvl+gl>=5?'<p class="tag">¡Llegará a nivel 5 y podrá ascender!</p>':''}<button class="big" id="doFuse">Fusionar</button>`;
+ const gl=fuseGain(b);$('pickO').innerHTML=`<div class="row"><span>Nivel</span><b>${a.lvl} → ${a.lvl+gl+(!has&&n>=slots?1:0)} (+${gl} por fusionar${gl>1?` a un ${GR[b.g].n}${b.lvl>1?' de nivel '+b.lvl:''}`:''}${!has&&n>=slots?' · +1 porque no le cabe la marca':''} · +9% vida y ataque por nivel)</b></div><div class="fzMk">${mkIcon(mk,'fzI')}<div><small>${CL[b.c].n} le da</small><b>${mtxt}</b></div></div>${fzSlots(a,b)}${a.star===1&&a.lvl+gl+(!has&&n>=slots?1:0)>=STARL[a.g][0]?`<p class="tag">¡Llegará a nivel ${STARL[a.g][0]} y podrá ascender!</p>`:a.star<3?`<p class="tag">${name(a)} (${GR[a.g].n}) asciende a ${a.star===1?'★★ en nivel '+STARL[a.g][0]:'★★★ en nivel '+STARL[a.g][1]}</p>`:''}<button class="big" id="doFuse">Fusionar</button>`;
  $('doFuse').onclick=()=>{$('pick').classList.remove('on');absorb(a,b)};
  $('pickX').textContent='Cancelar';$('pickX').disabled=false;$('pickX').onclick=()=>{$('pick').classList.remove('on');render()};$('pick').classList.add('on')}
-function checkPromo(u){if(u.star===1&&u.lvl>=5)promo(u);else if(u.star===2&&u.lvl>=12)promo(u)}
+function checkPromo(u){if(canPromo(u))promo(u)}
 function promo(u){$('pick').classList.remove('shopm');sfx('promo',0,0);const C=CL[u.c],third=u.star===2,cur=stats(u);
  const arrow=(a,b)=>{const r=b/a;return r>1.25?'▲▲':r>1.02?'▲':r<.98?'▼':'='};
  const preview=i=>{const t={...u,marks:{...u.marks},traits:u.traits.slice()};if(third){t.f3=i;t.star=3}else{t.br=i;t.star=2}const s=stats(t);
@@ -1424,7 +1427,7 @@ function promo(u){$('pick').classList.remove('shopm');sfx('promo',0,0);const C=C
  $('pickO').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;if(third){u.f3=+b.dataset.i;u.star=3}else{u.br=+b.dataset.i;u.star=2}
   u.traits.push(Math.floor(Math.random()*TRAITS.length));if(u.traits.length>5)u.traits.length=5;disc('form',u.c+':'+u.br+(u.f3>=0?':'+u.f3:''));$('pick').classList.remove('on');toast(name(u)+' '+'★'.repeat(u.star));if(SP.key==='asc'||SP.key==='asc3')spot('');render();checkPromo(u);tutStep();setTimeout(synTip,500)};
  $('pickX').textContent='Decidir luego';$('pickX').disabled=!!S.tut;$('pickX').onclick=()=>$('pick').classList.remove('on');$('pick').classList.add('on');
- if(!third)tip('asc',`¡<b>${CL[u.c].n}</b> asciende! Al llegar a nivel 5 eliges su <b>rama</b>: cambia su perfil, le da un <b>bando</b> y una <b>habilidad</b> que se carga sola (la barra azul encima de su cabeza).`,['#pickO'],{auto:1});else tip('asc3','★★★: la última evolución. Cada rama tiene dos formas finales con una habilidad más fuerte.',['#pickO'],{auto:1})}
+ if(!third)tip('asc',`¡<b>${CL[u.c].n}</b> asciende! Al llegar a nivel ${STARL[u.g][0]} eliges su <b>rama</b>: cambia su perfil, le da un <b>bando</b> y una <b>habilidad</b> que se carga sola (la barra azul encima de su cabeza).`,['#pickO'],{auto:1});else tip('asc3','★★★: la última evolución. Cada rama tiene dos formas finales con una habilidad más fuerte.',['#pickO'],{auto:1})}
 function card(u){const C=CL[u.c],s=stats(u);
  const band=u.br>=0?BANDS[C.br[u.br].band]:null;
  $('unitP').innerHTML=`<div class="uport"><img src="${(sprOf(u)||{}).idle?sprOf(u).idle.src:''}" alt=""></div><h2>${name(u)} ${'★'.repeat(u.star)}</h2><p class="tag">${C.n} · ${C.t}${u.br>=0?' · '+PROF[C.br[u.br].prof].n:''}</p>
@@ -1440,7 +1443,7 @@ function card(u){const C=CL[u.c],s=stats(u);
  <div class="row"><span>Rasgos</span><b style="text-align:right;font-weight:400">${u.traits.map(t=>TRAITS[t][0]).join(', ')}</b></div>
  <p class="tag" style="margin:8px 0 2px">Marcas</p>${[0,1,2,3,4].map(i=>{const e=Object.entries(u.marks)[i];return `<div class="row"><span>${i<GR[u.g].s?(e?mkIcon(e[0]):'◇'):'🔒'}</span><b style="font-weight:400">${e?MARK[e[0]][0]+' '+['I','II','III','IV','V'][e[1]-1]+' · '+MARK[e[0]][1]:i<GR[u.g].s?'Vacío':'Bloqueado (mejor calidad)'}</b></div>`}).join('')}
  <p class="tag">Al fusionarla, da la marca ${MARK[C.mark][0]}: ${MARK[C.mark][1]}.</p>
- ${(u.star===1&&u.lvl>=5)||(u.star===2&&u.lvl>=12)?'<button class="sec" id="doPro">Elegir ascenso</button>':''}<button class="big" id="closeU">Cerrar</button>`;
+ ${canPromo(u)?'<button class="sec" id="doPro">Elegir ascenso</button>':''}<button class="big" id="closeU">Cerrar</button>`;
  $('unitOv').classList.add('on');$('closeU').onclick=()=>$('unitOv').classList.remove('on');const p=$('doPro');p&&(p.onclick=()=>{$('unitOv').classList.remove('on');promo(u)})}
 function enemyCard(e){$('unitP').innerHTML=`<h2>${e.e} ${e.n}${e.elite?' (élite)':''}</h2><div class="row"><span>Vida</span><b>${Math.round(e.max)}</b></div><div class="row"><span>Ataque</span><b>${Math.round(e.atk)}</b></div><div class="row"><span>Golpes por segundo</span><b>${e.aps}</b></div><div class="row"><span>Alcance · Movimiento</span><b>${e.rng} · ${e.mv.toFixed(1)}</b></div><div class="row"><span>Armadura</span><b>${Math.round(e.arm*100)}%</b></div><button class="big" id="closeU">Cerrar</button>`;
  $('unitOv').classList.add('on');$('closeU').onclick=()=>$('unitOv').classList.remove('on')}
@@ -1501,7 +1504,7 @@ function paint(){
   else{cx.fillStyle='#000a';cx.beginPath();cx.arc(p.x,p.y,20,0,7);cx.fill();cx.strokeStyle=GR[u.g].c;cx.lineWidth=u.g?3:1.5;cx.stroke();cx.font='22px serif';cx.fillStyle='#fff';cx.fillText(CL[u.c].e,p.x,p.y+1)}
   if(u.br>=0){const bk=CL[u.c].br[u.br].band,bi=BDI[bk];if(bi&&ok(bi))cx.drawImage(bi,p.x+10,p.y-26,16,16);else{cx.fillStyle=BANDS[bk].c;cx.beginPath();cx.arc(p.x+14,p.y-14,4.5,0,7);cx.fill()}}{const y=p.y+27;if(ok(ART.lvl))cx.drawImage(ART.lvl,p.x-24,y-8,16,16);cx.font='bold 10px "Roboto Condensed",sans-serif';cx.lineWidth=3;cx.strokeStyle='#000c';const t=u.lvl+' '+'★'.repeat(u.star);cx.textAlign='left';cx.strokeText(t,p.x-6,y);cx.fillStyle='#ffd84a';cx.fillText(t,p.x-6,y);cx.textAlign='center'}
   {const top=p.y+16-Math.max(44,H*.17)*(u.c==='jinete'?1.15:1)-9,hp=S.phase==='battle'&&u.s?u.hp/u.s.hp:1;bar2(p.x,top,40,hp,hp>.5?'#5fe08a':hp>.25?'#ffd84a':'#e0503a');if(u.shield>0&&u.s)bar(p.x,top-5,40,u.shield/u.s.hp,'#e8f0ff');if(S.phase==='battle'&&u.s&&u.s.ult)bar(p.x,top+6,40,1-u.ucd/u.s.cd,'#3fa2ff')}
-  if(S.phase!=='battle'&&((u.star===1&&u.lvl>=5)||(u.star===2&&u.lvl>=12))){if(ok(ART.asc)){const w=70,h=w*ART.asc.naturalHeight/ART.asc.naturalWidth,b=Math.sin(performance.now()/200)*2;cx.drawImage(ART.asc,p.x-w/2,p.y-H*.2-h+b,w,h)}else{cx.fillStyle='#7dffb0';cx.fillText('¡ASCIENDE!',p.x,p.y-30)}}
+  if(S.phase!=='battle'&&canPromo(u)){if(ok(ART.asc)){const w=70,h=w*ART.asc.naturalHeight/ART.asc.naturalWidth,b=Math.sin(performance.now()/200)*2;cx.drawImage(ART.asc,p.x-w/2,p.y-H*.2-h+b,w,h)}else{cx.fillStyle='#7dffb0';cx.fillText('¡ASCIENDE!',p.x,p.y-30)}}
   if(S.fuse&&S.phase==='prep'){cx.strokeStyle='#7dffb0';cx.lineWidth=1.5;cx.setLineDash([3,3]);cx.beginPath();cx.arc(p.x,p.y,25,0,7);cx.stroke();cx.setLineDash([])}});
  bossBar();
  for(const f of S.fx){if(f.beam)continue;if(f.boom){boomFx(f)}else dmgTxt(f)}
