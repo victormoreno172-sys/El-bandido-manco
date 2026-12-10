@@ -1058,7 +1058,7 @@ function forced(){// tiradas trucadas del tutorial y suerte de principiante
  if(S.tut){const w=S.wave,t=S.tut;
   if(w===1&&!t.s1){t.s1=1;return [['ayudante','jinete','pistolero'],['ayudante','dinamitero','jinete'],['ayudante','pistolero','dinamitero']]}
   if(w===2&&!t.s2){t.s2=1;return [['jinete','pistolero','dinamitero'],['ayudante','pistolero','jinete'],['pistolero','dinamitero','ayudante']]}
-  if(w===3&&!t.s3){t.s3=1;return [['jinete','pistolero','jinete'],['jinete','ayudante','jinete'],['jinete','dinamitero','jinete']]}}
+  if(w===3&&!t.s3){t.s3=1;return [['dinamitero','pistolero','jinete'],['ayudante','dinamitero','jinete'],['pistolero','ayudante','dinamitero']]}}
  return null}
 function pull(){
  if(!S||S.phase!=='prep'||S.spinning||S.spins>=maxSp()||over()||!payOk())return;
@@ -1243,7 +1243,7 @@ function winFly(){const M=S.M;
  if(S.inf&&S.wave%10===0)S.skB=(S.skB||0)+1;
  if(!S.tut&&S.map>0)S.silver+=1;
  const sv=Math.max(0,S.silver-(S.silv0??S.silver));
- if((M.minis||[]).includes(S.wave)){const ks=[];for(let i=0;i<1+TL('tienda-5b');i++){const k=rnd(itemPool());S.items.push(k);disc('item',k);ks.push(ITEMS[k][1])}setTimeout(()=>toast(`Premio del duelo: ${ks.join(' y ')}`),300)}
+ if((M.minis||[]).includes(S.wave)){const ks=[];for(let i=0;i<1+TL('tienda-5b');i++){const k=rnd(itemPool());S.items.push(k);disc('item',k);ks.push(ITEMS[k][1])}setTimeout(()=>{toast(`Premio del duelo: ${ks.join(' y ')}`);setTimeout(()=>tip('item','Has ganado un <b>objeto</b>. Los objetos mejoran a todos los personajes a los que sirven; los tienes arriba a la izquierda.',['#inv'],{btn:'Vale'}),1500)},300)}
  clearTimeout(banner.t);banner.t=setTimeout(()=>$('banner').className='',1700);
  const bn=$('banner').getBoundingClientRect(),cx0=bn.left+bn.width/2,cy0=bn.top+bn.height/2;
  const fly=(src,tgt,n,d0)=>{const tr=$(tgt).getBoundingClientRect(),tx=tr.left+18,ty=tr.top+tr.height/2;let last=0;
@@ -1346,7 +1346,7 @@ function enemyCard(e){$('unitP').innerHTML=`<h2>${e.e} ${e.n}${e.elite?' (élite
 function tutStep(waveStart){if(!S||!S.tut||S.phase!=='prep')return;const t=S.tut,w=S.wave;t.need='';
  if(w===1){if(!board().length)tut('Baja <b>la palanca</b> de mi máquina (arrástrala hacia abajo o tócala). Tres iguales en línea invocan a esa unidad.',['#mach','#pull']);else tut('¡Un Ayudante! <b>Arrástralo</b> a donde quieras de tu mitad (la izquierda) y pulsa <b>¡A pelear!</b>',['field','#fight2'])}
  else if(w===2){if(!t.s2)tut('Hay <b>8 líneas</b>: 3 filas, 3 columnas y 2 diagonales. Tira otra vez.',['#mach','#pull']);else if(!board().some(u=>u.c==='pistolero')){tut('Te falta un Pistolero para la fila del medio. Pulsa <b>▼</b> en el tercer rodillo para bajarlo.',['#nuds .nud[data-n="2"]']);t.need='Primero usa ▼ en el tercer rodillo'}else tut('Los de cerca van <b>delante</b> y los de lejos <b>detrás</b>. Pon al Pistolero detrás del Ayudante y a pelear.',['field','#fight2'])}
- else if(w===3){const js=S.units.filter(u=>u.c==='jinete');if(!t.s3)tut('Tira de la palanca.',['#mach','#pull']);else if(js.length>=2){tut('¡Dos Jinetes! <b>Arrastra uno encima del otro</b> y confirma: sube de nivel (+9% vida y ataque) y gana su marca, <b>Espuelas</b>.',['field']);t.need='Fusiona los dos Jinetes'}else tut('¡Hecho! Cada fusión sube un nivel. Ojo con el <b>límite de personajes</b> (arriba): si te pasas, no puedes tirar ni pelear hasta que fusiones. A pelear.',['#info','#fight2'])}
+ else if(w===3){if(!t.s3)tut('Fíjate en el precio de arriba: <b>cada tirada cuesta más</b> que la anterior. El oro que no gastes te da <b>intereses</b> al acabar la oleada. Tira una vez.',['#spinInfo','#pull']);else tut('¡Un <b>Dinamitero</b>! Sus cartuchos dañan a todos los que estén cerca. Ponlo detrás y a pelear. Arriba ves cuántos personajes llevas y el <b>máximo</b> que cabe en tu cuadrilla.',['#info','#fight2'])}
  else if(w===4){if(!t.am){t.am=1;setTimeout(()=>{if(!S||!S.tut)return;amulet(()=>{t.am=2;tutStep()});tut('Cada 5 tiradas te ofrezco un <b>amuleto</b>: cambia cómo funciona la máquina. Elige uno.',['#pickO'])},300)}
   else if(t.am===2)tut('Con lo que tienes, tira si quieres y a pelear. Gana y sigue.',['#mach','#pull','#fight2'])}
  else if(w===5){tut('<b>Duelo</b> contra El Pistolero sin Rostro. Perder un duelo o un jefe acaba la partida, pero aquí te dejo repetir.',['#fight2'])}}
@@ -1408,8 +1408,14 @@ function paint(){
 function synTip(){if(!S||S.tut||S.phase!=='prep'||S.map===0)return;const bc=bandCount();
  if(Object.values(bc).some(n=>n>=2))tip('syn','¡<b>Sinergia</b>! Dos personajes ★★ del mismo <b>bando</b> dan un bonus a todo el equipo; con cuatro, uno mayor. Aquí abajo ves cómo vas. En la <b>Biblioteca</b> tienes lo que da cada bando.',['#syn'],{btn:'Entendido'});
  else if(Object.keys(bc).length)tip('syn0','Este es tu <b>bando</b>. Si juntas dos personajes ★★ del mismo bando, todo el equipo gana un bonus.',['#syn'],{btn:'Vale'})}
+function lvlTips(){if(!S||S.tut||S.map===0||S.inf||S.phase!=='prep'||SP.on)return;const us=S.units,cnt={};for(const u of us)cnt[u.c]=(cnt[u.c]||0)+1;
+ if(over()&&tip('cap','Te has pasado del <b>máximo de personajes</b>. Fusiona dos (arrastra uno encima de otro) para poder tirar y pelear.',['#info'],{btn:'Vale'}))return;
+ if(Object.values(cnt).some(n=>n>=2)&&tip('fuse1','Tienes dos personajes de la <b>misma clase</b>. <b>Arrastra uno encima del otro</b> para fusionarlos: el que recibe sube de nivel. Si el que absorbes es más raro o tiene niveles, sube más.',['field'],{btn:'Vale'}))return;
+ if(us.some(u=>u.g>0)&&tip('rare','¿Ves el <b>contorno de color</b>? Es la <b>rareza</b>: gris, verde, azul, morado y dorado. Cuanto más rara, más fuerte y más <b>marcas</b> le caben.',['field'],{btn:'Vale'}))return;
+ if(S.lv>=2&&Object.keys(cnt).length>=2&&tip('fuse2','También puedes fusionar personajes de <b>distinta clase</b>: el que recibe se queda la <b>marca</b> del otro (el Jinete da Espuelas, el Pistolero da Puntería…). Un gris tiene sitio para 1 marca, un verde para 2, un azul para 3… Si ya no le caben, sube un nivel más.',['field'],{btn:'Entendido'}))return;
+ if(S.lv>=3&&S.wave===1&&tip('rules','Cada nivel añade <b>reglas</b> que lo hacen más difícil (enemigos con más vida, uno más por oleada…). Las ves al elegir el nivel en el mapa.',['#wave'],{btn:'Vale'}))return}
 function shopTip(){if(S&&!S.tut&&S.phase==='prep'&&$('shopBtn').classList.contains('can'))tip('shop','Ya tienes <b>plata</b> para la <b>tienda</b>. Ganas 1 por cada oleada superada y 2 por cada minijefe. Con ella compras objetos que mejoran a tu cuadrilla.',['#shopBtn'],{btn:'Vale'})}
-function render(){if(!S)return;render2();if(!S.tut&&S.map>0)setTimeout(()=>{shopTip();synTip()},0)}
+function render(){if(!S)return;render2();if(!S.tut&&S.map>0)setTimeout(()=>{lvlTips();shopTip();synTip()},0)}
 function render2(){const M=S.M;
  {const a=Math.max(1,S.wave-1),z=Math.min(M.waves,a+4);let h='';for(let w=a;w<=z;w++)h+=`<span class="${w===S.wave?'cur':''}">${w}${w===M.duel?IMG('ui-duelo','ri'):w===M.boss||(M.minis||[]).includes(w)?IMG('ui-jefe','ri'):''}</span>`;$('ribbon').innerHTML=h}
  $('spinInfo').innerHTML=`${IMG('ui-oro','sci')}<b>${cost()}</b>`;$('spinInfo').classList.toggle('poor',S.gold<cost());{const a=$('adSpin');if(a)a.hidden=!(S.map>0&&!S.tut&&S.phase==='prep'&&!S.spinning&&S.gold<cost()&&S.adSpinW!==S.wave&&!over())}
