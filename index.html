@@ -1270,7 +1270,7 @@ function amulet(after){$('pick').classList.remove('shopm');let opts=[];const poo
  $('pickT').textContent='El Manco te ofrece un amuleto';$('pickS').textContent='Elige uno. Cambia cómo funciona la máquina.';
  $('pickO').innerHTML=opts.map((o,i)=>`<button class="offer" data-i="${i}">${IMG('amu-'+AMU.indexOf(o),'oic')}<b>${o.n}</b><span>${o.d}</span></button>`).join('');
  $('pickO').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const o=opts[+b.dataset.i];o.f(S);disc('amu',o.n);track('amuleto',{nombre:o.n});(S.amus=S.amus||[]).push(o.n);$('pick').classList.remove('on');render();after&&after()};
- $('pickX').innerHTML=`Cambiar opciones (2 ${IMG('ui-plata')} · tienes ${S.silver})`;$('pickX').disabled=S.silver<2;$('pickX').onclick=()=>{if(S.silver<2)return;S.silver-=2;amulet(after)};
+ $('pickX').innerHTML=`Cambiar opciones (1 ${IMG('ui-plata')} · tienes ${S.silver})`;$('pickX').disabled=S.silver<1;$('pickX').onclick=()=>{if(S.silver<1)return;S.silver-=1;amulet(after)};
  $('pick').classList.add('on')}
 // ---------- fusión, ascenso, ficha ----------
 const FUSEL=[1,2,3,4,5,6];
@@ -1802,8 +1802,8 @@ setInterval(giftDraw,30000);
 $('tGift').onclick=()=>{if(giftLeft()){toast('El Manco aún no tiene otro regalo. Vuelve más tarde');return}
  AD.why='regalo';watchAd(()=>{P.gift=Date.now();P.sk=(P.sk||0)+GIFT_SK;saveP();giftDraw();titleBadge&&titleBadge();sfx('coin',0,0);toast(`+${GIFT_SK} calaveras para el Árbol del Manco`)})};
 // ---- botones con anuncio dentro de la partida ----
-document.addEventListener('click',e=>{const b=e.target.closest('.adBtn');if(!b||b.disabled)return;const id=b.id;AD.why={adX2:'x2_calaveras',adLife:'vida',adRetry:'repetir',adSilver:'plata',adSpin:'tirada'}[id]||id;
- if(id==='adX2'){const n=+b.dataset.n||0;watchAd(()=>{P.sk+=n;saveP();b.disabled=true;b.innerHTML=`¡Duplicadas! +${n} ${SKI()}`;titleBadge()})}
+document.addEventListener('click',e=>{const b=e.target.closest('.adBtn');if(!b||b.disabled)return;const id=b.id;AD.why={adX2:'x15_calaveras',adLife:'vida',adRetry:'repetir',adSilver:'plata',adSpin:'tirada'}[id]||id;
+ if(id==='adX2'){const n=Math.ceil((+b.dataset.n||0)/2);watchAd(()=>{P.sk+=n;saveP();b.disabled=true;b.innerHTML=`¡+50%! +${n} ${SKI()}`;titleBadge()})}
  else if(id==='adLife'){watchAd(()=>{if(!S)return;S.adRev=1;S.lives++;b.disabled=true;b.textContent='¡Vida recuperada!';render()})}
  else if(id==='adRetry'){watchAd(()=>{if(!S)return;S.adRev=1;S.lives=Math.max(S.lives,1);S.skDone=0;P.sk-=(S.skGot||0);S.skGot=0;saveP();$('msg').classList.remove('on');S.phase='prep';prep()})}
  else if(id==='adSilver'){watchAd(()=>{if(!S)return;S.adSil=S.wave;S.silver+=2;render();if($('pick').classList.contains('on')&&$('pick').classList.contains('shopm'))shop();toast('+2 de plata')})}
@@ -1829,7 +1829,7 @@ function skulls(){if(!S||S.skDone)return 0;S.skDone=1;if(S.map===0)return 0;cons
  if(S.won){n+=8+2*L;const key=S.map+'_L'+L;if(!S.reto&&!P.fc[key]){P.fc[key]=1;n+=15+4*L}for(const u of S.units)P.mast[u.c]=1}
  {const e=evNow();if(e&&e.sk>1)n=Math.round(n*e.sk)}
  P.sk+=n;S.skGot=n;saveP();titleBadge();return n}
-const skLine=n=>n?`<p class="skg">${SKI()} <b>+${n} calaveras</b> para el Árbol${S&&S.map>0?' '+adBtn('adX2','×2 con anuncio').replace('<button','<button data-n="'+n+'"'):' del Manco'}</p>`:'';
+const skLine=n=>n?`<p class="skg">${SKI()} <b>+${n} calaveras</b> para el Árbol${S&&S.map>0?' '+adBtn('adX2','×1,5 con anuncio').replace('<button','<button data-n="'+n+'"'):' del Manco'}</p>`:'';
 function titleBadge(){const b=$('tTree');if(b)b.classList.toggle('can',anyBuy())}
 // ---------- pantalla ----------
 const TRP={maquina:[[46,42],[40,33],[33,22],[26,13],[20,4]],cuadrilla:[[54,42],[60,34],[68,24],[77,14],[88,5]],banco:[[44,53],[35,54],[25,58],[15,62],[5,63]],tienda:[[56,53],[66,57],[76,62],[86,65],[95,63]]};
