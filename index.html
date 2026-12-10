@@ -182,7 +182,7 @@ label.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px
     <button class="tb" id="tStore"><img src="art/v/ic-tienda.webp" alt="">Tienda</button>
     <button class="tb" id="tRetos"><img src="art/v/ui-oleada.webp" alt="">Retos</button>
     <button class="tb" id="tOpts"><img src="art/v/ic-vel.webp" alt="">Opciones</button>
-    <div class="tver">Versión de prueba</div>
+    <div class="tver" id="tver">Versión de prueba</div>
   </div>
 </div>
 <div class="ov" id="opts"><div class="panel wide"><h2>Ajustes</h2>
@@ -1929,6 +1929,7 @@ async function otaCheck(){const U=UPD();if(!U)return false;
  catch(e){return false}}
 function preload(list,onp){let n=0;return Promise.all(list.map(s=>new Promise(r=>{const i=new Image();const f=()=>{n++;onp(n/list.length);r()};i.onload=f;i.onerror=f;i.src=s;setTimeout(f,6000)})))}
 const TIPS=['Fusiona dos personajes iguales para subirlos de nivel.','Tres símbolos iguales en línea dan premio. Las diagonales también cuentan.','Guarda oro: el banco te paga intereses al final de cada oleada.','Las sinergias se activan con 2 y 4 personajes del mismo bando.','El regalo del Manco se recarga cada 4 horas.','Con la plata compras en la tienda entre oleadas.','Los desafíos cambian cada día y cada lunes.']
+fetch('build.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{$('tver').textContent=`Versión de prueba · 1.${j.build}`}).catch(()=>{});
 async function boot(){if(navigator.webdriver&&!location.search.includes('intro'))return;const st=$('studio'),bo=$('boot');$('bootTip').textContent='Consejo: '+TIPS[Math.floor(Math.random()*TIPS.length)];let quick=false;try{quick=sessionStorage.getItem('otaReload')==='1';sessionStorage.removeItem('otaReload')}catch(e){}
  if(!quick){st.classList.add('on','play');const skip=new Promise(r=>st.addEventListener('pointerdown',r,{once:true}));await Promise.race([sleep(3300),skip]);st.classList.add('out');await sleep(450);st.classList.remove('on','play','out')}
  bo.classList.add('on');bootBar(.04,'Buscando actualizaciones…');
