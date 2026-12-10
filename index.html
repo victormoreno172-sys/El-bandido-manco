@@ -1764,8 +1764,9 @@ function infEnd(){P.inf=P.inf||{best:0};const w=S.wave-1;const rec=w>P.inf.best;
 function track(n,p){try{const F=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.FirebaseAnalytics;if(F)F.logEvent({name:n,params:p||{}}).catch(()=>{})}catch(e){}}
 // ================= ANUNCIOS (AdMob, solo voluntarios con premio + uno de vez en cuando al acabar partida) =================
 // IDs reales de AdMob (Bictorious Games). No pulsar los anuncios propios.
-const ADID={rew:'ca-app-pub-3847608478429777/5795595928',int:'ca-app-pub-3847608478429777/4482514251'};
-const ADTEST=false;
+// FASE DE PRUEBA: anuncios de prueba de Google (la cuenta de AdMob está en revisión). Antes del lanzamiento: ADTEST=false
+const ADTEST=true;
+const ADID=ADTEST?{rew:'ca-app-pub-3940256099942544/5224354917',int:'ca-app-pub-3940256099942544/1033173712'}:{rew:'ca-app-pub-3847608478429777/5795595928',int:'ca-app-pub-3847608478429777/4482514251'};
 const AD={init:false,ok:false,rew:false,int:false,got:false,cb:null,lastInt:0};
 const ADM=()=>{try{return window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.AdMob}catch(e){return null}};
 async function adInit(){const A=ADM();if(!A||AD.init)return;AD.init=true;
