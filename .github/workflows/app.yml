@@ -32,6 +32,8 @@ jobs:
           # Juego en horizontal, pantalla completa
           sed -i 's/<activity\b/<activity android:screenOrientation="sensorLandscape"/' android/app/src/main/AndroidManifest.xml
           sed -i 's#<application#<uses-permission android:name="android.permission.VIBRATE" />\n    <application#' android/app/src/main/AndroidManifest.xml
+          sed -i 's#</application>#    <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713"/>\n    </application>#' android/app/src/main/AndroidManifest.xml
+          grep -n "APPLICATION_ID" android/app/src/main/AndroidManifest.xml
           cp extra/MainActivity.java android/app/src/main/java/com/bandidomanco/juego/MainActivity.java
           grep -n screenOrientation android/app/src/main/AndroidManifest.xml
           sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"1.${{ github.run_number }}\"/" android/app/build.gradle
@@ -82,6 +84,7 @@ jobs:
           cp -r index.html icono.png art fonts site/
           cp BandidoManco.apk site/descargar/
           cp app/descargar.html site/descargar/index.html
+          mkdir -p site/privacidad && cp app/privacidad.html site/privacidad/index.html
           echo "window.VER='versión 1.${{ github.run_number }}'" > site/descargar/version.js
           touch site/.nojekyll
           cd site && git init -q && git checkout -q -b gh-pages
