@@ -47,7 +47,7 @@ jobs:
           grep -n "SdkVersion" android/variables.gradle
 
       - name: Compilar
-        run: cd app/android && chmod +x gradlew && ./gradlew assembleRelease bundleRelease --no-daemon -q
+        run: cd app/android && echo "org.gradle.jvmargs=-Xmx5g -XX:MaxMetaspaceSize=1g" >> gradle.properties && chmod +x gradlew && ./gradlew assembleRelease bundleRelease --no-daemon -q
 
       - name: Firmar
         env:
