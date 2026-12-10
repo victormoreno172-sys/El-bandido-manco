@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "193173344983",
+    "project_id": "bictorious-games",
+    "storage_bucket": "bictorious-games.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:193173344983:android:fe518c8ceb5a308cb75692",
+        "android_client_info": {
+          "package_name": "com.bandidomanco.juego"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBHp_djHqDqS8GK17laSKt6KhJzNgaeN7I"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
