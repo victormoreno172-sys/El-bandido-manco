@@ -1133,7 +1133,7 @@ function applyQ(){document.querySelectorAll('img,video').forEach(e=>{for(const a
  for(const k of ['bg0','bg1','bg2'])if(ART[k]){const w=HQ(ART[k].src.slice(ART[k].src.indexOf('art/v/')));if(!ART[k].src.endsWith(w))ART[k].src=w}
  if(S)skin(S.map)}
 const ART={bg0:img(HQ('art/v/bg0.webp')),bg1:img(HQ('art/v/bg1.webp')),bg2:img(HQ('art/v/bg2.webp')),bg3:img('art/v/bg3.webp'),portal:img('art/v/portal.webp'),bossbar:img('art/v/bar-boss.webp'),lvl:img('art/v/lvl.webp'),stun:img('art/v/st-stun.webp'),asc:img('art/v/bn-asciende.webp')};
-const BDI={};['ley','foraj','ranch','minero'].forEach(k=>BDI[k]=img('art/v/bd-'+k+'.webp'));
+const BDI={};for(const k of ['ley','foraj','ranch','minero','igle'])BDI[k]=img(`art/v/bd-${k}.webp`);['ley','foraj','ranch','minero'].forEach(k=>BDI[k]=img('art/v/bd-'+k+'.webp'));
 const ok=i=>i&&i.complete&&i.naturalWidth>0;
 const sheet=n=>({idle:img('art/s/'+n+'-idle.png'),atk:img('art/s/'+n+'-atk.png'),hurt:img('art/s/'+n+'-hurt.png')});
 // sprites por clase (y por forma: clase:rama) y por enemigo
