@@ -897,7 +897,7 @@ const CL={
  escopetero:{e:'💥',n:'Escopetero',t:'Lejos (corto)',hp:85,atk:9,aps:.8,mv:3,rng:3,arm:.10,crit:.10,w:.9,mark:'perdigon',pas:'Perdigones: alcanza a 3 enemigos y los empuja',
   br:[B('Granjero armado','def','ranch','taunt',8,[F('Defensor del rancho','Aguanta como un tanque','shield',{hp:.25}),F('Cazapatos','Dispara a 3','volley',{})]),
       B('Cazafantasmas','of','igle','explosion',7,[F('Exorcista','Disparo enorme','bigshot',{}),F('Inquisidor','Fuego en área','explosion',{pw:.5})])]},
- doctor:{e:'✚',n:'Doctor',t:'Curandero',hp:70,atk:0,heal:14,aps:.7,mv:3,rng:6,arm:0,crit:.10,w:.8,mark:'vendas',pas:'Cura al más herido; una vez por combate, gran cura a quien baje del 25%',
+ doctor:{e:'✚',n:'Doctor',t:'Curandero',hp:70,atk:0,heal:14,aps:.7,mv:3,rng:6,arm:0,crit:.10,w:.8,mark:'vendas',pas:'Cura al más herido; una vez por combate, gran cura a quien baje del 25%. Si no hay nadie a quien curar, lanza frascos (daño bajo)',
   br:[B('Predicador','eq','igle','healAll',8,[F('Obispo','Curas en grupo mayores','healAll',{pw:.5}),F('Exorcista del pueblo','Aturde a los enemigos','aoeStun',{})]),
       B('Hermana de la caridad','def','igle','healOne',6,[F('Médico de campaña','Curas enormes','healOne',{pw:.6}),F('Sangrador','Golpe que roba vida','drain',{atk:.5})])]},
  tahur:{e:'🃏',n:'Tahúr',t:'Especial',hp:60,atk:7,aps:1,mv:3,rng:5,arm:0,crit:.30,w:.6,mark:'naipe',pas:'+1 ▼ y +40 de oro por oleada; críticos ×3',
@@ -1290,7 +1290,7 @@ function kill(u,e){S.kills++;P.kc=P.kc||{};P.kc[e.t]=(P.kc[e.t]||0)+1;dieFx(e,1)
  const boom=(u.marks&&u.marks.polvora)||bt.minero>1;if(boom){const R=CELL()*1.2,dm=e.max*.08*((u.marks&&u.marks.polvora)||1);for(const o of S.en)if(o!==e&&o.hp>0&&dist(o,e)<R){o.hp-=dm;if(o.hp<=0)kill(u,o)}S.fx.push({x:e.x,y:e.y,boom:R,t:.3})}
  if(e.summon&&!e.did){}
 }
-function hurtU(e,u,d){if(u.hp<=0)return;u.hurtAt=performance.now();d*=1-Math.min(.75,u.s.arm+(u.buffT>0?.3:0));if(u.shield>0){const a=Math.min(u.shield,d);u.shield-=a;d-=a}
+function hurtU(e,u,d){if(S&&S.bt>60)d*=1+(S.bt-60)/15;if(u.hp<=0)return;u.hurtAt=performance.now();d*=1-Math.min(.75,u.s.arm+(u.buffT>0?.3:0));if(u.shield>0){const a=Math.min(u.shield,d);u.shield-=a;d-=a}
  u.hp-=d;num(u.x,u.y,Math.round(d),'#ff8070');sfx(e.rng>2?'eshot':'hit',0,70);if(e.steal)e.hp=Math.min(e.max,e.hp+d*e.steal);
  if(u.hp<=0){const bt=bandTier();if(bt.igle>1&&!S.saved){S.saved=true;u.hp=1;num(u.x,u.y,'¡Salvado!','#e9e3ff')}}
  if(u.hp<=0&&u.c==='jinete'&&CTL('jinete','m')&&!u.ghost){u.ghost=1;u.hp=u.s.hp*.3;num(u.x,u.y-20,'¡Jinete fantasma!','#7dffb0')}
@@ -1334,8 +1334,9 @@ function upd(dt){
   u.cd-=dt;
   if(u.c==='doctor'){
    if(u.medkit){const low=us.find(a=>a.hp<a.s.hp*.25);if(low){u.medkit=0;heal(u,low,low.s.hp*.5)}}
-   const inj=us.filter(a=>a.hp<a.s.hp);const t=inj.length?inj.reduce((p,q)=>q.hp/q.s.hp<p.hp/p.s.hp?q:p):null;
+   const inj=us.filter(a=>a.hp<a.s.hp&&(a!==u||a.hp<a.s.hp*.4));const t=inj.length?inj.reduce((p,q)=>q.hp/q.s.hp<p.hp/p.s.hp?q:p):null;
    if(t){const d=dist(u,t),rg=s.rng*C;if(d>rg){u.x+=(t.x-u.x)/d*V(s.mv)*dt;u.y+=(t.y-u.y)/d*V(s.mv)*dt}else if(u.cd<=0){u.cd=1/s.aps;heal(u,t,s.heal);S.shots.push({x1:u.x,y1:u.y,x2:t.x,y2:t.y,c:'#7dffb0',t:.2,w:3})}}
+   else{const e=es.length?nearest(u,es):null;if(e){const d=dist(u,e),rg=s.rng*C;if(d>rg){u.x+=(e.x-u.x)/d*V(s.mv)*dt;u.y+=(e.y-u.y)/d*V(s.mv)*dt}else if(u.cd<=0){u.cd=1/s.aps;u.atkAt=performance.now();u.tx=e.x;hurtE(u,e,s.heal*.7);S.shots.push({x1:u.x,y1:u.y,x2:e.x,y2:e.y,c:'#b0ff60',t:.18,w:3})}}}
    continue}
   let t=u.c==='cazabufalos'?es.reduce((a,b)=>b.hp>a.hp?b:a,es[0]):nearest(u,es);if(!t)continue;
   const d=dist(u,t),rg=Math.max(.9,s.rng)*C;
