@@ -1221,8 +1221,8 @@ function makeWave(){
  const cols={front:[],back:[],boss:[]};for(const t of list)(ENE[t].boss?cols.boss:ENE[t].rng>2?cols.back:cols.front).push(t);
  S.en=[];
  const put=(arr,x)=>arr.forEach((t,i)=>{const b=ENE[t],kk=b.boss?M.k*(lvl?(1+.06*Math.max(0,w-5)+.02*Math.max(0,w-10)**2)*LF:1):k,
-   hp=b.hp*kk*D.hp*(S.map===0&&b.boss?.6:1)*(b.boss?.6*(lvl?(L===1?.8:.9):1):(lvl?(L===1?1.1:1.4):1))*(lvl&&b.mini&&L>=6?1.3:1)*(S.mix&&b.boss&&!b.mini&&list.filter(x=>ENE[x].boss&&!ENE[x].mini).length>1?.65:1),
-   atk=b.atk*kk*D.atk*(S.map===0&&b.boss?.7:1)*(b.boss?(L<=2?.8:.9)*(lvl?.9:1):(lvl?(L===1?1.15:L===2?1.3:1.5):1))*(lvl&&L>=5?1.15:1);
+   hp=b.hp*kk*D.hp*(S.map===0&&b.boss?.6:1)*(b.boss?.6*(lvl?Math.min(1,.8+.03*(L-1)):1):(lvl?Math.min(1.6,1+.12*(L-1)):1))*(lvl&&b.mini&&L>=6?1.3:1)*(S.mix&&b.boss&&!b.mini&&list.filter(x=>ENE[x].boss&&!ENE[x].mini).length>1?.65:1),
+   atk=b.atk*kk*D.atk*(S.map===0&&b.boss?.7:1)*(b.boss?Math.min(.95,.8+.03*(L-1))*(lvl?.9:1):(lvl?Math.min(1.8,1+.15*(L-1)):1))*(lvl&&L>=5?1.15:1);
   S.en.push({t,...b,hp,max:hp,atk,mv:b.mv*D.mv*(lvl&&L>=8?1.15:1),steal:b.steal||0,elite:false,px:x+(Math.random()-.5)*.03,py:Y0+(i+1)/(arr.length+1)*(Y1-Y0),cd:.6,sk:3,stun:0,root:0,mk:0,burnT:0})});
  put(cols.front,.64);put(cols.back,.86);put(cols.boss,.76);for(const e of S.en)disc('ene',e.t)}
 function alignNuds(){const n=$('nuds'),r=$('reels'),m=$('machine'),f=$('fight2');if(!n||!r||!m)return;const rr=r.getBoundingClientRect(),mr=m.getBoundingClientRect();if(!rr.width)return;
@@ -1285,7 +1285,7 @@ function useUlt(u,us,es){const C=CELL(),pw=u.s.pw,t=nearest(u,es);if(!t&&!['shie
 const ULTN=u=>({taunt:'Provoca',shield:'Escudo',aoeStun:'Aturde',explosion:'Explosión',charge:'Carga',stampede:'Estampida',gold:'Botín',drain:'Roba vida',execute:'Remate',volley:'Ráfaga',bigshot:'Disparo',mark:'Marca',trap:'Cepo',healAll:'Cura a todos',healOne:'Gran cura'})[u.s.ult];
 function upd(dt){
  if(!S||S.phase!=='battle')return;
- S.bt+=dt;const T=S.bt,GO=.5,C=CELL(),V=mv=>(8+mv*10)*C/28,rage=T>45?2:1;
+ S.bt+=dt;const T=S.bt,GO=1.2,C=CELL(),V=mv=>(8+mv*10)*C/28,rage=T>45?2:1;
  const us=board().filter(u=>u.hp>0),es=S.en.filter(e=>e.hp>0),last=TL('cuadrilla-9')&&us.length===1;
  const bt=bandTier();
  // aliados
@@ -1325,7 +1325,7 @@ function upd(dt){
   const t=taunter||(e.fly?alive.reduce((a,b)=>b.x<a.x?b:a):nearest(e,alive)),d=dist(e,t),rg=e.rng*C;
   if(e.haste&&e.sk<=0){e.sk=6;for(const o of es)if(dist(o,e)<C*4){o.hastT=4}num(e.x,e.y-30,'¡Más rápido!','#ff8070')}
   const hs=e.hastT>0?1.3:1;if(e.hastT>0)e.hastT-=dt;
-  if(d>rg){if(e.root>0){e.root-=dt;continue}const v=V(e.mv)*rage*hs;e.x+=(t.x-e.x)/d*v*dt;e.y+=(t.y-e.y)/d*v*dt;continue}
+  if(d<=rg*1.6)e.met=1;if(d>rg){if(e.root>0){e.root-=dt;continue}const v=V(e.mv)*rage*hs*(e.met?1:1.7);e.x+=(t.x-e.x)/d*v*dt;e.y+=(t.y-e.y)/d*v*dt;continue}
   if(e.kami){for(const u of alive)if(dist(u,e)<C*1.5)hurtU(e,u,e.atk);S.fx.push({x:e.x,y:e.y,boom:C*1.5,t:.4});e.hp=0;continue}
   if(e.quick&&e.sk<=0){e.sk=5;const lo=alive.reduce((a,b)=>b.hp<a.hp?b:a);hurtU(e,lo,e.atk*3);S.shots.push({x1:e.x,y1:e.y,x2:lo.x,y2:lo.y,c:'#ff4040',t:.2,w:4});num(e.x,e.y-30,'¡Desenfunde!','#ff8070')}
   if(e.slam&&e.sk<=0){e.sk=4;shake(9);for(const u of alive)if(dist(u,e)<C*2)hurtU(e,u,e.atk);S.fx.push({x:e.x,y:e.y,boom:C*2,t:.4,c:'120,255,170'})}
