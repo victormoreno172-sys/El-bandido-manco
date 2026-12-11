@@ -231,6 +231,7 @@ label.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px
   <div class="orow"><span>Idioma</span><div class="seg"><button class="on">Español</button><button disabled>English (pronto)</button></div></div>
   <div id="optMenu"><label class="chk"><input type="checkbox" id="optPeek"> Enseñar los enemigos al empezar cada ronda</label><label class="chk"><input type="checkbox" id="testAll"> Modo prueba: desbloquear todo</label>
   <button class="sec" id="optAds">Privacidad de anuncios</button>
+  <button class="sec" id="optStats">📊 Mis estadísticas</button>
   <button class="sec" id="optReset">Borrar todo el progreso</button>
   <button class="big" id="optClose">Volver</button></div>
   <div id="optGame" hidden><button class="big" id="optResume">Seguir jugando</button><button class="sec" id="optQuit">Abandonar partida</button></div>
@@ -857,6 +858,7 @@ label.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px
 </style>
 <style>#skipTut{position:fixed;top:calc(env(safe-area-inset-top) + 6px);left:50%;transform:translateX(-50%);z-index:260;padding:6px 14px;border-radius:999px;border:1px solid #ffd84a99;background:#0b0714cc;color:#ffe9c2;font:700 13px 'Roboto Condensed',sans-serif;box-shadow:0 2px 8px #000a}#skipTut[hidden]{display:none}#skipTut[data-ok]{background:#7a1a12ee;border-color:#ff8070}</style>
 <style>#cvF{pointer-events:none}#cvB{pointer-events:none}</style>
+<style>.sth{margin:12px 0 4px;font:400 17px Rye,serif;color:#ffd84a}.stt{width:100%;border-collapse:collapse;font-size:13px}.stt th{text-align:left;color:#d9c9f0;font-weight:700;padding:3px 4px;border-bottom:1px solid #ffffff33}.stt td{padding:3px 4px;border-bottom:1px solid #ffffff14}</style>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -1178,7 +1180,7 @@ function grade(){if(S&&S.tut)return 0;const g0=grade0();return S&&S.wave<=2?Math
 function grade0(){const r=Math.random(),L=S.luck;let a=0;const ps=[GR[0].p-(L-1)*.04,GR[1].p,GR[2].p,GR[3].p*L,GR[4].p*L];for(let i=0;i<5;i++){a+=ps[i];if(r<a)return i}return 0}
 function mkUnit(c,g){const u={c,g,lvl:1,star:1,br:-1,f3:-1,marks:{},traits:[Math.floor(Math.random()*TRAITS.length)]};return u}
 const PORTAL=()=>({x:W*.05,y:H*.76});
-function place(u){u.born=performance.now();disc('cls',u.c);const P0=PORTAL();if(S.fx&&u.g>0)S.fx.push({beam:1,x:P0.x,col:GR[u.g].c,rain:u.g===5,t:1.1});
+function place(u){u.born=performance.now();disc('cls',u.c);if(S&&S.map>0){stM('cls',u.c)}const P0=PORTAL();if(S.fx&&u.g>0)S.fx.push({beam:1,x:P0.x,col:GR[u.g].c,rain:u.g===5,t:1.1});
  // sin reserva: todas van al campo; si te pasas del límite no puedes tirar ni pelear hasta fusionar
  let best={x:.3,y:.65},bd=-1;const xs=CL[u.c].rng>2?[.12,.2,.28]:[.32,.4,.24];
  for(const x of xs)for(const y of [.64,.7,.76,.82,.88]){const d=Math.min(9,...board().map(o=>Math.hypot((o.px-x)*W/H,o.py-y)));if(d>bd){bd=d;best={x,y}}}
@@ -1202,7 +1204,7 @@ function forced(){// tiradas trucadas del tutorial y suerte de principiante
  return null}
 function pull(){
  if(!S||S.phase!=='prep'||S.spinning||S.spins>=maxSp()||over()||!payOk())return;
- let pay=cost();if(pay&&S.coin2&&Math.random()<S.coin2){pay=0;setTimeout(()=>toast('🪙 ¡Moneda de dos caras: tirada gratis!'),200)}S.gold-=pay;S.freeSpin=0;if(S.gold<0)S.loan=1;S.hot=false;S.spins++;S.total++;S.spinning=true;render();goldFx(-pay);document.querySelectorAll('#reels .col').forEach(c=>c.classList.add('spin'));
+ stI('spins');let pay=cost();if(pay&&S.coin2&&Math.random()<S.coin2){pay=0;setTimeout(()=>toast('🪙 ¡Moneda de dos caras: tirada gratis!'),200)}S.gold-=pay;S.freeSpin=0;if(S.gold<0)S.loan=1;S.hot=false;S.spins++;S.total++;S.spinning=true;render();goldFx(-pay);document.querySelectorAll('#reels .col').forEach(c=>c.classList.add('spin'));
  const iv=setInterval(()=>{sfx('tick',0,0);for(let c=0;c<3;c++)for(let r=0;r<3;r++){const e=$('c'+c+r);if(e&&!e.dataset.s)e.innerHTML=SI(sym())}},70);
  let ng=forced()||[0,1,2].map(()=>[sym(),sym(),sym()]);
  let jack=false;
@@ -1285,7 +1287,7 @@ function hurtE(u,e,d,area){if(e.hp<=0)return;const bt=bandTier();if(area&&bt.min
  if(u.marks&&u.marks.mandibula&&Math.random()<.03*u.marks.mandibula)e.stun=Math.max(e.stun,.6);
  if(u.marks&&u.marks.perdigon)e.x+=2*u.marks.perdigon;
  if(e.hp<=0)kill(u,e)}
-function kill(u,e){S.kills++;P.kc=P.kc||{};P.kc[e.t]=(P.kc[e.t]||0)+1;dieFx(e,1);const bt=bandTier();const g=Math.round((e.boss?60:6)+(bt.foraj>1?5:0));const g2=g+TL('banco-2');S.gold+=g2;S.earn+=g2;if(e.boss)S.silver+=2+TL('tienda-3');
+function kill(u,e){S.kills++;ST.kills=(ST.kills||0)+1;saveST();P.kc=P.kc||{};P.kc[e.t]=(P.kc[e.t]||0)+1;dieFx(e,1);const bt=bandTier();const g=Math.round((e.boss?60:6)+(bt.foraj>1?5:0));const g2=g+TL('banco-2');S.gold+=g2;S.earn+=g2;if(e.boss)S.silver+=2+TL('tienda-3');
  if(u&&u.c==='navajero'&&CTL('navajero','m')&&u.s)u.s.aps*=1.1;if(u&&u.c==='jinete'&&CTL('jinete','b'))u.charged=0;
  const boom=(u.marks&&u.marks.polvora)||bt.minero>1;if(boom){const R=CELL()*1.2,dm=e.max*.08*((u.marks&&u.marks.polvora)||1);for(const o of S.en)if(o!==e&&o.hp>0&&dist(o,e)<R){o.hp-=dm;if(o.hp<=0)kill(u,o)}S.fx.push({x:e.x,y:e.y,boom:R,t:.3})}
  if(e.summon&&!e.did){}
@@ -1611,7 +1613,7 @@ function render2(){const M=S.M;enPrev();
  const bc=bandCount();$('syn').innerHTML=Object.keys(bc).map(k=>`<span style="border-color:${BANDS[k].c};opacity:${bc[k]>=2?1:.55}">${bdIcon(k)}${BANDS[k].n} ${bc[k]}/${bc[k]>=4?4:bc[k]>=2?4:2}${bc[k]>=2?': '+BANDS[k].d[bc[k]>=4?1:0]:''}</span>`).join('')}
 let PAUSED=false;
 const FPSQ=[30,60,120];
-function loop(t){requestAnimationFrame(loop);const cap=FPSQ[P.q??2];if(last&&t-last<900/cap)return;const raw=last?(t-last)/1000:0;const dt=Math.min(.05,raw||0);last=t;if(S&&S.phase==='battle'&&raw&&raw<.5&&!PAUSED){AR.e=AR.e*.9+raw*.1;AR.bad=AR.e>1.6/cap+.008?AR.bad+raw:0;if(AR.bad>.8){if(DPRF>.6){AR.fx=Math.max(.5,DPRF*.7)}else if(DPRQ>1.5){AR.cap=Math.max(1.5,DPRQ*.8)}else AR.bad=-99;if(AR.bad>=0){AR.bad=0;AR.e=0;fit()}}}if(S){if(!PAUSED)for(let i=0;i<speed;i++)upd(dt);paint();if(S&&S.phase==='battle'){const k=S.gold+'|'+(S.silv0??S.silver);if(k!==HUDG){HUDG=k;$('gold').innerHTML=`<img class="hi" src="${ICON.oro}" alt="">${S.gold}`;$('silver').innerHTML=`<img class="hi" src="${ICON.plata}" alt="">${S.silv0??S.silver}`}}}}
+function loop(t){requestAnimationFrame(loop);const cap=FPSQ[P.q??2];if(last&&t-last<900/cap)return;const raw=last?(t-last)/1000:0;if(S&&S.map>0&&raw<1&&raw>0){ST.time=(ST.time||0)+raw;if(Math.random()<.01)saveST()}const dt=Math.min(.05,raw||0);last=t;if(S&&S.phase==='battle'&&raw&&raw<.5&&!PAUSED){AR.e=AR.e*.9+raw*.1;AR.bad=AR.e>1.6/cap+.008?AR.bad+raw:0;if(AR.bad>.8){if(DPRF>.6){AR.fx=Math.max(.5,DPRF*.7)}else if(DPRQ>1.5){AR.cap=Math.max(1.5,DPRQ*.8)}else AR.bad=-99;if(AR.bad>=0){AR.bad=0;AR.e=0;fit()}}}if(S){if(!PAUSED)for(let i=0;i<speed;i++)upd(dt);paint();if(S&&S.phase==='battle'){const k=S.gold+'|'+(S.silv0??S.silver);if(k!==HUDG){HUDG=k;$('gold').innerHTML=`<img class="hi" src="${ICON.oro}" alt="">${S.gold}`;$('silver').innerHTML=`<img class="hi" src="${ICON.plata}" alt="">${S.silv0??S.silver}`}}}}
 $('nuds').addEventListener('click',e=>{const b=e.target.closest('[data-n]');b&&nudge(+b.dataset.n)});
 // Palanca del Manco: se arrastra hacia abajo o se toca; vuelve sola
 const LV={p:1,drag:null,anim:0};
@@ -1856,6 +1858,7 @@ for(const [id,k] of [['volM','vm'],['volS','vs']])$(id).addEventListener('input'
 $('opts').addEventListener('click',e=>{const b=e.target.closest('.seg[data-o] button');if(!b)return;const k=b.parentElement.dataset.o,v=+b.dataset.v;P[k]=v;saveP();
  if(k==='q'){fit();vids();applyQ()}if(k==='spd'){speed=v;$('speed').innerHTML=IMG('ic-vel','ib')+'×'+speed}if(k==='vib'&&v)vib(40);opts()});
 $('testAll').onchange=e=>{P.test=e.target.checked?1:0;saveP()};$('optPeek').onchange=e=>{P.peek=e.target.checked?1:0;saveP()};
+$('optStats').onclick=()=>{$('opts').classList.remove('on');showStats()};
 $('optReset').onclick=()=>{const b=$('optReset');if(b.dataset.k!=='1'){b.dataset.k='1';b.textContent='¿Seguro? Pulsa otra vez para borrarlo todo';return}
  try{localStorage.removeItem('manco_prog_v1')}catch(e){}location.reload()};
 const STORE=[['maq','Máquina de oro','Para la tragaperras'],['maq2','Máquina helada','Para la tragaperras'],['jin','Jinete esqueleto','Para el Jinete'],['pis','Pistolero de gala','Para el Pistolero'],['man','Sombrero de copa','Para el Manco'],['fx','Bote de fuego','Efecto de premio'],['pack','Pack del Forajido','Sin anuncios + aspectos']];
@@ -2051,7 +2054,26 @@ $('evsBack').onclick=()=>hub();
 function setInf(){S.inf=1;const minis=[];for(let i=5;i<=995;i+=5)minis.push(i);S.M={...S.M,waves:99999,duel:-1,boss:-1,minis};render()}
 function infEnd(){P.inf=P.inf||{best:0};const w=S.wave-1;const rec=w>P.inf.best;if(rec)P.inf.best=w;saveP();track('infinito_fin',{oleadas:w,record:rec?1:0});return rec?`<p class="evp">🏆 ¡Nuevo récord! Has aguantado <b>${w}</b> oleadas.</p>`:`<p>Has aguantado <b>${w}</b> oleadas. Tu récord: <b>${P.inf.best}</b>.</p>`}
 // ================= ESTADÍSTICAS (Firebase Analytics, solo en la app) =================
-function track(n,p){try{const F=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.FirebaseAnalytics;if(F)F.logEvent({name:n,params:p||{}}).catch(()=>{})}catch(e){}}
+// ---------- estadísticas del jugador (se guardan aparte: no se borran al reiniciar el progreso) ----------
+const STK='manco_stats_v1';var ST=(()=>{try{return JSON.parse(localStorage.getItem(STK))||null}catch(e){return null}})()||{since:Date.now()};
+function saveST(){clearTimeout(saveST.t);saveST.t=setTimeout(()=>{try{localStorage.setItem(STK,JSON.stringify(ST))}catch(e){}},1500)}
+const stI=(k,n)=>{ST[k]=(ST[k]||0)+(n??1);saveST()},stM=(o,k,n)=>{ST[o]=ST[o]||{};ST[o][k]=(ST[o][k]||0)+(n??1);saveST()};
+function statEv(n,p){p=p||{};const lv=p.mundo+'-'+p.nivel;
+ if(n==='partida_empieza'){stI('runs');stM('lvS',lv)}else if(n==='nivel_superado'){stI('wins');stM('lvW',lv);ST.bestL=ST.bestL||{};ST.bestL[lv]=Math.max(ST.bestL[lv]||0,p.vidas||0)}
+ else if(n==='partida_perdida'){stI('losses');stM('lvL',lv);stM('lostAt',lv+'@'+p.oleada)}else if(n==='tutorial_completo')stI('tut');else if(n==='tutorial_saltado')stI('tutSkip');
+ else if(n==='anuncio_visto'){stI('ads');stM('adsBy',p.tipo||'otro')}else if(n==='anuncio_intersticial')stI('inter');else if(n==='fusion')stI('fus');else if(n==='amuleto')stI('runes');else if(n==='objeto')stI('items');
+ else if(n==='arbol_compra')stI('tree');else if(n==='tienda_compra')stI('shop');else if(n==='reto_superado')stI('retos');else if(n==='infinito_fin'){ST.inf=Math.max(ST.inf||0,p.oleadas||0);saveST()}}
+function fmtT(s){const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h} h ${m} min`:`${m} min`}
+function showStats(){const n=k=>ST[k]||0,r=(a,b)=>`<div class="row"><span>${a}</span><b>${b}</b></div>`,top=o=>{const e=Object.entries(ST[o]||{}).sort((a,b)=>b[1]-a[1]);return e[0]};
+ const fav=top('cls'),ad=ST.adsBy||{},AT={premio:'Regalo del Manco',x2:'×1,5 calaveras',vida:'Vida extra',repetir:'Repetir',plata:'Plata',tirada:'Tirada extra'};
+ const lvs=[...new Set([...Object.keys(ST.lvS||{}),...Object.keys(ST.lvW||{})])].filter(k=>!k.startsWith('0')).sort((a,b)=>{const [x1,y1]=a.split('-').map(Number),[x2,y2]=b.split('-').map(Number);return x1-x2||y1-y2});
+ const worst=k=>{const e=Object.entries(ST.lostAt||{}).filter(([q])=>q.startsWith(k+'@')).sort((a,b)=>b[1]-a[1])[0];return e?'ronda '+e[0].split('@')[1]:'—'};
+ const wr=n('runs')?Math.round(100*n('wins')/Math.max(1,n('wins')+n('losses'))):0;
+ msg('Mis estadísticas',`<p class="tag">Desde el ${new Date(ST.since).toLocaleDateString('es-ES')} · no se borran al reiniciar el progreso</p>
+ <h3 class="sth">General</h3>${r('Tiempo jugado',fmtT(ST.time||0))}${r('Partidas',n('runs'))}${r('Ganadas · perdidas',`${n('wins')} · ${n('losses')} (${wr}% ganadas)`)}${r('Tiradas de la máquina',n('spins'))}${r('Enemigos derrotados',n('kills'))}${r('Fusiones',n('fus'))}${r('Personaje favorito',fav?`${CL[fav[0]]?CL[fav[0]].e+' '+CL[fav[0]].n:fav[0]} (${fav[1]} veces)`:'—')}${r('Runas · objetos elegidos',`${n('runes')} · ${n('items')}`)}${r('Compras en el árbol · tienda',`${n('tree')} · ${n('shop')}`)}${r('Retos superados',n('retos'))}${r('Récord modo infinito',ST.inf?ST.inf+' oleadas':'—')}
+ <h3 class="sth">Por nivel</h3>${lvs.length?`<table class="stt"><tr><th>Nivel</th><th>Jugadas</th><th>Ganadas</th><th>Pierdes más en</th></tr>${lvs.map(k=>{const [m,l]=k.split('-');return `<tr><td>Mundo ${m} · ${l}</td><td>${(ST.lvS||{})[k]||0}</td><td>${(ST.lvW||{})[k]||0}</td><td>${worst(k)}</td></tr>`}).join('')}</table>`:'<p class="tag">Aún no has jugado niveles.</p>'}
+ <h3 class="sth">Anuncios</h3>${r('Anuncios con premio vistos',n('ads'))}${Object.entries(ad).sort((a,b)=>b[1]-a[1]).map(([k,v])=>r('&nbsp;&nbsp;· '+(AT[k]||k),v)).join('')}${r('Anuncios entre partidas',n('inter'))}`,'Cerrar',()=>{})}
+function track(n,p){try{statEv(n,p)}catch(e){}try{const F=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.FirebaseAnalytics;if(F)F.logEvent({name:n,params:p||{}}).catch(()=>{})}catch(e){}}
 // ================= ANUNCIOS (AdMob, solo voluntarios con premio + uno de vez en cuando al acabar partida) =================
 // IDs reales de AdMob (Bictorious Games). No pulsar los anuncios propios.
 // FASE DE PRUEBA: anuncios de prueba de Google (la cuenta de AdMob está en revisión). Antes del lanzamiento: ADTEST=false
