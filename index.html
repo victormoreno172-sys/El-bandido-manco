@@ -455,7 +455,7 @@ label.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px
 
 <div class="ov" id="tree">
  <div id="trTop"><button class="trTab on" data-t="g">Árbol del Manco</button><button class="trTab" data-t="c">Clases</button><span id="trSk"></span><button id="trReset">Reiniciar</button><button id="trClose" aria-label="Cerrar">✕</button></div>
- <div id="trZ"><button id="trZin" aria-label="Acercar">+</button><button id="trZout" aria-label="Alejar">−</button></div><div id="trG"><div id="trScene"><img src="art/v/arbol2.webp" id="trBg" alt=""><video id="trVid" src="art/v/vid-arbol2.mp4" muted loop playsinline autoplay preload="none"></video><svg id="trLines"></svg><div id="trNodes"></div></div></div>
+ <div id="trZ"><button id="trZin" aria-label="Acercar">+</button><button id="trZout" aria-label="Alejar">−</button></div><video id="trVid" src="art/v/vid-arbol2.mp4" poster="art/v/arbol2.webp" muted loop playsinline autoplay preload="none"></video><div id="trG"><div id="trScene"><svg id="trLines"></svg><div id="trNodes"></div></div></div>
  <div id="trC" hidden><div id="trCbox"><img src="art/v/clases-bg.webp" class="trCbg" alt=""><div id="trCls"></div><div id="trBoard"></div></div></div>
  <div id="trInfo"></div>
 </div>
@@ -890,7 +890,7 @@ label.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px
 @keyframes ffl{0%{opacity:.55}100%{opacity:0}}
 </style>
 <style>
-#trVid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:0}#trBg{z-index:0;object-fit:cover}#trLines,#trNodes{position:relative;z-index:1}
+
 .adBtn .adI{width:1.5em;height:1.5em;vertical-align:middle;margin-right:4px;object-fit:contain}
 #machine #runeC .rcI{width:28px!important;height:28px!important;background:none!important;box-shadow:none!important;object-fit:contain}
 #libTabs .ltab{width:20px;height:20px;object-fit:contain;vertical-align:middle;margin-right:4px}
@@ -903,6 +903,16 @@ label.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px
 body.xmas #tEvent{background:linear-gradient(#1a0b2ccc,#1a0b2cee),url(art/v/ev-navidad.webp) center/cover!important;min-width:180px;min-height:70px;justify-content:center}</style>
 <style>.stImg{width:100%;height:100%;object-fit:contain;position:relative;z-index:1}</style>
 <style>.tile{background-size:cover!important;background-position:center!important}#tCamp{background-position:30% 50%!important}</style>
+<style>
+#trVid{position:absolute;left:0;right:0;top:44px;bottom:0;width:100%;height:calc(100% - 44px);object-fit:cover;pointer-events:none;z-index:0}
+#trG{z-index:1;background:transparent!important}#trC{z-index:2}
+#trScene{background:none!important}
+#trScene .trn{--ns:var(--tns)}
+#trNodes{position:absolute;inset:0}
+.trCell{position:absolute;transform:translate(-50%,-50%);border-radius:10px;background:#0b071455;border:1px dashed #ffffff14;pointer-events:none}
+.trLbl{white-space:nowrap}
+</style>
+<style>#trScene .trLbl{transform:translate(-50%,-50%) scale(1.6)}</style>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -2255,25 +2265,30 @@ function along(pts,t){const seg=[];let L=0;for(let i=1;i<pts.length;i++){const d
 const TRV={tab:'g',sel:null,cls:null,z:1};
 const TRD={maquina:'Tiradas más baratas y más suerte',cuadrilla:'Personajes más fuertes y más sitio',banco:'Más oro e intereses',tienda:'Plata, ofertas y runas'};
 function treeOpen(){$('tree').classList.add('on');P.tips=P.tips||{};if(!P.tips.tree1&&!P.test){P.tips.tree1=1;saveP();setTimeout(()=>spot('Este es el <b>Árbol del Manco</b>. Cada rama mejora una cosa. Empieza por el primer nodo de <b>La Cuadrilla</b>: más vida para tus personajes.',['.trn[data-id="cuadrilla:0"]'],{key:'tree1',btn:'Vale'}),900)}if(P._t2ref){setTimeout(()=>toast(`Árbol nuevo: te devolvemos ${P._t2ref} calaveras para que lo repartas como quieras`),400);delete P._t2ref;saveP()}treeTab(TRV.tab);requestAnimationFrame(()=>{const g=$('trG');g.scrollLeft=(g.scrollWidth-g.clientWidth)/2;g.scrollTop=(g.scrollHeight-g.clientHeight)*.55})}
-function treeTab(t){TRV.tab=t;TRV.sel=null;document.querySelectorAll('.trTab').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('trG').hidden=t!=='g';$('trC').hidden=t!=='c';$('trZ').hidden=t!=='g';treeDraw()}
+function treeTab(t){TRV.tab=t;{const v=$('trVid');if(v){v.hidden=t!=='g';if(t==='g')v.play().catch(()=>{});else v.pause()}}TRV.sel=null;document.querySelectorAll('.trTab').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('trG').hidden=t!=='g';$('trC').hidden=t!=='c';$('trZ').hidden=t!=='g';treeDraw()}
 function treeDraw(){$('trSk').innerHTML=`${SKI()}<b>${P.sk}</b>`;if(TRV.tab==='g')drawG();else drawC();drawInfo();titleBadge()}
-function drawG(){const g=$('trG'),sc=$('trScene'),h=Math.max(g.clientHeight*3.2,720)*TRV.z,w=h*1376/768,ns=Math.round(h*.036);sc.style.height=h+'px';sc.style.width=w+'px';sc.style.marginLeft=Math.max(0,(g.clientWidth-w)/2)+'px';sc.style.marginTop=Math.max(0,(g.clientHeight-h)/2)+'px';sc.style.setProperty('--ns',ns+'px');
- let lines='',nodes='';const P2=(x,y)=>[x*w/100,y*h/100];
- for(const br of TREE){const pts=TRP[br.id],L=TG[br.id],steps=Math.max(...L.map(n=>n.step))+1,pos={};
-  for(const n of L){const t=.05+.85*n.step/(steps-1),a=along(pts,t);let x=a.x,y=a.y;const vx=a.dx*w,vy=a.dy*h,nn=Math.hypot(vx,vy)||1,px=-vy/nn,py=vx/nn;
-   let off=n.fork==='5a'?1.1:n.fork==='5b'?-1.1:n.kind==='m'?(n.step%4===1?.85:-.85):0;x+=off*px*ns/w*100;y+=off*py*ns/h*100;pos[n.u]=P2(x,y)}
-  const f0=P2(...pts[0]);
-  L.forEach((n,i)=>{const pv=t2Prev(n),B=pos[n.u];const on=own2(n.u),st=t2State(n);
-   if(!pv.length)lines+=`<line x1="${f0[0]}" y1="${f0[1]}" x2="${B[0]}" y2="${B[1]}" class="${on?'on':'can'}" style="--c:${br.col}"/>`;
-   for(const p of pv){const A=pos[p.u];lines+=`<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" class="${on?'on':st==='ok'?'can':''}" style="--c:${br.col}"/>`}});
-  for(const n of L){const [x,y]=pos[n.u],st=t2State(n),dim=n.fork&&own2(n.u)&&!forkOn(n);
+// árbol en cuadrícula, como un tablero: cada rama serpentea por su cuadrante (filas de 11 casillas)
+const TQ={maquina:[-1,-1],cuadrilla:[1,-1],banco:[-1,1],tienda:[1,1]},TROW=11;
+function trLayout(){const out={};for(const br of TREE){const [sx,sy]=TQ[br.id],L=TG[br.id],steps=Math.max(...L.map(n=>n.step))+1,cell={};
+  for(let s=0;s<steps;s++){const r=Math.floor(s/TROW),c=s%TROW,cc=r%2?TROW-1-c:c;cell[s]=[sx*(2+cc),sy*(1+2*r)]}
+  const pos={},seen={};for(const n of L){const [x,y]=cell[n.step];if(seen[n.step]){pos[n.u]=[x,y-sy]}else{seen[n.step]=1;pos[n.u]=[x,y]}}
+  const rows=Math.ceil(steps/TROW);out[br.id]={pos,lbl:[sx*7,sy*(2*rows+1)],start:[sx*2,sy]}}return out}
+function drawG(){const g=$('trG'),sc=$('trScene'),cs=Math.round(Math.max(46,g.clientHeight/6.2)*TRV.z),LY=trLayout();
+ let maxY=0;for(const k in LY){maxY=Math.max(maxY,Math.abs(LY[k].lbl[1]))}const CX=TROW+3,CY=maxY+1,w=(2*CX+1)*cs,h=(2*CY+1)*cs,P2=(x,y)=>[(x+CX+.5)*cs,(y+CY+.5)*cs];
+ sc.style.width=w+'px';sc.style.height=h+'px';sc.style.marginLeft=Math.max(0,(g.clientWidth-w)/2)+'px';sc.style.marginTop=Math.max(0,(g.clientHeight-h)/2)+'px';sc.style.setProperty('--tns',Math.round(cs*.82)+'px');sc.style.setProperty('--ns',Math.round(cs*.82)+'px');
+ let lines='',nodes='',cells='';const c0=P2(0,0);
+ for(const br of TREE){const L=TG[br.id],{pos,lbl}=LY[br.id],XY=u=>P2(...pos[u]);
+  for(const u in pos){const [x,y]=XY(u);cells+=`<i class="trCell" style="left:${x}px;top:${y}px;width:${cs*.92}px;height:${cs*.92}px"></i>`}
+  L.forEach(n=>{const pv=t2Prev(n),B=XY(n.u),on=own2(n.u),st=t2State(n);
+   if(!pv.length)lines+=`<line x1="${c0[0]}" y1="${c0[1]}" x2="${B[0]}" y2="${B[1]}" class="${on?'on':'can'}" style="--c:${br.col}"/>`;
+   for(const p of pv){const A=XY(p.u);lines+=`<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" class="${on?'on':st==='ok'?'can':''}" style="--c:${br.col}"/>`}});
+  for(const n of L){const [x,y]=XY(n.u),st=t2State(n),dim=n.fork&&own2(n.u)&&!forkOn(n);
    if(n.kind==='m'){nodes+=`<button class="trn mn ${st}${TRV.sel===n.u?' sel':''}" data-id="${n.u}" style="left:${x}px;top:${y}px;--c:${br.col}"><i>${n.gl}</i></button>`;continue}
    const ks=n.kind==='k',fr=ks?'tp-ks':st==='lock'?'tp-lock':st==='own'?'tp-own':'tp-ok';
    nodes+=`<button class="trn ${st}${ks?' ks':''}${dim?' dim':''}${TRV.sel===n.u?' sel':''}" data-id="${n.u}" style="left:${x}px;top:${y}px"><img class="fr" src="art/v/${fr}.webp" alt=""><img class="ic" src="art/v/tr-${n.fx}.webp" alt="${n.nd.n}">${n.max>1?`<i class="rn">${ROM[n.lvl]}</i>`:''}</button>`}
-  {const a=along(pts,.3),vx=a.dx*w,vy=a.dy*h,Ln=Math.hypot(vx,vy)||1;let nx=-vy/Ln,ny=vx/Ln;if(ny<0){nx=-nx;ny=-ny}const lp=P2(a.x,a.y);
-   nodes+=`<div class="trLbl" style="left:${lp[0]+nx*ns*1.8}px;top:${lp[1]+ny*ns*1.8}px;--c:${br.col}"><img src="art/v/tr-${br.id}-f.webp" alt=""><span><b>${br.n}</b><small>${TRD[br.id]||''}</small></span></div>`}}
- const cp=P2(50,61);nodes+=`<img class="trCenter" src="art/v/tp-center.webp" alt="" style="left:${cp[0]}px;top:${cp[1]}px">`;
- $('trLines').setAttribute('viewBox',`0 0 ${w} ${h}`);$('trLines').innerHTML=lines;$('trNodes').innerHTML=nodes}
+  {const [x,y]=P2(...lbl);nodes+=`<div class="trLbl" style="left:${x}px;top:${y}px;--c:${br.col}"><img src="art/v/tr-${br.id}-f.webp" alt=""><span><b>${br.n}</b><small>${TRD[br.id]||''}</small></span></div>`}}
+ nodes+=`<img class="trCenter" src="art/v/tp-center.webp" alt="" style="left:${c0[0]}px;top:${c0[1]}px;width:${cs*1.7}px">`;
+ $('trLines').setAttribute('viewBox',`0 0 ${w} ${h}`);$('trLines').innerHTML=lines;$('trNodes').innerHTML=cells+nodes}
 const CTN=[['v','Vida +10%','st-hp',13,54],['d','Daño +10%','st-atk',35,54],['a','','',60,32],['b','','',60,76],['m','','',86,54]];
 function drawC(){const cls=Object.keys(CL);TRV.cls=TRV.cls||unlocked()[0];{const c=$('trC'),bx=$('trCbox');if(c.clientWidth){const s=Math.max(c.clientWidth/1376,c.clientHeight/768);bx.style.width=1376*s+'px';bx.style.height=768*s+'px';bx.style.setProperty('--crop',Math.max(0,(768*s-c.clientHeight)/2)+'px')}}
  $('trCls').innerHTML=cls.map(c=>{const u=unlocked().includes(c),ok=!!SPR[c];return `<button class="trc${TRV.cls===c?' on':''}" data-c="${c}" ${u?'':'disabled'}>${ok?`<img src="art/v/c-${c}-idle.webp" alt="">`:`<span>${CL[c].e}</span>`}<b>${CL[c].n}</b>${u?'':'<i>🔒</i>'}</button>`}).join('');
@@ -2313,7 +2328,7 @@ $('trInfo').addEventListener('click',e=>{if(e.target.closest('.tiX')){TRV.sel=nu
 $('tTree').onclick=()=>{if(!treeOk()){toast('El Árbol del Manco se abre al superar el nivel 2 del cementerio');return}treeOpen()};
 // ---------- mover y hacer zoom en el árbol ----------
 const PZ={pts:new Map(),d0:0,z0:1,moved:false,last:null,raf:0};
-const ZMIN=()=>{const g=$('trG'),b=Math.max(g.clientHeight*3.2,720);return Math.min(1,Math.max(g.clientHeight/b,g.clientWidth/(b*1376/768)))},ZMAX=1.7;
+const ZMIN=()=>{const g=$('trG'),cs=Math.max(46,g.clientHeight/6.2),w=(2*(TROW+3)+1)*cs,h=(2*9+1)*cs;return Math.min(1,g.clientWidth/w,g.clientHeight/h)*.97},ZMAX=1.7;
 function zoomTo(z,cx,cy){const g=$('trG'),sc=$('trScene'),gr=g.getBoundingClientRect();z=Math.max(ZMIN(),Math.min(ZMAX,z));if(Math.abs(z-TRV.z)<.001)return;
  const ox=cx-gr.left,oy=cy-gr.top,fx=(g.scrollLeft+ox-sc.offsetLeft)/sc.offsetWidth,fy=(g.scrollTop+oy-sc.offsetTop)/sc.offsetHeight;
  TRV.z=z;drawG();g.scrollLeft=fx*sc.offsetWidth+sc.offsetLeft-ox;g.scrollTop=fy*sc.offsetHeight+sc.offsetTop-oy}
