@@ -2418,12 +2418,19 @@ async function otaCheck(){const U=UPD();if(!U)return false;
 function preload(list,onp){let n=0;return Promise.all(list.map(s=>new Promise(r=>{const i=new Image();const f=()=>{n++;onp(n/list.length);r()};i.onload=f;i.onerror=f;i.src=s;setTimeout(f,6000)})))}
 const TIPS=['Fusiona dos personajes iguales para subirlos de nivel.','Tres símbolos iguales en línea dan premio. Las diagonales también cuentan.','Guarda oro: el banco te paga intereses al final de cada oleada.','Las sinergias se activan con 2 y 4 personajes del mismo bando.','El regalo del Manco se recarga cada 8 horas.','Con la plata compras en la tienda entre oleadas.','Los desafíos cambian cada día y cada lunes.']
 fetch('build.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{$('tver').textContent=`Versión de prueba · 1.${j.build}`}).catch(()=>{});
+// Espera a que el vídeo del menú ya se esté moviendo antes de quitar la pantalla de carga
+function menuVidReady(cb){const v=$('titleV');if(!v||(P.q??2)===0)return Promise.resolve();
+ return new Promise(res=>{let done=false,t0=performance.now();const fin=()=>{if(!done){done=true;clearInterval(iv);res()}};
+  try{v.muted=true;v.play().catch(()=>{})}catch(e){}let last=v.currentTime,moved=0;
+  const iv=setInterval(()=>{const el=performance.now()-t0;cb&&cb(Math.min(1,el/4000));if(v.paused)v.play().catch(()=>{});
+   if(v.readyState>=3&&v.currentTime>last+.05){if(++moved>=2)fin()}last=v.currentTime;if(el>8000)fin()},120)})}
 async function boot(){const st=$('studio'),bo=$('boot');if(navigator.webdriver&&!location.search.includes('intro')){st.classList.remove('on');bo.classList.remove('on');return}$('bootTip').textContent='Consejo: '+TIPS[Math.floor(Math.random()*TIPS.length)];let quick=false;try{quick=sessionStorage.getItem('otaReload');sessionStorage.removeItem('otaReload')}catch(e){}
- bo.classList.add('on');if(quick)st.classList.remove('on');else{st.classList.add('on','play');const skip=new Promise(r=>st.addEventListener('pointerdown',r,{once:true}));await Promise.race([sleep(3300),skip]);st.classList.add('out');await sleep(450);st.classList.remove('on','play','out')}
+ bo.classList.add('on');if(quick)st.classList.remove('on');else{st.classList.add('on','play');const skip=new Promise(r=>st.addEventListener('pointerdown',r,{once:true}));await Promise.race([sleep(4300),skip]);st.classList.add('out');await sleep(450);st.classList.remove('on','play','out')}
  if(quick){bootBar(.06,`Actualizado a la versión 1.${quick} ✔`);await sleep(900)}else{bootBar(.04,'Buscando actualizaciones…');if(await otaCheck())return}
  bootBar(.1,'Cargando el saloon…');
  const imgs=['art/v/menu.webp','art/v/maq1.webp','art/v/bg1.webp','art/v/bg2.webp','art/v/mundo-1.webp','art/v/mundo-2.webp','art/v/ui-panel2.webp','art/v/btn-madera.webp','art/v/btn-rojo.webp'].map(HQ);
  await preload(imgs,p=>bootBar(.1+.85*p,'Cargando el saloon…'));
+ await menuVidReady(p=>bootBar(.95+.05*p,'Preparando el menú…'));
  bootBar(1,'¡Listo!');await sleep(250);bo.classList.add('out');await sleep(450);bo.classList.remove('on','out')}
 title();requestAnimationFrame(loop);boot();
 }
