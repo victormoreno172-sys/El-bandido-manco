@@ -94,6 +94,7 @@ jobs:
           mkdir -p site/descargar
           cp -r index.html icono.png art fonts site/
           cp BandidoManco.apk site/descargar/
+          cp BandidoManco.aab site/descargar/
           cp app/descargar.html site/descargar/index.html
           mkdir -p site/privacidad && cp app/privacidad.html site/privacidad/index.html
           echo "window.VER='versión 1.${{ github.run_number }}'" > site/descargar/version.js
