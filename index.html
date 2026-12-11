@@ -1434,7 +1434,7 @@ function card(u){const C=CL[u.c],s=stats(u);
  const band=u.br>=0?BANDS[C.br[u.br].band]:null;
  $('unitP').innerHTML=`<div class="uport"><img src="${(sprOf(u)||{}).idle?sprOf(u).idle.src:''}" alt=""></div><h2>${name(u)} ${'★'.repeat(u.star)}</h2><p class="tag">${C.n} · ${C.t}${u.br>=0?' · '+PROF[C.br[u.br].prof].n:''}</p>
  <div class="row"><span>Calidad</span><b style="color:${GR[u.g].c}">${qIcon(u.g)}${GR[u.g].n}</b></div>
- <div class="row"><span>Nivel</span><b>${u.lvl}${u.star===1?' (asciende al 5)':u.star===2?' (★★★ al 12)':''}</b></div>
+ <div class="row"><span>Nivel</span><b>${u.lvl}${u.star===1?` (★★ en el ${STARL[u.g][0]})`:u.star===2?` (★★★ en el ${STARL[u.g][1]})`:''}</b></div>
  <div class="row"><span>Bando</span><b style="color:${band?band.c:'#aaa'}">${band?bdIcon(C.br[u.br].band)+band.n:'Sin bando hasta ★★'}</b></div>
  <div class="row"><span>${IMG('st-hp')}Vida</span><b>${Math.round(s.hp)}</b></div><div class="row"><span>${IMG('st-atk')}${u.c==='doctor'?'Curación':'Ataque'}</span><b>${Math.round(u.c==='doctor'?s.heal:s.atk)}</b></div>
  <div class="row"><span>${IMG('st-aps')}Golpes por segundo</span><b>${s.aps.toFixed(2)}</b></div><div class="row"><span>${IMG('st-rng')}Alcance</span><b>${s.rng.toFixed(1)} casillas</b></div><div class="row"><span>${IMG('st-mv')}Movimiento</span><b>${s.mv.toFixed(1)}</b></div>
