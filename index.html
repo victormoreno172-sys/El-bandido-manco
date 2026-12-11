@@ -775,6 +775,7 @@ label.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px
 #loreD{flex:1;display:flex;gap:6px}#loreD i{width:10px;height:10px;border-radius:50%;background:#ffffff44}#loreD i.on{background:#ffd84a}
 </style>
 <div id="bossW"></div>
+<button id="skipTut" hidden>Saltar tutorial ›</button>
 <div class="ov scr" id="lib"><div class="hubTop"><button class="hubBack" id="libClose">‹ Volver</button><div class="hubH"><h1>Biblioteca del Sheriff</h1></div><div id="libPct"></div></div>
  <div id="libTabs"></div><div id="libBody"><div id="libGrid"></div><div id="libInfo"></div></div></div>
 <style>
@@ -854,6 +855,7 @@ label.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px
 #app.quake{animation:quake 1.5s cubic-bezier(.36,.07,.19,.97)}
 @keyframes quake{0%,100%{transform:none}5%{transform:translate(-9px,4px) rotate(-.6deg)}10%{transform:translate(8px,-5px) rotate(.5deg)}15%{transform:translate(-7px,-3px)}20%{transform:translate(6px,5px) rotate(.4deg)}28%{transform:translate(-8px,2px) rotate(-.5deg)}34%{transform:translate(7px,-4px)}40%{transform:translate(-5px,3px)}48%{transform:translate(6px,4px) rotate(.3deg)}56%{transform:translate(-4px,-3px)}64%{transform:translate(3px,2px)}75%{transform:translate(-2px,1px)}85%{transform:translate(1px,-1px)}}
 </style>
+<style>#skipTut{position:fixed;top:calc(env(safe-area-inset-top) + 6px);left:50%;transform:translateX(-50%);z-index:260;padding:6px 14px;border-radius:999px;border:1px solid #ffd84a99;background:#0b0714cc;color:#ffe9c2;font:700 13px 'Roboto Condensed',sans-serif;box-shadow:0 2px 8px #000a}#skipTut[hidden]{display:none}#skipTut[data-ok]{background:#7a1a12ee;border-color:#ff8070}</style>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -1109,6 +1111,7 @@ function menu(){
  const soon=`<div class="wcd off soon" style="--img:url(art/v/bg1.webp)"><div class="wcIn"><span class="wcN">Mundo 3</span><b>El Tren Fantasma</b><small>Muy pronto</small></div></div>`;
  $('maps').innerHTML=tutRow+wRow(1)+wRow(2)+soon;
  $('title').classList.remove('on');$('menu').classList.add('on');setTimeout(()=>firstSteps('menu'),60)}
+const tutShow=()=>{$('skipTut').hidden=!(S&&S.map===0)&&!$('lore').classList.contains('on')};setInterval(()=>{const b=$('skipTut');if(b&&!b.dataset.ok)tutShow()},500);
 $('maps').onclick=e=>{const b=e.target.closest('.dchip');if(!b||b.disabled)return;if(b.dataset.w){levels(+b.dataset.w);return}$('menu').classList.remove('on');const go=()=>start(0,['ayudante','jinete','pistolero','dinamitero']);if(!P.lore){lore(go)}else go()};
 // ---------- pantalla de niveles de un mundo ----------
 const LVPW={1:[[38.3,69.7],[48.0,74.9],[61.8,82.3],[74.3,73.6],[70.9,61.6],[56.7,55.7],[47.6,47.1],[56.7,40.5],[67.6,40.5],[74.6,32.6]],2:[[16.0,84.9],[29.1,72.7],[43.2,79.4],[59.7,85.7],[75.8,73.6],[66.7,59.9],[50.1,54.4],[36.1,40.1],[50.7,30.9],[68.5,38.5]]};
@@ -1983,7 +1986,11 @@ $('libClose').onclick=()=>$('lib').classList.remove('on');
 const LORE=[['art/v/lore-1.webp','art/v/menu.webp','Hace mucho, el bandido más temido del Oeste le hizo trampas al Diablo en una partida de cartas. Lo pillaron. Perdió el brazo… y la vida.'],
  ['art/v/lore-2.webp','art/v/bg0.webp','Ahora es <b>el Manco</b>: un esqueleto atado para siempre a su vieja tragaperras. Y cada noche, los <b>Desalmados</b> salen de las tumbas y atacan el saloon <b>por la derecha</b>.'],
  ['art/v/lore-3.webp','art/v/bg1.webp','Su máquina invoca a una <b>cuadrilla</b> de forasteros. Tú los colocas en <b>la mitad izquierda</b> y aguantas <b>ronda tras ronda</b>. Si te tumban, pierdes una vida. ¿Te apuntas, forastero?']];
-function lore(done){let i=0;const o=$('lore');const show=()=>{const [a,b,t]=LORE[i];o.style.setProperty('--img',`url(${a}),url(${b})`);$('loreT').innerHTML=t;$('loreN').textContent=i<LORE.length-1?'Siguiente':'¡A jugar!';$('loreD').innerHTML=LORE.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('');o.classList.remove('fx');void o.offsetWidth;o.classList.add('fx')};
+// saltar el tutorial (al empezar de cero): da lo mismo que completarlo
+function skipTut(){P.tut=1;P.lore=1;P.beat=P.beat||{};P.beat['0_0']=1;for(const k of ['navajero','cazabufalos'])if(!P.unl.includes(k))P.unl.push(k);saveP();track('tutorial_saltado',{});
+ $('lore').classList.remove('on');spot('');$('pick').classList.remove('on');$('msg')&&$('msg').classList.remove('on');S=null;$('skipTut').hidden=true;render&&0;title();$('title').classList.add('on');toast('Tutorial saltado. Tienes el Navajero, el Cazabúfalos y el Mundo 1 abiertos')}
+$('skipTut').onclick=()=>{const b=$('skipTut');if(!b.dataset.ok){b.dataset.ok=1;b.textContent='¿Seguro? Toca otra vez';clearTimeout(b._t);b._t=setTimeout(()=>{delete b.dataset.ok;b.textContent='Saltar tutorial ›'},3000);return}delete b.dataset.ok;b.textContent='Saltar tutorial ›';skipTut()};
+function lore(done){$('skipTut').hidden=false;let i=0;const o=$('lore');const show=()=>{const [a,b,t]=LORE[i];o.style.setProperty('--img',`url(${a}),url(${b})`);$('loreT').innerHTML=t;$('loreN').textContent=i<LORE.length-1?'Siguiente':'¡A jugar!';$('loreD').innerHTML=LORE.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('');o.classList.remove('fx');void o.offsetWidth;o.classList.add('fx')};
  const end=()=>{o.classList.remove('on');P.lore=1;saveP();track('historia_vista',{hasta:i+1});done()};
  $('loreN').onclick=()=>{if(++i>=LORE.length)end();else show()};$('loreS').onclick=end;o.classList.add('on');show()}
 // ================= MENÚ DE JUEGO (hub con modos) =================
