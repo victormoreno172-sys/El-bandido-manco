@@ -233,11 +233,10 @@ label.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px
   <button class="big" id="optClose">Volver</button></div>
   <div id="optGame" hidden><button class="big" id="optResume">Seguir jugando</button><button class="sec" id="optQuit">Abandonar partida</button></div>
 </div></div>
-<div class="ov" id="store"><div class="panel wide"><h2><img class="h2i" src="art/v/ic-tienda.webp" alt=""> Tienda</h2>
-  <p class="tag">Aquí podrás conseguir aspectos para la máquina, tus pistoleros y el Manco. Solo cambian cómo se ven: nunca dan ventaja.</p>
-  <div class="sgrid" id="storeList"></div>
-  <button class="big" id="storeClose">Volver</button>
-</div></div>
+<div class="ov scr" id="store"><div class="stTop"><button class="hubBack" id="storeClose">‹ Volver</button><div class="stH"><h1><img src="art/v/ic-tienda.webp" alt=""> Tienda</h1><small>Solo cambian cómo se ve: nunca dan ventaja</small></div><div class="stSk" id="stSk"></div></div>
+ <div class="stSec"><header><b>Máquinas tragaperras</b><small>Ponte la que más te guste</small></header><div class="stRow" id="storeList"></div></div>
+ <div class="stSec soon"><header><b>Próximamente</b><small>Llegan con las próximas actualizaciones</small></header><div class="stRow" id="storeSoon"></div></div>
+</div>
 <div class="ov scr" id="menu"><div class="hubTop"><button class="hubBack" id="menuBack">‹ Volver</button><div class="hubH"><h1>Campaña</h1><p id="menuP"></p></div></div>
   <div id="maps" class="wcards"></div>
   <div class="seg" id="diff" hidden><button data-d="0">Fácil</button><button data-d="1">Normal</button><button data-d="2">Difícil</button></div>
@@ -944,6 +943,25 @@ body.xmas #tEvent{background:linear-gradient(#1a0b2ccc,#1a0b2cee),url(art/v/ev-n
 .loC.sel{border-color:#7dffb0;background:radial-gradient(circle at 30% 40%,#2f6a4a,#12241a);box-shadow:0 0 14px #7dffb088,inset 0 0 12px #7dffb044;transform:translateY(-2px)}
 .loK{position:absolute;top:4px;right:6px;width:20px;height:20px;border-radius:50%;background:#7dffb0;color:#0b2a16;font-style:normal;font-weight:900;font-size:13px;display:grid;place-items:center}
 .loC.sel .loI{padding-top:0}.loC.lk{opacity:.7}.loC.lk .loP{filter:brightness(0) opacity(.55)}
+</style>
+<style>
+#store{z-index:55;display:none;flex-direction:column;gap:6px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(#0b0714d9,#0b0714f0),url(art/v/tienda.webp) center/cover}
+#store.on{display:flex}
+.stTop{display:flex;align-items:center;gap:10px;flex:none}.stH{flex:1;min-width:0}
+.stH h1{margin:0;display:flex;align-items:center;gap:6px;font:400 clamp(18px,5.5dvh,26px) Rye,serif;color:#ffd84a;text-shadow:0 2px 0 #000}.stH h1 img{height:1.2em}.stH small{color:#d9c9f0;font-size:12px}
+.stSk{display:flex;align-items:center;gap:5px;padding:4px 12px 4px 6px;border-radius:20px;background:#000a;border:2px solid #b8893a;font:400 18px Rye,serif;color:#fff}.stSk img{height:24px}
+.stSec{flex:1.25;min-height:0;display:flex;flex-direction:column;border-radius:14px;padding:6px;background:#1a1024cc;border:2px solid #6b5a3a}.stSec.soon{flex:1}
+.stSec header{display:flex;align-items:baseline;gap:6px;padding:0 4px 4px}.stSec header b{font:400 clamp(13px,4.2dvh,17px) Rye,serif;color:#ffd84a}.stSec header small{font-size:10.5px;color:#a99bbb}
+.stRow{flex:1;min-height:0;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.sitem{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:0;overflow:hidden;padding:4px 4px 6px;border-radius:12px;border:2px solid #6b5a3a;background:radial-gradient(circle at 50% 35%,#3a2d4a,#140d1c);color:#d9c9f0;font-size:10.5px;text-align:center;line-height:1.15}
+.sitem img{flex:1;min-height:0;width:100%;object-fit:contain;filter:drop-shadow(0 3px 4px #000);margin-bottom:2px}
+.sitem b{font:400 clamp(11px,3.4dvh,14px) Rye,serif;color:#ffd84a;text-shadow:0 1px 2px #000}
+.sitem .spr{flex:none;white-space:nowrap;margin-top:3px;display:inline-flex;align-items:center;gap:3px;padding:2px 10px;border-radius:10px;background:linear-gradient(#ffd84a,#c98a1e);color:#2a1606;font-weight:900;font-size:12px;box-shadow:0 2px 0 #6b3d10}.sitem .spr img{height:14px;flex:none;width:auto;margin:0;filter:none}
+.sitem .spr.use{background:linear-gradient(#9fe7ff,#3d8fc4);color:#062033;box-shadow:0 2px 0 #134566}.sitem .spr.ev{background:#c0392b;color:#fff;box-shadow:0 2px 0 #6e1a12}
+.sitem.eq{border-color:#7dffb0;background:radial-gradient(circle at 50% 35%,#2f6a4a,#12241a);box-shadow:0 0 14px #7dffb088,inset 0 0 12px #7dffb044}.sitem.eq .spr{background:#7dffb0;color:#0b2a16;box-shadow:0 2px 0 #2a6b44}
+.sitem.poor .spr{filter:grayscale(.5) brightness(.8)}
+.sitem.so img{filter:brightness(0) opacity(.5) drop-shadow(0 0 6px #ffd84a55)}.sitem.so .rib{position:absolute;z-index:2;top:16px;right:-40px;width:150px;text-align:center;font-style:normal;transform:rotate(35deg);background:#c0392b;color:#fff;font-weight:900;font-size:9px;letter-spacing:1px;padding:2px 0;box-shadow:0 2px 4px #000a}
+.sitem.so.bgk img{border-radius:8px;object-fit:cover;filter:blur(1.5px) brightness(.45) saturate(.7)}.sitem.so.pk img{filter:drop-shadow(0 3px 4px #000) saturate(.8)}
 </style>
 <script>
 {
@@ -1985,9 +2003,13 @@ $('optStats').onclick=()=>{$('opts').classList.remove('on');showStats()};
 $('optReset').onclick=()=>{const b=$('optReset');if(b.dataset.k!=='1'){b.dataset.k='1';b.textContent='¿Seguro? Pulsa otra vez para borrarlo todo';return}
  try{localStorage.removeItem('manco_prog_v1')}catch(e){}location.reload()};
 const STORE=[['maqOro','Máquina de oro','Brillo de bote en cada tirada',400],['maqHel','Máquina helada','Escarcha del más allá',400],['maqInf','Máquina infernal','Directa del Diablo',600],['maqNav','Máquina navideña','Premio del evento de Navidad',0],['pack','Pack del Forajido','Sin anuncios + aspectos',-1]];
-function storeDraw(){P.own=P.own||[];const cur=P.mskin||'';$('storeList').innerHTML=`<div class="sitem${!cur?' eq':''}" data-s="def">${IMG('maq1','')}<b>Máquina clásica</b>La de siempre<br><i>${!cur?'✔ En uso':'Usar'}</i></div>`+STORE.map(s=>{const own=P.own.includes(s[0]),eq=cur===s[0];
- const st=s[3]<0?'Próximamente':eq?'✔ En uso':own?'Usar':s[3]===0?'🎄 Solo en el evento':`${SKI()} ${s[3]}`;
- return `<div class="sitem${eq?' eq':''}${own||s[3]>0?'':' lk'}" data-s="${s[0]}">${s[0]==='pack'?IMG('ui-saca',''):`<img src="art/v/${MACH[s[0]].img.split('/').pop()}" alt="">`}<b>${s[1]}</b>${s[2]}<br><i>${st}</i></div>`}).join('')}
+const SOON=[['ui-saca','Pack del Forajido','Sin anuncios para siempre',1],['c-pistolero-idle','Trajes de la cuadrilla','Ropa nueva para tus pistoleros'],['c-ayudante-idle','Sombreros del Manco','Para el dueño del saloon'],['bg1','Escenarios','Pueblos nuevos para pelear']];
+function storeDraw(){P.own=P.own||[];const cur=P.mskin||'',sk=P.sk||0,SK=`<img src="art/v/tp-coin.webp" alt="">`;$('stSk').innerHTML=SK+sk;
+ const card=(k,img,n,d,pr,cls)=>`<div class="sitem ${cls}" data-s="${k}"><img src="art/v/${img}" alt=""><b>${n}</b>${d}<span class="spr ${pr[1]||''}">${pr[0]}</span></div>`;
+ $('storeList').innerHTML=card('def','maq1.webp','Clásica','La de siempre',!cur?['✔ En uso']:['Usar','use'],!cur?'eq':'')+STORE.filter(s=>s[3]>=0).map(s=>{const own=P.own.includes(s[0]),eq=cur===s[0];
+  const pr=eq?['✔ En uso']:own?['Usar','use']:s[3]===0?['🎄 Evento','ev']:[SK+s[3]];return card(s[0],MACH[s[0]].img.split('/').pop(),(t=>t[0].toUpperCase()+t.slice(1))(s[1].replace('Máquina ','')),s[2],pr,(eq?'eq':'')+(!own&&s[3]>sk?' poor':''))}).join('');
+ $('storeSoon').innerHTML=SOON.map(s=>`<div class="sitem so${s[3]?' pk':''}${s[0]==='bg1'?' bgk':''}" data-s="soon"><i class="rib">PRÓXIMAMENTE</i><img src="art/v/${s[0]}.webp" alt=""><b>${s[1]}</b>${s[2]}</div>`).join('')}
+$('storeSoon').onclick=()=>toast('¡Muy pronto en una actualización!');
 $('tStore').onclick=()=>{storeDraw();$('store').classList.add('on')};
 $('storeList').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const k=b.dataset.s;P.own=P.own||[];
  if(k==='def'){P.mskin='';saveP();storeDraw();return}const s=STORE.find(x=>x[0]===k);if(!s||s[3]<0){toast('Muy pronto');return}
