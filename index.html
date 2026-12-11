@@ -455,7 +455,7 @@ label.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px
 
 <div class="ov" id="tree">
  <div id="trTop"><button class="trTab on" data-t="g">Árbol del Manco</button><button class="trTab" data-t="c">Clases</button><span id="trSk"></span><button id="trReset">Reiniciar</button><button id="trClose" aria-label="Cerrar">✕</button></div>
- <div id="trZ"><button id="trZin" aria-label="Acercar">+</button><button id="trZout" aria-label="Alejar">−</button></div><video id="trVid" src="art/v/vid-arbol2.mp4" poster="art/v/arbol2.webp" muted loop playsinline autoplay preload="none"></video><div id="trG"><div id="trScene"><svg id="trLines"></svg><div id="trNodes"></div></div></div>
+ <div id="trZ"><button id="trZin" aria-label="Acercar">+</button><button id="trZout" aria-label="Alejar">−</button></div><img id="trVid" src="art/v/arbol2.webp" alt=""><div id="trG"><div id="trScene"><svg id="trLines"></svg><div id="trNodes"></div></div></div>
  <div id="trC" hidden><div id="trCbox"><img src="art/v/clases-bg.webp" class="trCbg" alt=""><div id="trCls"></div><div id="trBoard"></div></div></div>
  <div id="trInfo"></div>
 </div>
@@ -913,6 +913,7 @@ body.xmas #tEvent{background:linear-gradient(#1a0b2ccc,#1a0b2cee),url(art/v/ev-n
 .trLbl{white-space:nowrap}
 </style>
 <style>#trScene .trLbl{transform:translate(-50%,-50%) scale(1.6)}</style>
+<style>#trLines line.on{filter:none!important}#trLines line.can{animation:none!important}#trScene{will-change:transform}#trVid{display:block}</style>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -2271,7 +2272,7 @@ function along(pts,t){const seg=[];let L=0;for(let i=1;i<pts.length;i++){const d
 const TRV={tab:'g',sel:null,cls:null,z:1};
 const TRD={maquina:'Tiradas más baratas y más suerte',cuadrilla:'Personajes más fuertes y más sitio',banco:'Más oro e intereses',tienda:'Plata, ofertas y runas'};
 function treeOpen(){$('tree').classList.add('on');P.tips=P.tips||{};if(!P.tips.tree1&&!P.test){P.tips.tree1=1;saveP();setTimeout(()=>spot('Este es el <b>Árbol del Manco</b>. Cada rama mejora una cosa. Empieza por el primer nodo de <b>La Cuadrilla</b>: más vida para tus personajes.',['.trn[data-id="cuadrilla:0"]'],{key:'tree1',btn:'Vale'}),900)}if(P._t2ref){setTimeout(()=>toast(`Árbol nuevo: te devolvemos ${P._t2ref} calaveras para que lo repartas como quieras`),400);delete P._t2ref;saveP()}treeTab(TRV.tab);requestAnimationFrame(()=>{const g=$('trG');g.scrollLeft=(g.scrollWidth-g.clientWidth)/2;g.scrollTop=(g.scrollHeight-g.clientHeight)*.55})}
-function treeTab(t){TRV.tab=t;{const v=$('trVid');if(v){v.hidden=t!=='g';if(t==='g')v.play().catch(()=>{});else v.pause()}}TRV.sel=null;document.querySelectorAll('.trTab').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('trG').hidden=t!=='g';$('trC').hidden=t!=='c';$('trZ').hidden=t!=='g';treeDraw()}
+function treeTab(t){TRV.tab=t;{const v=$('trVid');if(v)v.hidden=t!=='g'}TRV.sel=null;document.querySelectorAll('.trTab').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('trG').hidden=t!=='g';$('trC').hidden=t!=='c';$('trZ').hidden=t!=='g';treeDraw()}
 function treeDraw(){$('trSk').innerHTML=`${SKI()}<b>${P.sk}</b>`;if(TRV.tab==='g')drawG();else drawC();drawInfo();titleBadge()}
 // árbol en cuadrícula, como un tablero: cada rama serpentea por su cuadrante (filas de 11 casillas)
 const TQ={maquina:[-1,-1],cuadrilla:[1,-1],banco:[-1,1],tienda:[1,1]},TROW=11;
@@ -2284,7 +2285,7 @@ function drawG(){const g=$('trG'),sc=$('trScene'),cs=Math.round(Math.max(46,g.cl
  sc.style.width=w+'px';sc.style.height=h+'px';sc.style.marginLeft=Math.max(0,(g.clientWidth-w)/2)+'px';sc.style.marginTop=Math.max(0,(g.clientHeight-h)/2)+'px';sc.style.setProperty('--tns',Math.round(cs*.82)+'px');sc.style.setProperty('--ns',Math.round(cs*.82)+'px');
  let lines='',nodes='',cells='';const c0=P2(0,0);
  for(const br of TREE){const L=TG[br.id],{pos,lbl}=LY[br.id],XY=u=>P2(...pos[u]);
-  for(const u in pos){const [x,y]=XY(u);cells+=`<i class="trCell" style="left:${x}px;top:${y}px;width:${cs*.92}px;height:${cs*.92}px"></i>`}
+  
   L.forEach(n=>{const pv=t2Prev(n),B=XY(n.u),on=own2(n.u),st=t2State(n);
    if(!pv.length)lines+=`<line x1="${c0[0]}" y1="${c0[1]}" x2="${B[0]}" y2="${B[1]}" class="${on?'on':'can'}" style="--c:${br.col}"/>`;
    for(const p of pv){const A=XY(p.u);lines+=`<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" class="${on?'on':st==='ok'?'can':''}" style="--c:${br.col}"/>`}});
@@ -2339,14 +2340,13 @@ function zoomTo(z,cx,cy){const g=$('trG'),sc=$('trScene'),gr=g.getBoundingClient
  const ox=cx-gr.left,oy=cy-gr.top,fx=(g.scrollLeft+ox-sc.offsetLeft)/sc.offsetWidth,fy=(g.scrollTop+oy-sc.offsetTop)/sc.offsetHeight;
  TRV.z=z;drawG();g.scrollLeft=fx*sc.offsetWidth+sc.offsetLeft-ox;g.scrollTop=fy*sc.offsetHeight+sc.offsetTop-oy}
 {const g=$('trG');
- g.addEventListener('pointerdown',e=>{PZ.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(PZ.pts.size===1){PZ.moved=false;PZ.last={x:e.clientX,y:e.clientY}}
-  if(PZ.pts.size===2){const [a,b]=[...PZ.pts.values()];PZ.d0=Math.hypot(a.x-b.x,a.y-b.y)||1;PZ.z0=TRV.z;PZ.moved=true}});
+ g.addEventListener('pointerdown',e=>{if(e.isPrimary){PZ.pts.clear();PZ.pz=null;$('trScene').style.transform=''}PZ.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(PZ.pts.size===1){PZ.moved=false;PZ.last={x:e.clientX,y:e.clientY}}
+  if(PZ.pts.size===2){const [a,b]=[...PZ.pts.values()];PZ.d0=Math.hypot(a.x-b.x,a.y-b.y)||1;PZ.z0=TRV.z;PZ.moved=true;const sc=$('trScene'),r=sc.getBoundingClientRect();sc.style.transformOrigin=`${(a.x+b.x)/2-r.left}px ${(a.y+b.y)/2-r.top}px`;PZ.pz={z:TRV.z,cx:(a.x+b.x)/2,cy:(a.y+b.y)/2}}});
  g.addEventListener('pointermove',e=>{if(!PZ.pts.has(e.pointerId))return;PZ.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(PZ.pts.size>=2){const [a,b]=[...PZ.pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y);const z=PZ.z0*d/PZ.d0,cx=(a.x+b.x)/2,cy=(a.y+b.y)/2;
-   cancelAnimationFrame(PZ.raf);PZ.raf=requestAnimationFrame(()=>zoomTo(z,cx,cy))}
+  if(PZ.pts.size>=2){const [a,b]=[...PZ.pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y);const z=Math.max(ZMIN(),Math.min(ZMAX,PZ.z0*d/PZ.d0));if(PZ.pz){PZ.pz.z=z;$('trScene').style.transform=`scale(${z/TRV.z})`}}
   else if(PZ.last){const dx=e.clientX-PZ.last.x,dy=e.clientY-PZ.last.y;if(Math.abs(dx)+Math.abs(dy)>0){g.scrollLeft-=dx;g.scrollTop-=dy;PZ.last={x:e.clientX,y:e.clientY}}
    const p0=PZ.st||(PZ.st={x:e.clientX,y:e.clientY});if(Math.hypot(e.clientX-p0.x,e.clientY-p0.y)>8)PZ.moved=true}});
- const up=e=>{PZ.pts.delete(e.pointerId);if(PZ.pts.size===1){const [a]=[...PZ.pts.values()];PZ.last={x:a.x,y:a.y}}if(!PZ.pts.size){PZ.last=null;PZ.st=null;setTimeout(()=>{PZ.moved=false},0)}};
+ const up=e=>{PZ.pts.delete(e.pointerId);if(PZ.pz&&PZ.pts.size<2){const q=PZ.pz;PZ.pz=null;$('trScene').style.transform='';zoomTo(q.z,q.cx,q.cy)}if(PZ.pts.size===1){const [a]=[...PZ.pts.values()];PZ.last={x:a.x,y:a.y}}if(!PZ.pts.size){PZ.last=null;PZ.st=null;setTimeout(()=>{PZ.moved=false},0)}};
  g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up);g.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')up(e)});
  g.addEventListener('wheel',e=>{e.preventDefault();zoomTo(TRV.z*(e.deltaY<0?1.12:1/1.12),e.clientX,e.clientY)},{passive:false});
  const zb=d=>{const r=g.getBoundingClientRect();zoomTo(TRV.z*d,r.left+r.width/2,r.top+r.height/2)};
