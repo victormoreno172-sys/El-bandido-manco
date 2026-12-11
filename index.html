@@ -831,6 +831,13 @@ label.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px
 @keyframes bwF{0%{opacity:0}8%{opacity:1}75%{opacity:1}100%{opacity:0}}
 @keyframes bwS{0%{transform:translateX(-60vw) skewX(-12deg)}14%{transform:translateX(0) skewX(0)}80%{transform:translateX(0) scale(1)}100%{transform:translateX(60vw) skewX(12deg)}}
 </style>
+<style>
+#hud #inv{flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}#hud #inv::-webkit-scrollbar{display:none}
+#hud #inv .it{position:relative;flex:none}
+#hud #inv .it em{position:absolute;right:-4px;bottom:-4px;font:800 10px/1 sans-serif;font-style:normal;color:#fff;background:#000c;border-radius:6px;padding:1px 3px;border:1px solid #ffd84a}
+#hud #inv.m1 .it{width:clamp(22px,6.5dvh,28px)!important;height:clamp(22px,6.5dvh,28px)!important}#hud #inv.m1 img{width:80%;height:80%}
+#hud #inv.m2 .it{width:clamp(20px,5.5dvh,24px)!important;height:clamp(20px,5.5dvh,24px)!important}
+</style>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -1553,7 +1560,9 @@ function render2(){const M=S.M;enPrev();
  {const a=Math.max(1,S.wave-1),z=Math.min(M.waves,a+4);let h='';for(let w=a;w<=z;w++){const sp=w===M.duel?'ui-duelo':w===M.boss||(M.minis||[]).includes(w)?'ui-jefe':'';h+=`<span class="${w===S.wave?'cur':''}${sp?' rsp':''}">${sp?IMG(sp,'ri'):w}</span>`};$('ribbon').innerHTML=h}
  $('spinInfo').innerHTML=`${IMG('ui-oro','sci')}<b>${cost()}</b>`;$('spinInfo').classList.toggle('poor',S.gold<cost());{const a=$('adSpin');if(a)a.hidden=!(S.map>0&&!S.tut&&S.phase==='prep'&&!S.spinning&&S.gold<cost()&&S.adSpinW!==S.wave&&(S.adSpinN||0)<3&&!over())}
  $('shopBtn').hidden=S.phase!=='prep'||!!S.tut;$('shopBtn').classList.toggle('can',S.phase==='prep'&&!S.tut&&(S.shopItems||[]).some(o=>!o.sold&&S.silver>=o.p));
- $('inv').innerHTML=S.items.map((k,i)=>`<button class="it" data-it="${i}" title="${ITEMS[k][1]}">${itIcon(k)}</button>`).join('')+(S.items.length&&(S.amus||[]).length?'<i class="isep"></i>':'')+(S.amus||[]).map(a=>`<button class="it am" data-am="${a}" title="${a}">${runeIc(AMU.findIndex(x=>x.n===a))}</button>`).join('');$('field').classList.toggle('over',over());
+ {const ic={},ac={};S.items.forEach((k,i)=>{ic[k]=ic[k]||{i,n:0};ic[k].n++});(S.amus||[]).forEach(a=>{ac[a]=(ac[a]||0)+1});const ik=Object.keys(ic),ak=Object.keys(ac),tot=ik.length+ak.length,e=$('inv');
+ e.classList.toggle('m1',tot>4);e.classList.toggle('m2',tot>7);
+ e.innerHTML=ik.map(k=>`<button class="it" data-it="${ic[k].i}" title="${ITEMS[k][1]}">${itIcon(k)}${ic[k].n>1?`<em>×${ic[k].n}</em>`:''}</button>`).join('')+(ik.length&&ak.length?'<i class="isep"></i>':'')+ak.map(a=>`<button class="it am" data-am="${a}" title="${a}">${runeIc(AMU.findIndex(x=>x.n===a))}${ac[a]>1?`<em>×${ac[a]}</em>`:''}</button>`).join('')}$('field').classList.toggle('over',over());
  $('reels').innerHTML=S.grid.map((col,c)=>`<div class="col">${col.map((s,r)=>`<div class="cell" id="c${c}${r}">${SI(s)}</div>`).join('')}</div>`).join('');
  $('nuds').innerHTML=[0,1,2].map(c=>`<button class="nud" data-n="${c}" ${S.phase!=='prep'||!S.nud||!S.spins||S.spinning?'disabled':''}><b>${S.nud}</b></button>`).join('');
  $('reels').classList.toggle('red',over());$('fuse').hidden=S.phase!=='prep';$('fuse').classList.toggle('on',!!S.fuse);
