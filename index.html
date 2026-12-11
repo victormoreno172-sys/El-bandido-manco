@@ -1156,7 +1156,7 @@ function fit(){if(typeof BGC==='undefined')return setTimeout(fit,0);const r=$('f
  cv.width=Math.round(W*d);cv.height=Math.round(H*d);CXM.setTransform(d,0,0,d,0,0);DPRQ=d;PRE&&PRE.clear();
  cvF.width=Math.round(W*df);cvF.height=Math.round(H*df);CXF.setTransform(df,0,0,df,0,0);DPRF=df;
  const db=Math.min(dp,2);cvB.width=Math.round(W*db);cvB.height=Math.round(H*db);CXB.setTransform(db,0,0,db,0,0);BGC.k=''}
-function bgVid(){const want=S&&(S.map===1||S.map===2)&&(P.q??2)>=1?`art/v/vid-batalla-${S.map}.mp4`:'';if(!want){if(BGV.getAttribute('src')){BGV.pause();BGV.removeAttribute('src');BGV.load()}BGV.style.display='none';return}
+function bgVid(){const want='';if(!want){if(BGV.getAttribute('src')){BGV.pause();BGV.removeAttribute('src');BGV.load()}BGV.style.display='none';return}
  if(BGV.getAttribute('src')!==want){BGV.style.display='none';BGV.src=want}if(BGV.paused)BGV.play().catch(()=>{})}
 function drawBg(){if(!S){if(BGV.getAttribute('src'))bgVid();return}bgVid();const b=S.map===0?ART.bg0:S.map===1?ART.bg1:S.map===3?ART.bg3:ART.bg2,key=(b&&ok(b)?b.src:'x'+S.map)+'|'+cvB.width+'|'+cvB.height;if(BGC.k===key)return;BGC.k=key;CXB.clearRect(0,0,W,H);
  if(b&&ok(b)){const r=Math.max(W/b.naturalWidth,H/b.naturalHeight),bw=b.naturalWidth*r,bh=b.naturalHeight*r;CXB.imageSmoothingQuality='high';CXB.drawImage(b,(W-bw)/2,H-bh,bw,bh)}
