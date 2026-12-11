@@ -859,6 +859,17 @@ label.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px
 <style>#skipTut{position:fixed;top:calc(env(safe-area-inset-top) + 6px);left:50%;transform:translateX(-50%);z-index:260;padding:6px 14px;border-radius:999px;border:1px solid #ffd84a99;background:#0b0714cc;color:#ffe9c2;font:700 13px 'Roboto Condensed',sans-serif;box-shadow:0 2px 8px #000a}#skipTut[hidden]{display:none}#skipTut[data-ok]{background:#7a1a12ee;border-color:#ff8070}</style>
 <style>#cvF{pointer-events:none}#cvB{pointer-events:none}</style>
 <style>.sth{margin:12px 0 4px;font:400 17px Rye,serif;color:#ffd84a}.stt{width:100%;border-collapse:collapse;font-size:13px}.stt th{text-align:left;color:#d9c9f0;font-weight:700;padding:3px 4px;border-bottom:1px solid #ffffff33}.stt td{padding:3px 4px;border-bottom:1px solid #ffffff14}</style>
+<style>
+#ribbon{left:max(25%,calc(10px + 23%))!important;right:max(8%,64px)!important;transform:none!important;justify-content:space-around;align-items:center!important;gap:2px!important;background:#140e1f8c!important;border-color:#c9a24a88!important;padding:2px 10px!important;min-height:30px}
+#ribbon .rw{position:relative;flex:1 1 0;min-width:0;text-align:center;font-size:clamp(11px,3.4dvh,14px);color:#f1e6ff;text-shadow:0 1px 2px #000;display:flex;justify-content:center;align-items:center}
+#ribbon .rw.cur{font-family:Rye,serif;font-size:clamp(17px,5.5dvh,23px);color:var(--brass)}
+#ribbon .rw.done{opacity:.45}
+#ribbon .rw.done::after{content:'✔';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#7dffb0;font-size:clamp(12px,3.6dvh,15px);text-shadow:0 0 4px #000,0 0 2px #000}
+#ribbon .rw.done:not(.rsp){color:transparent;text-shadow:none}
+#ribbon .rw.done.rsp .ri{filter:grayscale(1)}
+#ribbon .rmore{flex:none;font-size:11px;opacity:.7;padding-left:4px}
+#enPrev{max-width:23%!important}
+</style>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -1267,7 +1278,12 @@ function alignNuds(){const n=$('nuds'),r=$('reels'),m=$('machine'),f=$('fight2')
  n.style.setProperty('margin-left',Math.max(0,rr.left-mr.left-8)+'px','important');n.style.setProperty('width',rr.width+'px','important');
  $('app').style.setProperty('--fw',Math.max(96,mr.right-rr.right-14)+'px')}
 addEventListener('resize',()=>setTimeout(alignNuds,100));
-function drawer(open,inFight){const m=$('machine');if(!m)return;m.classList.toggle('closed',!open);$('machTab').classList.toggle('open',open);$('app').classList.toggle('dopen',open);$('fight2').style.display=!inFight&&S&&S.phase==='prep'?'block':'none'}
+function ribB(){if(!S||!S.M)return;const M=S.M;const m=$('machine'),narrow=m&&!m.classList.contains('closed'),N=narrow?8:15,inf=S.inf||M.waves>9000;let a,z;if(inf||narrow){a=Math.max(1,S.wave-(narrow?2:5));z=inf?a+N-1:Math.min(M.waves,a+N-1);if(!inf&&z-a<N-1)a=Math.max(1,z-N+1)}else{a=Math.floor((S.wave-1)/N)*N+1;z=Math.min(M.waves,a+N-1)}let h='';
+ for(let w=a;w<=z;w++){const sp=inf?(w%10===0?'ui-jefe':w%5===0?'ui-duelo':''):w===M.duel?'ui-duelo':w===M.boss||(M.minis||[]).includes(w)?'ui-jefe':'';const done=w<S.wave;
+  h+=`<span class="rw${w===S.wave?' cur':''}${sp?' rsp':''}${done?' done':''}">${sp?IMG(sp,'ri'):w}</span>`}
+ if(!inf&&z<M.waves)h+=`<span class="rmore">… ${M.waves}</span>`;$('ribbon').innerHTML=h}
+function ribR(){if(S&&S.M)ribB();const m=$('machine'),f=$('field'),rb=$('ribbon');if(!m||!f||!rb)return;const open=!m.classList.contains('closed'),fr=f.getBoundingClientRect(),mr=m.getBoundingClientRect();if(open&&mr.width&&mr.left<fr.right)rb.style.setProperty('right',Math.max(64,fr.right-mr.left+10)+'px','important');else rb.style.removeProperty('right')}
+function drawer(open,inFight){setTimeout(ribR,20);setTimeout(ribR,420);const m=$('machine');if(!m)return;m.classList.toggle('closed',!open);$('machTab').classList.toggle('open',open);$('app').classList.toggle('dopen',open);$('fight2').style.display=!inFight&&S&&S.phase==='prep'?'block':'none'}
 {const hud=$('hud'),sk=document.createElement('span');sk.className='st';sk.id='skull';hud.insertBefore(sk,$('silver'));hud.insertBefore($('inv'),$('gold'));hud.insertBefore($('info'),$('next'));const rc=document.createElement('span');rc.className='st';rc.id='runeC';hud.insertBefore(rc,$('next'));rc.onclick=()=>S&&toast(`Runa en ${Math.max(1,S.nextRune-S.total)} tirada${S.nextRune-S.total===1?'':'s'}. Cada runa tarda 1 tirada más que la anterior (5, 6, 7…).`);hud.insertBefore($('gold'),$('cfgBtn'));hud.insertBefore($('goldFx'),$('cfgBtn'))}
 function fight(){drawer(false,1);S.silv0=S.silver;S.nudLeft=S.nud;
  if(!S||S.phase!=='prep'||S.spinning||!board().length)return;
@@ -1592,7 +1608,7 @@ function enPrev(){const e=$('enPrev');if(!e)return;const sb=$('shopBtn');if(!S||
  e.innerHTML=`<b>Vienen</b>${Object.entries(g).map(([t,o])=>`<span class="ep${o.b?' bo':''}">${ESPR[t]?`<img src="${ESPR[t].idle.src}" alt="">`:ENE[t].e}×${o.n}</span>`).join('')}<small>${[cerca&&`🗡️ ${cerca} de cerca`,lejos&&`🎯 ${lejos} de lejos`,jefe&&`💀 ${jefe} jefe`].filter(Boolean).join(' · ')} · <u>ver</u></small>`;e.hidden=false}
 function peek(ms){if(!S||S.phase!=='prep')return;S.peeking=1;drawer(false);clearTimeout(peek.t);peek.t=setTimeout(()=>{if(!S)return;S.peeking=0;if(S.phase==='prep')drawer(true);render()},ms||1500)}
 function render2(){const M=S.M;enPrev();
- {const a=Math.max(1,S.wave-1),z=Math.min(M.waves,a+4);let h='';for(let w=a;w<=z;w++){const sp=w===M.duel?'ui-duelo':w===M.boss||(M.minis||[]).includes(w)?'ui-jefe':'';h+=`<span class="${w===S.wave?'cur':''}${sp?' rsp':''}">${sp?IMG(sp,'ri'):w}</span>`};$('ribbon').innerHTML=h}
+ ribB();
  $('spinInfo').innerHTML=`${IMG('ui-oro','sci')}<b>${cost()}</b>`;$('spinInfo').classList.toggle('poor',S.gold<cost());{const a=$('adSpin');if(a)a.hidden=!(S.map>0&&!S.tut&&S.phase==='prep'&&!S.spinning&&S.gold<cost()&&S.adSpinW!==S.wave&&(S.adSpinN||0)<3&&!over())}
  $('shopBtn').hidden=S.phase!=='prep'||!!S.tut;$('shopBtn').classList.toggle('can',S.phase==='prep'&&!S.tut&&(S.shopItems||[]).some(o=>!o.sold&&S.silver>=o.p));
  {const ic={},ac={};S.items.forEach((k,i)=>{ic[k]=ic[k]||{i,n:0};ic[k].n++});(S.amus||[]).forEach(a=>{ac[a]=(ac[a]||0)+1});const ik=Object.keys(ic),ak=Object.keys(ac),tot=ik.length+ak.length,e=$('inv');
