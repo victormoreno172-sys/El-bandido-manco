@@ -988,6 +988,7 @@ body.xmas #tEvent{background:linear-gradient(#1a0b2ccc,#1a0b2cee),url(art/v/ev-n
 #unitP.ucard>.big,#unitP.ucard>.sec{margin:0;align-self:center;min-width:200px;padding:6px 22px}#unitP.ucard>.big+.sec{margin-top:-2px}
 </style>
 <style>.ucBt{display:flex;justify-content:center;gap:10px}.ucBt button{margin:0!important;min-width:180px;width:auto!important;padding:6px 22px!important}</style>
+<style>#spRings{display:none!important}#spB.nar{max-width:min(250px,30vw)!important;font-size:13px}</style>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -1619,7 +1620,7 @@ function shop(){const items=S.shopItems;
  draw()}
 function itemPick(){if(!S||!S.pendIt)return;const pool=itemPool(),opts=[];while(opts.length<3&&opts.length<pool.length){const k=rnd(pool);if(!opts.includes(k))opts.push(k)}
  $('pick').classList.remove('shopm','runem');$('pick').classList.add('itemm');
- $('pickT').textContent='Botín del minijefe';$('pickS').textContent='Elige un objeto. Los objetos mejoran a los PERSONAJES a los que sirven.';
+ $('pickT').textContent='Botín del minijefe';setTimeout(()=>{if(S&&!S.tut)tip('loot','<b>Botín</b>: elige <b>uno de los tres</b>. Si no te convence ninguno, puedes cambiarlos por 1 de plata.',['#pickO'],{btn:'Vale'})},450);$('pickS').textContent='Elige un objeto. Los objetos mejoran a los PERSONAJES a los que sirven.';
  $('pickO').innerHTML=opts.map((k,i)=>`<button class="offer" data-i="${i}">${IT_I[k]?IMG('it-'+k,'oic'):`<span class="oic rem">${ITEMS[k][0]}</span>`}<b>${ITEMS[k][1]}</b><small class="oTag iT">OBJETO · personajes</small><span>${ITEMS[k][2]}${ITEMS[k][3].startsWith('band:')?'':'. Afecta '+ITFOR(k)}.</span></button>`).join('');
  $('pickO').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const k=opts[+b.dataset.i];S.items.push(k);disc('item',k);track('objeto',{nombre:k});S.pendIt--;$('pick').classList.remove('on','itemm');render();if(S.pendIt)setTimeout(itemPick,300);else setTimeout(()=>tip('item','Los <b>objetos</b> (cuadrados marrones, arriba a la izquierda) mejoran a tus personajes. Las <b>runas</b> (círculos morados) cambian la máquina.',['#inv'],{btn:'Vale'}),400)};
  $('pickX').innerHTML=`Cambiar opciones (1 ${IMG('ui-plata')} · tienes ${S.silver})`;$('pickX').disabled=S.silver<1;$('pickX').onclick=()=>{if(S.silver<1)return;S.silver-=1;itemPick()};
@@ -1761,8 +1762,32 @@ function lvlTips(){if(!S||S.tut||S.map===0||S.inf||S.phase!=='prep'||SP.on||S.pe
  if(us.some(u=>u.g>0)&&tip('rare','¿Ves el <b>contorno de color</b>? Es la <b>rareza</b>: gris, verde, azul, morado y dorado. Cuanto más rara, más fuerte y más <b>marcas</b> le caben, pero necesita más niveles para ascender (gris en el 5, verde en el 6, azul en el 8…).',['field'],{btn:'Vale'}))return;
  if(S.lv>=2&&Object.keys(cnt).length>=2&&tip('fuse2','También puedes fusionar personajes de <b>distinta clase</b>: el que recibe se queda la <b>marca</b> del otro (el Jinete da Espuelas, el Pistolero da Puntería…). Un gris tiene sitio para 1 marca, un verde para 2, un azul para 3… Si ya no le caben, sube un nivel más.',['field'],{btn:'Entendido'}))return;
  if(S.lv>=3&&S.wave===1&&tip('rules','Cada nivel añade <b>reglas</b> que lo hacen más difícil (enemigos con más vida, uno más por oleada…). Las ves al elegir el nivel en el mapa.',['#wave'],{btn:'Vale'}))return}
+// ===== Guía del Manco: va explicando cada cosa la primera vez que aparece =====
+function guideRun(){if(!S||S.tut||S.map===0||S.inf||S.phase!=='prep'||SP.on||S.peeking||$('pick').classList.contains('on'))return;const m=$('machine'),open=m&&!m.classList.contains('closed'),M=S.M||{},V='Vale';
+ if(S.lv===10&&S.wave===1&&tip('super','En el nivel 10 te espera el <b>superjefe</b>. Cada 2 oleadas lanza una <b>maldición</b> que dura esa oleada: tacha una casilla de la máquina, sube los precios, tapa la vista con niebla o te roba oro.',['#ribbon'],{btn:V}))return;
+ if(S.wave===M.duel&&tip('duel','<b>Duelo</b> contra un pistolero muy duro. Si lo pierdes, <b>se acaba la partida</b> aunque te queden vidas. Prepara bien a tu cuadrilla antes de pelear.',['#ribbon'],{btn:V}))return;
+ if(S.wave===M.boss&&tip('boss','¡Llega el <b>jefe</b> del nivel! Igual que en los duelos, si pierdes contra él <b>se acaba la partida</b>. Si lo vences, ganas el nivel.',['#ribbon'],{btn:V}))return;
+ if(S.wave===1&&S.spins>=1&&$('enPrev')&&!$('enPrev').hidden&&tip('enprev','Aquí ves <b>quién viene</b> en la próxima oleada. Toca <b>ver</b> para que se asomen un momento al campo.',['#enPrev'],{btn:V}))return;
+ if(open&&S.wave===1&&S.spins>=2&&tip('drawer','Con esta <b>pestaña</b> abres y cierras mi máquina. Ciérrala cuando quieras ver todo el campo para colocar a tu cuadrilla.',['#machTab'],{btn:V}))return;
+ if(S.wave===2&&tip('lives',`En este nivel tienes <b>${S.lives} vidas</b>. Si pierdes una oleada normal, pierdes una vida y sigues. Sin vidas, se acaba la partida.`,['#lives'],{btn:V}))return;
+ if(open&&S.wave>=2&&S.spins>=1&&tip('nudge','Los botones <b>▼</b> bajan un rodillo una casilla. El número rojo es cuántos te quedan en esta oleada: úsalos para completar una línea.',['#nuds'],{btn:V}))return;
+ if(open&&S.wave>=2&&$('runeC')&&tip('runec','Este contador te dice cuántas <b>tiradas</b> te faltan para la próxima <b>runa</b>. Cada runa pide alguna tirada más que la anterior.',['#runeC'],{btn:V}))return;
+ if(open&&S.wave>=3&&tip('odds','Toca el <b>dado</b> de mi cartel para ver las <b>probabilidades</b> de cada símbolo.',['#odds'],{btn:V}))return;
+ if(S.wave>=3&&(S.gold||0)>=60&&tip('interest','El oro que <b>no gastes</b> te da <b>intereses</b> al acabar cada oleada (hasta 50). A veces compensa guardar en vez de tirar.',['#gold'],{btn:V}))return}
+function mtip(k,txt,tg){P.tips=P.tips||{};if(P.tips[k]||SP.on||S)return false;P.tips[k]=1;saveP();spot(txt,tg,{key:k,btn:'Vale',cb:()=>setTimeout(guideMenu,350)});return true}
+function guideMenu(){if(!P.tut||P.test||S)return;const on=i=>$(i)&&$(i).classList.contains('on'),nb=Object.keys(P.beat||{}).filter(k=>!k.startsWith('0')).length;
+ if(on('title')&&!document.querySelector('.ov.on:not(#title):not(#menu)')){
+  if(mtip('m_play','¡Tutorial superado! Ya puedes jugar la <b>campaña</b>: el Mundo 1 te espera. Toca <b>JUGAR</b>.',['#tPlay']))return;
+  if(treeOk()&&anyBuy()&&mtip('m_tree','¡Tienes <b>calaveras</b> para el <b>Árbol</b>! Ahí compras mejoras que duran para siempre: más oro, más vida, una máquina mejor… y cada clase tiene su propio árbol.',['#tTree']))return;
+  if(nb>=1&&mtip('m_book','En la <b>Biblioteca</b> se apunta todo lo que descubres: personajes, enemigos, objetos, runas y bandos. Al completar páginas te doy premios.',['#tBook']))return;
+  if(nb>=2&&mtip('m_store','En la <b>Tienda</b> cambias calaveras por máquinas nuevas. Solo cambian cómo se ve: nunca dan ventaja.',['#tStore']))return;
+  if(nb>=1&&$('tGift')&&$('tGift').offsetWidth&&mtip('m_gift','Aquí te dejo de vez en cuando un <b>regalo</b>. Cuando lo veas brillar, pásate a recogerlo.',['#tGift']))return}
+ if(on('hub')){
+  if(chalOk()&&mtip('h_chal','<b>Desafíos</b>: un reto diario y otro semanal con reglas especiales. Si los superas, te llevas calaveras extra.',['#tChal']))return;
+  if(nb>=2&&mtip('h_ev','<b>Eventos</b>: en fechas especiales, como Navidad, hay retos con premios que solo salen esos días.',['#tEv']))return;
+  if(infUnlocked()&&mtip('h_inf','<b>Modo infinito</b>: oleadas sin final para ver hasta dónde llegas.',['#tInf']))return}}
 function shopTip(){if(S&&!S.tut&&S.phase==='prep'&&$('shopBtn').classList.contains('can'))tip('shop','Ya tienes <b>plata</b> para la <b>tienda</b>. Ganas 1 por cada oleada superada y 2 por cada minijefe. Con ella compras objetos que mejoran a tu cuadrilla.',['#shopBtn'],{btn:'Vale'})}
-function render(){if(!S)return;render2();if(!S.tut&&S.map>0)setTimeout(()=>{lvlTips();shopTip();synTip()},0)}
+function render(){if(!S)return;render2();if(!S.tut&&S.map>0)setTimeout(()=>{lvlTips();shopTip();synTip();guideRun()},0)}
 function enPrev(){const e=$('enPrev');if(!e)return;const sb=$('shopBtn');if(!S||S.phase!=='prep'||!S.en.length){e.hidden=true;sb&&sb.style.removeProperty('top');return}requestAnimationFrame(()=>{if(sb&&!e.hidden)sb.style.setProperty('top',(e.offsetTop+e.offsetHeight+8)+'px','important')});if(S.fog){e.innerHTML='<b>Vienen</b> ❓❓❓<small>🌫️ La niebla del jefe no deja ver</small>';e.hidden=false;return}const g={};let cerca=0,lejos=0,jefe=0;
  for(const x of S.en){(g[x.t]=g[x.t]||{n:0,b:x.boss}).n++;if(x.boss)jefe++;else if(x.rng>2)lejos++;else cerca++}
  e.innerHTML=`<b>Vienen</b>${Object.entries(g).map(([t,o])=>`<span class="ep${o.b?' bo':''}">${ESPR[t]?`<img src="${ESPR[t].idle.src}" alt="">`:ENE[t].e}×${o.n}</span>`).join('')}<small>${[cerca&&`🗡️ ${cerca} de cerca`,lejos&&`🎯 ${lejos} de lejos`,jefe&&`💀 ${jefe} jefe`].filter(Boolean).join(' · ')} · <u>ver</u></small>`;e.hidden=false}
@@ -2017,7 +2042,7 @@ function vids(){const low=(P.q??2)===0;document.body.classList.toggle('lowq',low
  if(t){if(!low&&$('title').classList.contains('on'))t.play().catch(()=>{});else t.pause()}
  if(s){if(!low&&$('pick').classList.contains('shopm')&&$('pick').classList.contains('on'))s.play().catch(()=>{});else s.pause()}}
 setInterval(vids,700);
-function title(){S=null;$('lvls')&&$('lvls').classList.remove('on');titleBadge&&titleBadge();setTimeout(()=>firstSteps('title'),60);$('tTree').classList.toggle('lockd',!treeOk());setTimeout(unlockSpots,700);['menu','load','msg','pick','book','opts','store'].forEach(i=>$(i).classList.remove('on'));tut();$('title').classList.add('on');music()}
+function title(){S=null;$('lvls')&&$('lvls').classList.remove('on');titleBadge&&titleBadge();setTimeout(()=>firstSteps('title'),60);$('tTree').classList.toggle('lockd',!treeOk());setTimeout(unlockSpots,700);setTimeout(guideMenu,1500);['menu','load','msg','pick','book','opts','store'].forEach(i=>$(i).classList.remove('on'));tut();$('title').classList.add('on');music()}
 $('tPlay').onclick=()=>(P.tut||P.test)?hub():menu();
 $('tBook').onclick=()=>book();
 $('menuBack').onclick=()=>{$('menu').classList.remove('on');(P.tut||P.test)?hub():title()};
@@ -2058,7 +2083,7 @@ const CTAL={"ayudante": {"a": ["Placa de hierro", "Provoca cada 6 s en vez de 8"
 // ================= FOCO DEL TUTORIAL =================
 // Oscurece y pone en gris todo menos lo que se señala. Los huecos dejan tocar lo de debajo.
 const SP={on:false,txt:'',tg:[],btn:'',cb:null,key:'',auto:false,html:''};
-function spot(txt,tg,o){o=o||{};SP.on=!!txt;SP.txt=txt||'';SP.tg=tg||[];SP.btn=o.btn||'';SP.cb=o.cb||null;SP.key=o.key||'';SP.auto=!!o.auto;SP.html='';spDraw()}
+function spot(txt,tg,o){o=o||{};SP.nar=0;SP.on=!!txt;SP.txt=txt||'';SP.tg=tg||[];SP.btn=o.btn||'';SP.cb=o.cb||null;SP.key=o.key||'';SP.auto=!!o.auto;SP.html='';spDraw()}
 function spRect(t){if(t==='field'){const c=cv.getBoundingClientRect();return {x:c.left+4,y:c.top+c.height*(Y0-.1),w:c.width*MID-8,h:c.height*(Y1-Y0+.16)}}
  const e=document.querySelector(t);if(!e||!e.getClientRects().length)return null;const b=e.getBoundingClientRect();if(b.width<2||b.right<0||b.left>innerWidth)return null;return {x:b.left,y:b.top,w:b.width,h:b.height}}
 function spBlocked(rs){const ovs=[...document.querySelectorAll('.ov.on')].filter(o=>!['title','menu'].includes(o.id));
@@ -2069,13 +2094,17 @@ function spDraw(){const o=$('spot');if(!o)return;if(!SP.on){o.classList.remove('
  if(spBlocked(rs)){o.classList.remove('on');return}
  const W0=innerWidth,H0=innerHeight;let d=`M0 0H${W0}V${H0}H0Z`;for(const r of rs)d+=`M${r.x} ${r.y}h${r.w}v${r.h}h${-r.w}Z`;
  $('spDim').style.clipPath=`path(evenodd,"${d}")`;
- $('spRings').innerHTML=rs.map(r=>`<i style="left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px"></i>`).join('');
  const h=`<p>${SP.txt}</p>${SP.btn?`<button id="spOk">${SP.btn}</button>`:''}`;const B=$('spB');if(SP.html!==h){B.innerHTML=h;SP.html=h}
- const bw=B.offsetWidth,bh=B.offsetHeight;let x=W0/2-bw/2,y=H0/2-bh/2;
- if(rs.length){const r=rs[0],cx0=r.x+r.w/2;const sp={below:H0-(r.y+r.h),above:r.y,right:W0-(r.x+r.w),left:r.x};
-  if(sp.below>=bh+10){y=r.y+r.h+8;x=cx0-bw/2}else if(sp.above>=bh+10){y=r.y-bh-8;x=cx0-bw/2}else if(sp.left>=bw+10){x=r.x-bw-8;y=r.y+r.h/2-bh/2}else if(sp.right>=bw+10){x=r.x+r.w+8;y=r.y+r.h/2-bh/2}
-  // que no tape otro hueco
-  for(const q of rs.slice(1))if(x<q.x+q.w&&x+bw>q.x&&y<q.y+q.h&&y+bh>q.y){y=Math.max(6,Math.min(H0-bh-6,q.y-bh-8))}}
+ B.classList.toggle('nar',!!SP.nar);let bw=B.offsetWidth,bh=B.offsetHeight;
+ // busca el hueco donde el cartel no tape nada de lo que se ilumina
+ const best=()=>{let bx=W0/2-bw/2,by=H0/2-bh/2,bs=1e18;const cl=(v,a,b)=>Math.max(a,Math.min(b,v));const cand=[];
+  for(const r of rs){const cxr=r.x+r.w/2,cyr=r.y+r.h/2;for(const ax of [cxr-bw/2,r.x,r.x+r.w-bw]){cand.push([ax,r.y+r.h+10],[ax,r.y-bh-10])}for(const ay of [cyr-bh/2,r.y,r.y+r.h-bh]){cand.push([r.x-bw-10,ay],[r.x+r.w+10,ay])}}
+  for(const fx of [6,W0/2-bw/2,W0-bw-6])for(const fy of [6,H0/2-bh/2,H0-bh-6])cand.push([fx,fy]);
+  const t0=rs[0]?{x:rs[0].x+rs[0].w/2,y:rs[0].y+rs[0].h/2}:{x:W0/2,y:H0/2};
+  for(let [x,y] of cand){x=cl(x,6,W0-bw-6);y=cl(y,6,H0-bh-6);let ov=0;for(const r of rs){const ix=Math.min(x+bw,r.x+r.w+4)-Math.max(x,r.x-4),iy=Math.min(y+bh,r.y+r.h+4)-Math.max(y,r.y-4);if(ix>0&&iy>0)ov+=ix*iy}
+   const sc=ov*1000+Math.hypot(x+bw/2-t0.x,y+bh/2-t0.y);if(sc<bs){bs=sc;bx=x;by=y}}return [bx,by,bs]};
+ let [x,y,sc]=rs.length?best():[W0/2-bw/2,H0/2-bh/2,0];
+ if(rs.length&&sc>=1000&&!SP.nar){SP.nar=1;B.classList.add('nar');bw=B.offsetWidth;bh=B.offsetHeight;[x,y]=best()}
  const L=Math.max(6,Math.min(W0-bw-6,x)),T=Math.max(6,Math.min(H0-bh-6,y));B.style.left=L+'px';B.style.top=T+'px';
  let tl='';if(rs.length){const r=rs[0];if(T>=r.y+r.h-2)tl='up';else if(T+bh<=r.y+2)tl='down';B.style.setProperty('--tx',Math.max(18,Math.min(bw-18,r.x+r.w/2-L))+'px')}B.dataset.t=tl;o.classList.add('on')}
 (function spLoop(){if(SP.on)spDraw();requestAnimationFrame(spLoop)})();
@@ -2185,9 +2214,11 @@ $('libGrid').onclick=ev=>{const b=ev.target.closest('[data-lk]');if(!b)return;LI
 $('libPct').onclick=ev=>{const b=ev.target.closest('[data-lm]');if(!b||b.disabled)return;const p=+b.dataset.lm,r=(LMIL.find(x=>x[0]===p)||[0,0])[1];P.libR[p]=1;P.sk+=r;saveP();sfx('coin',0,0);toast(`¡Biblioteca al ${p}%! +${r} calaveras`);track('biblioteca_premio',{pct:p});libDraw();titleBadge()};
 $('libClose').onclick=()=>$('lib').classList.remove('on');
 // ================= HISTORIA (antes del tutorial) =================
-const LORE=[['art/v/lore-1.webp','art/v/menu.webp','Hace mucho, el bandido más temido del Oeste le hizo trampas al Diablo en una partida de cartas. Lo pillaron. Perdió el brazo… y la vida.'],
- ['art/v/lore-2.webp','art/v/bg0.webp','Ahora es <b>el Manco</b>: un esqueleto atado para siempre a su vieja tragaperras. Y cada noche, los <b>Desalmados</b> salen de las tumbas y atacan el saloon <b>por la derecha</b>.'],
- ['art/v/lore-3.webp','art/v/bg1.webp','Su máquina invoca a una <b>cuadrilla</b> de forasteros. Tú los colocas en <b>la mitad izquierda</b> y aguantas <b>ronda tras ronda</b>. Si te tumban, pierdes una vida. ¿Te apuntas, forastero?']];
+const LORE=[['art/v/lore-1.webp','art/v/menu.webp','Hace mucho, el bandido más temido del Oeste se sentó a jugar a las cartas <b>con el mismísimo Diablo</b>… y le hizo trampas. Lo pillaron. Perdió el brazo, y después la vida.'],
+ ['art/v/lore-2.webp','art/v/bg0.webp','Ahora es <b>el Manco</b>: un esqueleto atado para siempre a la tragaperras del saloon. Cada noche, los <b>Desalmados</b> salen de las tumbas y atacan <b>por la derecha</b>.'],
+ ['art/v/carga.webp','art/v/menu.webp','Pero el Diablo le dejó una trampa con premio: <b>su máquina</b>. Cada tirada cuesta <b>oro</b>, y tres iguales en línea traen a un forastero dispuesto a pelear por él.'],
+ ['art/v/lore-3.webp','art/v/bg1.webp','Esa es tu <b>cuadrilla</b>. Tú la colocas en <b>la mitad izquierda</b>, la mejoras y la fusionas, y aguantas <b>oleada tras oleada</b>.'],
+ ['art/v/mundo-1.webp','art/v/bg1.webp','Vence a los <b>jefes</b> de cada mundo y quizá el Manco recupere lo que perdió. Yo te enseño cómo va todo sobre la marcha. ¿Te apuntas, forastero?']];
 // saltar el tutorial (al empezar de cero): da lo mismo que completarlo
 function skipTut(){P.tut=1;P.lore=1;P.beat=P.beat||{};P.beat['0_0']=1;for(const k of ['navajero','cazabufalos'])if(!P.unl.includes(k))P.unl.push(k);saveP();track('tutorial_saltado',{});
  $('lore').classList.remove('on');spot('');$('pick').classList.remove('on');$('msg')&&$('msg').classList.remove('on');S=null;$('skipTut').hidden=true;render&&0;title();$('title').classList.add('on');toast('Tutorial saltado. Tienes el Navajero, el Cazabúfalos y el Mundo 1 abiertos')}
@@ -2196,7 +2227,7 @@ function lore(done){$('skipTut').hidden=false;let i=0;const o=$('lore');const sh
  const end=()=>{o.classList.remove('on');P.lore=1;saveP();track('historia_vista',{hasta:i+1});done()};
  $('loreN').onclick=()=>{if(++i>=LORE.length)end();else show()};$('loreS').onclick=end;o.classList.add('on');show()}
 // ================= MENÚ DE JUEGO (hub con modos) =================
-function hub(){S=null;['menu','load','msg','pick','lvls','chal','evs'].forEach(i=>$(i)&&$(i).classList.remove('on'));$('title').classList.remove('on');
+function hub(){S=null;['menu','load','msg','pick','lvls','chal','evs'].forEach(i=>$(i)&&$(i).classList.remove('on'));$('title').classList.remove('on');setTimeout(guideMenu,900);
  const done=Object.values(P.lv||{}).reduce((a,b)=>a+b,0),d=retoDef('d'),w=retoDef('w'),e=evNow(),inf=(P.inf&&P.inf.best)||0,infOk=infUnlocked();
  $('hubSk').innerHTML=`${SKI()} <b>${P.sk||0}</b>`;
  $('tCampS').textContent=`${done} de 20 niveles superados`;
