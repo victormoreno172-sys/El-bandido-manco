@@ -870,6 +870,16 @@ label.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px
 #ribbon .rmore{flex:none;font-size:11px;opacity:.7;padding-left:4px}
 #enPrev{max-width:23%!important}
 </style>
+<style>
+#lives .lvl2{font-size:10px;font-weight:700;opacity:.85;margin-left:3px}
+#machine{position:relative}
+#machine #runeC{position:absolute;top:4px;right:4px;transform:scale(.92);transform-origin:top right;z-index:6;display:flex!important;align-items:center;gap:6px;padding:4px 10px 4px 5px;border-radius:12px;background:linear-gradient(#3b2160,#1e0f33)!important;border:2px solid #c77dff!important;box-shadow:0 0 10px #c77dff66,0 3px 6px #000a;color:#f0d9ff;line-height:1}
+#machine #runeC span{display:flex;flex-direction:column;align-items:flex-start}
+#machine #runeC b{font:400 17px Rye,serif;color:#fff}
+#machine #runeC small{font-size:9px;font-weight:700;opacity:.85;white-space:nowrap}
+#machine #runeC .rcI{width:24px;height:24px;font-size:15px}
+#machine.closed #runeC{display:none!important}
+</style>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -1172,7 +1182,7 @@ function loadout(m,lv){const sel=new Set();const max=6;
 function start(map,sel,lv){if(AR.cap<99||AR.fx<99||AR.bad<0){AR.cap=99;AR.fx=99;AR.bad=0;AR.e=0;setTimeout(fit,0)}setTimeout(()=>track(map===0?'tutorial_empieza':'partida_empieza',{mundo:map,nivel:lv||1,clases:(sel||[]).join(',')}),0);if(SP.key==='first')spot('');
  S={nextRune:5,runeGap:5,map,sel,lv:map===0?0:(lv||1),diff:0,wave:1,gold:map===0?100:350,silver:0,lives:5,cap:5,spins:0,total:0,nud:1,baseNud:1,wb:{},wild:0,disc:1,luck:1,bank:0,casc:0,gHp:1,gAtk:1,
   units:[],items:[],grid:null,prevWins:new Set(),phase:'prep',en:[],fx:[],shots:[],dry:0,fuse:false,tut:map===0?{}:null};
- S.grid=[0,1,2].map(()=>[sym(),sym(),sym()]);S.M=lvMap(map,S.lv||1);if(map>0){if(S.lv>=4)S.disc*=1.15;if(S.lv>=7)S.lives=4}
+ S.grid=[0,1,2].map(()=>[sym(),sym(),sym()]);S.M=lvMap(map,S.lv||1);if(map>0){if(S.lv>=4)S.disc*=1.15;S.lives=S.lv>=7?3:S.lv>=4?4:5}
  skin(map);metaStart();prep();metaAfter()}
 function metaStart(){if(S.map===0)return;S.gold+=40*TL('banco-1');S.silver+=TL('tienda-1');S.lives+=TL('banco-6')-(TL('banco-9')?1:0);S.cap+=TL('cuadrilla-4');S.baseNud+=TL('maquina-2')+TL('maquina-8');S.luck=1+.15*TL('maquina-3');S.gHp*=1+.04*TL('cuadrilla-1');S.gAtk*=1+.04*TL('cuadrilla-2');S.gHp*=1+.02*TS('hp');S.gAtk*=1+.02*TS('atk');S.gold+=10*TS('gold');S.disc*=1-.01*TS('disc');S.luck*=1+.02*TS('luck')}
 function metaAfter(){if(S.map===0)return;if(TL('cuadrilla-7')){const u=mkUnit(rnd(S.sel),1);place(u);setTimeout(()=>toast('Veterano: '+CL[u.c].n+' se une a la cuadrilla'),400)}if(TL('tienda-5a'))setTimeout(()=>{if(S&&S.phase==='prep')amulet()},700);render()}
@@ -1284,7 +1294,7 @@ function ribB(){if(!S||!S.M)return;const M=S.M;const m=$('machine'),narrow=m&&!m
  if(!inf&&z<M.waves)h+=`<span class="rmore">… ${M.waves}</span>`;$('ribbon').innerHTML=h}
 function ribR(){if(S&&S.M)ribB();const m=$('machine'),f=$('field'),rb=$('ribbon');if(!m||!f||!rb)return;const open=!m.classList.contains('closed'),fr=f.getBoundingClientRect(),mr=m.getBoundingClientRect();if(open&&mr.width&&mr.left<fr.right)rb.style.setProperty('right',Math.max(64,fr.right-mr.left+10)+'px','important');else rb.style.removeProperty('right')}
 function drawer(open,inFight){setTimeout(ribR,20);setTimeout(ribR,420);const m=$('machine');if(!m)return;m.classList.toggle('closed',!open);$('machTab').classList.toggle('open',open);$('app').classList.toggle('dopen',open);$('fight2').style.display=!inFight&&S&&S.phase==='prep'?'block':'none'}
-{const hud=$('hud'),sk=document.createElement('span');sk.className='st';sk.id='skull';hud.insertBefore(sk,$('silver'));hud.insertBefore($('inv'),$('gold'));hud.insertBefore($('info'),$('next'));const rc=document.createElement('span');rc.className='st';rc.id='runeC';hud.insertBefore(rc,$('next'));rc.onclick=()=>S&&toast(`Runa en ${Math.max(1,S.nextRune-S.total)} tirada${S.nextRune-S.total===1?'':'s'}. Cada runa tarda 1 tirada más que la anterior (5, 6, 7…).`);hud.insertBefore($('gold'),$('cfgBtn'));hud.insertBefore($('goldFx'),$('cfgBtn'))}
+{const hud=$('hud'),sk=document.createElement('span');sk.className='st';sk.id='skull';hud.insertBefore(sk,$('silver'));hud.insertBefore($('inv'),$('gold'));hud.insertBefore($('info'),$('next'));const rc=document.createElement('span');rc.className='st';rc.id='runeC';($('machine')||hud).appendChild(rc);rc.onclick=()=>S&&toast(`Runa en ${Math.max(1,S.nextRune-S.total)} tirada${S.nextRune-S.total===1?'':'s'}. Cada runa tarda 1 tirada más que la anterior (5, 6, 7…).`);hud.insertBefore($('gold'),$('cfgBtn'));hud.insertBefore($('goldFx'),$('cfgBtn'))}
 function fight(){drawer(false,1);S.silv0=S.silver;S.nudLeft=S.nud;
  if(!S||S.phase!=='prep'||S.spinning||!board().length)return;
  if(over()){toast('Te pasas del límite: fusiona antes de pelear');return}
@@ -1623,8 +1633,8 @@ function render2(){const M=S.M;enPrev();
  $('fight').disabled=S.phase!=='prep'||S.spinning||!nb||over();$('fight').textContent=!nb?'Tira primero':over()?'Fusiona primero':'¡A pelear!';$('fight2').disabled=$('fight').disabled;$('fight2').textContent=$('fight').textContent;alignNuds();
  $('info').innerHTML=`${IMG('ui-unidades')}<b class="${over()?'bad':''}">${S.units.length}/${S.cap}</b>`;
  $('wave').textContent=S.inf?`Modo infinito · Oleada ${S.wave} · Récord ${(P.inf&&P.inf.best)||0}`:`${S.map?WN[S.map]+' · Nivel '+S.lv:'Tutorial'} · Oleada ${S.wave}/${M.waves}`+(S.wave===M.duel?' · DUELO':S.wave===M.boss?' · JEFE':'');
- skHud();$('gold').innerHTML=`<img class="hi" src="${ICON.oro}" alt="Oro">${S.gold}`;$('silver').innerHTML=`<img class="hi" src="${ICON.plata}" alt="Plata">${S.silv0??S.silver}`;$('lives').innerHTML=`<img class="hi" src="${ICON.vidas}" alt="Vidas">${S.lives}`;
- {const rl=Math.max(1,(S.nextRune||5)-S.total);$('runeC').style.display=S.tut?'none':'';$('runeC').classList.toggle('soon',rl===1);$('runeC').innerHTML=`<i class="rcI">ᚱ</i>${rl}`;$('runeC').title='Tiradas para la próxima runa'}
+ skHud();$('gold').innerHTML=`<img class="hi" src="${ICON.oro}" alt="Oro">${S.gold}`;$('silver').innerHTML=`<img class="hi" src="${ICON.plata}" alt="Plata">${S.silv0??S.silver}`;$('lives').innerHTML=`${IMG('st-hp','hi')}${S.lives}<small class="lvl2">vidas</small>`;$('lives').title='Vidas que te quedan: pierdes una si pierdes una ronda normal. Si pierdes un duelo o un jefe, se acaba la partida';
+ {const rl=Math.max(1,(S.nextRune||5)-S.total);$('runeC').style.display=S.tut?'none':'';$('runeC').classList.toggle('soon',rl===1);$('runeC').innerHTML=`<i class="rcI">ᚱ</i><span><b>${rl}</b><small>tirada${rl===1?'':'s'} para runa</small></span>`;$('runeC').title='Tiradas para la próxima runa'}
  $('next').innerHTML=S.wave<M.duel?`${IMG('ui-duelo')}Duelo en ${M.duel-S.wave}`:M.boss&&S.wave<M.boss?`${IMG('ui-jefe')}Jefe en ${M.boss-S.wave}`:'';
  const bc=bandCount();$('syn').innerHTML=Object.keys(bc).map(k=>`<span style="border-color:${BANDS[k].c};opacity:${bc[k]>=2?1:.55}">${bdIcon(k)}${BANDS[k].n} ${bc[k]}/${bc[k]>=4?4:bc[k]>=2?4:2}${bc[k]>=2?': '+BANDS[k].d[bc[k]>=4?1:0]:''}</span>`).join('')}
 let PAUSED=false;
