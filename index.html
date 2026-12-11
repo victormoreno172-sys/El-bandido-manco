@@ -1207,7 +1207,7 @@ function makeWave(){
  S.en=[];
  const put=(arr,x)=>arr.forEach((t,i)=>{const b=ENE[t],kk=b.boss?M.k*(lvl?(1+.06*Math.max(0,w-5)+.02*Math.max(0,w-10)**2)*LF:1):k,
    hp=b.hp*kk*D.hp*(S.map===0&&b.boss?.6:1)*(b.boss?.6*(lvl?.9:1):(lvl?1.4:1))*(lvl&&b.mini&&L>=6?1.3:1)*(S.mix&&b.boss&&!b.mini&&list.filter(x=>ENE[x].boss&&!ENE[x].mini).length>1?.65:1),
-   atk=b.atk*kk*D.atk*(S.map===0&&b.boss?.7:1)*(b.boss?.9*(lvl?.9:1):(lvl?1.6:1))*(lvl&&L>=5?1.15:1);
+   atk=b.atk*kk*D.atk*(S.map===0&&b.boss?.7:1)*(b.boss?(L<=2?.8:.9)*(lvl?.9:1):(lvl?(L<=2?1.3:1.5):1))*(lvl&&L>=5?1.15:1);
   S.en.push({t,...b,hp,max:hp,atk,mv:b.mv*D.mv*(lvl&&L>=8?1.15:1),steal:b.steal||0,elite:false,px:x+(Math.random()-.5)*.03,py:Y0+(i+1)/(arr.length+1)*(Y1-Y0),cd:.6,sk:3,stun:0,root:0,mk:0,burnT:0})});
  put(cols.front,.64);put(cols.back,.86);put(cols.boss,.76);for(const e of S.en)disc('ene',e.t)}
 function alignNuds(){const n=$('nuds'),r=$('reels'),m=$('machine'),f=$('fight2');if(!n||!r||!m)return;const rr=r.getBoundingClientRect(),mr=m.getBoundingClientRect();if(!rr.width)return;
@@ -1400,7 +1400,7 @@ const canPromo=u=>(u.star===1&&u.lvl>=STARL[u.g][0])||(u.star===2&&u.lvl>=STARL[
 // calaveras que lleva ganadas esta partida (se cobran al acabar)
 function skPend(){if(!S||S.map===0)return 0;return (S.skD||0)*3+(S.skB||0)*6}
 function skHud(){const e=$('skull');if(!e)return;e.hidden=!S||S.map===0;if(e.hidden)return;const p=S.skShown??skPend();e.innerHTML=`<img class="hi" src="art/v/tp-coin.webp" alt="Calaveras">${P.sk}${p?`<small class="skp">+${p}</small>`:''}`;e.title='Calaveras para el Árbol del Manco: las que tienes y las que llevas ganadas en esta partida'}
-const fuseGain=b=>(FUSEL[b.g]||1)+Math.floor(Math.max(0,(b.lvl||1)-1)/3);
+const fuseGain=b=>(FUSEL[b.g]||1)+Math.floor(Math.max(0,(b.lvl||1)-1)/2);
 function absorb(a,b){track('fusion',{clase:a.c,rareza:a.g,con:b.g});a.lvl+=fuseGain(b);sfx('fuse',0,0);{const p=upos(a);puff(p.x,p.y-10,18,{k:'spark',sp:160,up:120,g:120,r:2.5,t:.7,c:'125,255,176'})}const mk=CL[b.c].mark,slots=GR[a.g].s;disc('mark',mk);
  if(a.marks[mk])a.marks[mk]=Math.min(5,a.marks[mk]+1);else if(Object.keys(a.marks).length<slots)a.marks[mk]=1;else a.lvl+=1;
  for(const k in b.marks)if(a.marks[k])a.marks[k]=Math.min(5,a.marks[k]+1);
