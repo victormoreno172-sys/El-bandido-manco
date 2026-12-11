@@ -774,6 +774,7 @@ label.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px
 .loF{display:flex;align-items:center;gap:10px}.loF .big{margin:0;min-width:150px}.loF .sec{margin:0}
 #loreD{flex:1;display:flex;gap:6px}#loreD i{width:10px;height:10px;border-radius:50%;background:#ffffff44}#loreD i.on{background:#ffd84a}
 </style>
+<div id="bossW"></div>
 <div class="ov scr" id="lib"><div class="hubTop"><button class="hubBack" id="libClose">‹ Volver</button><div class="hubH"><h1>Biblioteca del Sheriff</h1></div><div id="libPct"></div></div>
  <div id="libTabs"></div><div id="libBody"><div id="libGrid"></div><div id="libInfo"></div></div></div>
 <style>
@@ -817,6 +818,19 @@ label.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px
 <style>#runeC{cursor:pointer;display:inline-flex!important;flex-direction:row!important;align-items:center;white-space:nowrap}
 #runeC .rcI{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:13px;background:#c77dff;color:#1e0f33;box-shadow:0 0 6px #c77dff}
 #runeC.soon .rcI{animation:pulseB 1s infinite;box-shadow:0 0 12px #e0b0ff}#runeC .rcI{margin-right:4px}</style>
+<style>
+#ribbon .rsp{display:inline-flex;align-items:center}#ribbon .rsp .ri{height:1.5em!important;width:auto}#ribbon .rsp.cur .ri{height:1.9em!important;filter:drop-shadow(0 0 6px #ff5040)}
+#bossW{position:fixed;inset:0;z-index:40;pointer-events:none;display:grid;place-items:center;opacity:0}
+#bossW.on{animation:bwF 2.3s ease forwards}
+#bossW::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 40%,#c0141488 100%)}
+#bossW .bwIn{position:relative;display:flex;align-items:center;gap:14px;padding:10px 26px;background:linear-gradient(90deg,transparent,#1a0508ee 15%,#1a0508ee 85%,transparent);border-top:3px solid #e0503a;border-bottom:3px solid #e0503a;width:100vw;justify-content:center}
+#bossW img{height:clamp(60px,22dvh,120px);filter:drop-shadow(0 0 12px #e0503a)}
+#bossW b{display:block;font:400 clamp(34px,11dvh,64px) Rye,serif;color:#ff5040;text-shadow:0 3px 0 #000,0 0 22px #ff2a1a;letter-spacing:2px}
+#bossW span{display:block;font-weight:700;font-size:clamp(14px,4.5dvh,22px);color:#ffe0d0;text-shadow:0 2px 3px #000}
+#bossW.on .bwIn{animation:bwS 2.3s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes bwF{0%{opacity:0}8%{opacity:1}75%{opacity:1}100%{opacity:0}}
+@keyframes bwS{0%{transform:translateX(-60vw) skewX(-12deg)}14%{transform:translateX(0) skewX(0)}80%{transform:translateX(0) scale(1)}100%{transform:translateX(60vw) skewX(12deg)}}
+</style>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -1167,7 +1181,7 @@ function pull(){
 }
 function nudge(c){if(!S||S.phase!=='prep'||S.spinning||S.nud<1||!S.spins)return;S.nud--;
  const top=S.tut&&S.wave===2&&c===2?'pistolero':sym();S.grid[c]=[top,S.grid[c][0],S.grid[c][1]];render();resolve();render()}
-function prep(){S.phase='prep';const pk=!S.tut&&P.peek!==0;if(pk){S.peeking=1;setTimeout(()=>peek(1500),0)}if(S.map>0&&!S.inf&&(S.M.minis||[]).includes(S.wave))setTimeout(()=>tip('mini','En esta oleada viene un <b>minijefe</b> (la calavera de la cinta). Es más duro, pero si lo vences ganas <b>calaveras</b>, plata y un objeto.',['#ribbon'],{btn:'¡A por él!'}),900);S.silv0=null;DEAD.length=0;S.freeRe=0;if(CTL('tahur','m')&&board().some(u=>u.c==='tahur'))S.silver++;drawer(!pk);S.spins=0;S.fuse=false;S.shopItems=pick3();
+function prep(){S.phase='prep';const pk=!S.tut&&P.peek!==0;if(pk){S.peeking=1;setTimeout(()=>peek(1500),0)}if(!S.tut&&S.map>0)setTimeout(bossWarn,120);if(S.map>0&&!S.inf&&(S.M.minis||[]).includes(S.wave))setTimeout(()=>tip('mini','En esta oleada viene un <b>minijefe</b> (la calavera de la cinta). Es más duro, pero si lo vences ganas <b>calaveras</b>, plata y un objeto.',['#ribbon'],{btn:'¡A por él!'}),900);S.silv0=null;DEAD.length=0;S.freeRe=0;if(CTL('tahur','m')&&board().some(u=>u.c==='tahur'))S.silver++;drawer(!pk);S.spins=0;S.fuse=false;S.shopItems=pick3();
 S.nud=(TL('maquina-4')?Math.min(3,S.nudLeft||0):0)+(CTL('tahur','m')&&board().some(u=>u.c==='tahur')?1:0)+S.baseNud+(S.items.includes('deck')&&S.sel.includes('tahur')?1:0)+board().filter(u=>u.c==='tahur').reduce((a,u)=>a+1+(u.f3>=0?(CL.tahur.br[u.br].f3[u.f3].mod.nud||0):0),0);
  if(S.free1)S.freeSpin=1;S.silver+=S.silvW||0;makeWave();S.fx=[];S.shots=[];S.prevWins=new Set();render();tutStep(true);if(S.pendIt)setTimeout(()=>itemPick(),500);setTimeout(()=>{synTip();shopTip()},900)}
 // ---------- estadísticas ----------
@@ -1198,6 +1212,7 @@ function makeWave(){
  if(!lvl)list=(M.plan[w]||M.plan[M.waves]).slice();
  else{const p=S.inf?Math.min(10,1+Math.floor(w/3)):Math.max(1,Math.min(10,Math.round(w*10/M.waves)));list=(M.plan[p]||M.plan[10]).filter(t=>!ENE[t].boss);
   if(list.length>=6)list=list.filter((t,i)=>i%3!==2);
+  if(L===1&&!S.inf&&list.length>=4)list=list.filter((t,i)=>i%4!==3);
   if(L>=2&&w>=2&&list.length)list.push(rnd(list));if(L>=5&&w>=6&&list.length)list.push(rnd(list));
   if(S.mix){const pool=S.mix.flatMap(m=>(MAPS[m].plan[p]||MAPS[m].plan[10]).filter(t=>!ENE[t].boss));list=list.map(()=>rnd(pool))}
   const mm=S.mix?rnd(S.mix):S.map,mi=M.minis.indexOf(w);if(mi===0)list.push(mm===1?'duel1':'duel2');else if(mi>0)list.push(CHAMP[mm][(mi-1)%2]);
@@ -1206,7 +1221,7 @@ function makeWave(){
  const cols={front:[],back:[],boss:[]};for(const t of list)(ENE[t].boss?cols.boss:ENE[t].rng>2?cols.back:cols.front).push(t);
  S.en=[];
  const put=(arr,x)=>arr.forEach((t,i)=>{const b=ENE[t],kk=b.boss?M.k*(lvl?(1+.06*Math.max(0,w-5)+.02*Math.max(0,w-10)**2)*LF:1):k,
-   hp=b.hp*kk*D.hp*(S.map===0&&b.boss?.6:1)*(b.boss?.6*(lvl?(L===1?.8:.9):1):(lvl?(L===1?1.2:1.4):1))*(lvl&&b.mini&&L>=6?1.3:1)*(S.mix&&b.boss&&!b.mini&&list.filter(x=>ENE[x].boss&&!ENE[x].mini).length>1?.65:1),
+   hp=b.hp*kk*D.hp*(S.map===0&&b.boss?.6:1)*(b.boss?.6*(lvl?(L===1?.8:.9):1):(lvl?(L===1?1.1:1.4):1))*(lvl&&b.mini&&L>=6?1.3:1)*(S.mix&&b.boss&&!b.mini&&list.filter(x=>ENE[x].boss&&!ENE[x].mini).length>1?.65:1),
    atk=b.atk*kk*D.atk*(S.map===0&&b.boss?.7:1)*(b.boss?(L<=2?.8:.9)*(lvl?.9:1):(lvl?(L===1?1.15:L===2?1.3:1.5):1))*(lvl&&L>=5?1.15:1);
   S.en.push({t,...b,hp,max:hp,atk,mv:b.mv*D.mv*(lvl&&L>=8?1.15:1),steal:b.steal||0,elite:false,px:x+(Math.random()-.5)*.03,py:Y0+(i+1)/(arr.length+1)*(Y1-Y0),cd:.6,sk:3,stun:0,root:0,mk:0,burnT:0})});
  put(cols.front,.64);put(cols.back,.86);put(cols.boss,.76);for(const e of S.en)disc('ene',e.t)}
@@ -1270,7 +1285,7 @@ function useUlt(u,us,es){const C=CELL(),pw=u.s.pw,t=nearest(u,es);if(!t&&!['shie
 const ULTN=u=>({taunt:'Provoca',shield:'Escudo',aoeStun:'Aturde',explosion:'Explosión',charge:'Carga',stampede:'Estampida',gold:'Botín',drain:'Roba vida',execute:'Remate',volley:'Ráfaga',bigshot:'Disparo',mark:'Marca',trap:'Cepo',healAll:'Cura a todos',healOne:'Gran cura'})[u.s.ult];
 function upd(dt){
  if(!S||S.phase!=='battle')return;
- S.bt+=dt;const T=S.bt,GO=1.2,C=CELL(),V=mv=>(8+mv*10)*C/28,rage=T>45?2:1;
+ S.bt+=dt;const T=S.bt,GO=.5,C=CELL(),V=mv=>(8+mv*10)*C/28,rage=T>45?2:1;
  const us=board().filter(u=>u.hp>0),es=S.en.filter(e=>e.hp>0),last=TL('cuadrilla-9')&&us.length===1;
  const bt=bandTier();
  // aliados
@@ -1345,6 +1360,11 @@ function winFly(){const M=S.M;
  const skG=skPend()-(S.skShown||0);const t1=fly(ICON.oro,'gold',clamp(Math.round(gain/35),5,14),250),t2=sv?fly(ICON.plata,'silver',Math.min(sv,8),450):0,t3=skG>0&&S.map>0?fly('art/v/tp-coin.webp','skull',Math.min(skG,6),600):0;
  setTimeout(()=>{if(!S)return;S.gold+=gain;S.silv0=null;S.skShown=skPend();render();goldFx(gain);setTimeout(()=>{if(!S)return;S.wave++;prep()},350)},Math.max(t1,t2,t3)+30)}
 const BN={'¡VICTORIA!':'victoria','DERROTA':'derrota','¡DUELO!':'duelo','¡JEFE!':'jefe','¡BOTE!':'bote'};
+// aviso grande cuando toca minijefe, duelo o jefe
+function bossWarn(){if(!S||S.phase!=='prep')return;const M=S.M,w=S.wave,isB=w===M.boss,isD=w===M.duel,isM=(M.minis||[]).includes(w);if(!isB&&!isD&&!isM&&!(S.inf&&w%5===0))return;
+ const bs=S.en.filter(e=>ENE[e.t]&&ENE[e.t].boss),nm=[...new Set(bs.map(e=>ENE[e.t].n))].join(' y ');const t=isB||(S.inf&&w%10===0)?'¡JEFE!':isD?'¡DUELO!':'¡MINIJEFE!';
+ const el=$('bossW');el.innerHTML=`<div class="bwIn">${bs[0]&&ESPR[bs[0].t]?`<img src="${ESPR[bs[0].t].idle.src}" alt="">`:''}<div><b>${t}</b>${nm?`<span>${nm}</span>`:''}</div></div>`;
+ el.className='';void el.offsetWidth;el.className='on';sfx('jack',0,0);shake(10);vib(80);clearTimeout(bossWarn.t);bossWarn.t=setTimeout(()=>el.className='',2300)}
 function banner(t,ok,quiet){if(!quiet)sfx(ok?'victory':'defeat',0,0);const e=$('banner');e.innerHTML=BN[t]?`<img src="art/v/bn-${BN[t]}.webp" alt="${t}">`:t;e.className=ok?'on':'on bad';clearTimeout(banner.t);banner.t=setTimeout(()=>e.className='',quiet?1500:1050)}
 function endWave2(win){if(!win)track('oleada_perdida',{mundo:S.map,nivel:S.lv,oleada:S.wave});
  const M=S.M;S.phase='end';const sp=S.wave===M.duel||S.wave===M.boss;
@@ -1529,7 +1549,7 @@ function enPrev(){const e=$('enPrev');if(!e)return;const sb=$('shopBtn');if(!S||
  e.innerHTML=`<b>Vienen</b>${Object.entries(g).map(([t,o])=>`<span class="ep${o.b?' bo':''}">${ESPR[t]?`<img src="${ESPR[t].idle.src}" alt="">`:ENE[t].e}×${o.n}</span>`).join('')}<small>${[cerca&&`🗡️ ${cerca} de cerca`,lejos&&`🎯 ${lejos} de lejos`,jefe&&`💀 ${jefe} jefe`].filter(Boolean).join(' · ')} · <u>ver</u></small>`;e.hidden=false}
 function peek(ms){if(!S||S.phase!=='prep')return;S.peeking=1;drawer(false);clearTimeout(peek.t);peek.t=setTimeout(()=>{if(!S)return;S.peeking=0;if(S.phase==='prep')drawer(true);render()},ms||1500)}
 function render2(){const M=S.M;enPrev();
- {const a=Math.max(1,S.wave-1),z=Math.min(M.waves,a+4);let h='';for(let w=a;w<=z;w++)h+=`<span class="${w===S.wave?'cur':''}">${w}${w===M.duel?IMG('ui-duelo','ri'):w===M.boss||(M.minis||[]).includes(w)?IMG('ui-jefe','ri'):''}</span>`;$('ribbon').innerHTML=h}
+ {const a=Math.max(1,S.wave-1),z=Math.min(M.waves,a+4);let h='';for(let w=a;w<=z;w++){const sp=w===M.duel?'ui-duelo':w===M.boss||(M.minis||[]).includes(w)?'ui-jefe':'';h+=`<span class="${w===S.wave?'cur':''}${sp?' rsp':''}">${sp?IMG(sp,'ri'):w}</span>`};$('ribbon').innerHTML=h}
  $('spinInfo').innerHTML=`${IMG('ui-oro','sci')}<b>${cost()}</b>`;$('spinInfo').classList.toggle('poor',S.gold<cost());{const a=$('adSpin');if(a)a.hidden=!(S.map>0&&!S.tut&&S.phase==='prep'&&!S.spinning&&S.gold<cost()&&S.adSpinW!==S.wave&&(S.adSpinN||0)<3&&!over())}
  $('shopBtn').hidden=S.phase!=='prep'||!!S.tut;$('shopBtn').classList.toggle('can',S.phase==='prep'&&!S.tut&&(S.shopItems||[]).some(o=>!o.sold&&S.silver>=o.p));
  $('inv').innerHTML=S.items.map((k,i)=>`<button class="it" data-it="${i}" title="${ITEMS[k][1]}">${itIcon(k)}</button>`).join('')+(S.items.length&&(S.amus||[]).length?'<i class="isep"></i>':'')+(S.amus||[]).map(a=>`<button class="it am" data-am="${a}" title="${a}">${runeIc(AMU.findIndex(x=>x.n===a))}</button>`).join('');$('field').classList.toggle('over',over());
@@ -1585,7 +1605,7 @@ $('bookClose').addEventListener('click',()=>$('book').classList.remove('on'));
 $('shopBtn').addEventListener('click',()=>{if(S&&S.phase==='prep')shop()});
 $('speed').addEventListener('click',()=>{speed=speed===1?2:1;$('speed').innerHTML=IMG('ic-vel','ib')+'×'+speed});$('speed').innerHTML=IMG('ic-vel','ib')+'×1';
 try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}
-window.__G={mkUnit:(c,g)=>mkUnit(c,g),place:u=>place(u),retoDef:k=>retoDef(k),mkW:()=>makeWave(),amulet:a=>amulet(a),itemPick:()=>itemPick(),wTier:()=>wTier(),render:()=>render(),end:w=>endWave2(w),get S(){return S},absorb,start,P,pull,canPull,over,fight,GR,levels};
+window.__G={prep:()=>prep(),mkUnit:(c,g)=>mkUnit(c,g),place:u=>place(u),retoDef:k=>retoDef(k),mkW:()=>makeWave(),amulet:a=>amulet(a),itemPick:()=>itemPick(),wTier:()=>wTier(),render:()=>render(),end:w=>endWave2(w),get S(){return S},absorb,start,P,pull,canPull,over,fight,GR,levels};
 // ================= JUGO: sonido, partículas, animaciones =================
 // --- Sonido sintetizado (no necesita archivos) + música opcional art/musica.mp3 ---
 const SND={ctx:null,out:null,noise:null,on:P.snd!==0,last:{},mus:null};
