@@ -838,6 +838,22 @@ label.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px
 #hud #inv.m1 .it{width:clamp(22px,6.5dvh,28px)!important;height:clamp(22px,6.5dvh,28px)!important}#hud #inv.m1 img{width:80%;height:80%}
 #hud #inv.m2 .it{width:clamp(20px,5.5dvh,24px)!important;height:clamp(20px,5.5dvh,24px)!important}
 </style>
+<style>
+/* jefe final: más grande, relámpagos, grietas y la pantalla tiembla */
+#bossW.boss{animation:bwF 3.3s ease forwards}
+#bossW.boss::before{background:radial-gradient(ellipse at center,transparent 25%,#7a0000cc 100%);animation:bwPulse .42s ease-in-out 3}
+#bossW.boss::after{content:'';position:absolute;inset:0;background:#fff;opacity:0;animation:bwFlash 3.3s linear forwards}
+#bossW.boss .bwIn{animation:bwB 3.3s ease-out forwards;border-width:5px;border-color:#ffb020;background:linear-gradient(90deg,transparent,#2a0306f2 12%,#2a0306f2 88%,transparent);padding:16px 26px}
+#bossW.boss img{height:clamp(90px,34dvh,190px);filter:drop-shadow(0 0 18px #ff2a1a) drop-shadow(0 0 4px #ffb020)}
+#bossW.boss b{font-size:clamp(44px,15dvh,92px);color:#ffcf3a;text-shadow:0 4px 0 #000,0 0 26px #ff3010,0 0 60px #ff3010;animation:bwT .14s steps(2) 10}
+#bossW.boss span{font-size:clamp(16px,5.5dvh,28px);color:#ffd0b0}
+@keyframes bwB{0%{transform:scale(3);opacity:0;filter:blur(8px)}10%{transform:scale(.92);opacity:1;filter:blur(0)}16%{transform:scale(1.05);opacity:1}22%{transform:scale(1);opacity:1}85%{transform:scale(1);opacity:1;animation-timing-function:ease-in}100%{transform:scale(1.4);opacity:0;filter:blur(0)}}
+@keyframes bwT{0%{transform:translate(-2px,1px)}100%{transform:translate(2px,-1px)}}
+@keyframes bwPulse{0%,100%{opacity:.6}50%{opacity:1}}
+@keyframes bwFlash{0%{opacity:0}4%{opacity:.85}7%{opacity:0}17%{opacity:0}19%{opacity:.6}22%{opacity:0}30%{opacity:0}32%{opacity:.5}35%{opacity:0}100%{opacity:0}}
+#app.quake{animation:quake 1.5s cubic-bezier(.36,.07,.19,.97)}
+@keyframes quake{0%,100%{transform:none}5%{transform:translate(-9px,4px) rotate(-.6deg)}10%{transform:translate(8px,-5px) rotate(.5deg)}15%{transform:translate(-7px,-3px)}20%{transform:translate(6px,5px) rotate(.4deg)}28%{transform:translate(-8px,2px) rotate(-.5deg)}34%{transform:translate(7px,-4px)}40%{transform:translate(-5px,3px)}48%{transform:translate(6px,4px) rotate(.3deg)}56%{transform:translate(-4px,-3px)}64%{transform:translate(3px,2px)}75%{transform:translate(-2px,1px)}85%{transform:translate(1px,-1px)}}
+</style>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -1371,7 +1387,11 @@ const BN={'¡VICTORIA!':'victoria','DERROTA':'derrota','¡DUELO!':'duelo','¡JEF
 function bossWarn(){if(!S||S.phase!=='prep')return;const M=S.M,w=S.wave,isB=w===M.boss,isD=w===M.duel,isM=(M.minis||[]).includes(w);if(!isB&&!isD&&!isM&&!(S.inf&&w%5===0))return;
  const bs=S.en.filter(e=>ENE[e.t]&&ENE[e.t].boss),nm=[...new Set(bs.map(e=>ENE[e.t].n))].join(' y ');const t=isB||(S.inf&&w%10===0)?'¡JEFE!':isD?'¡DUELO!':'¡MINIJEFE!';
  const el=$('bossW');el.innerHTML=`<div class="bwIn">${bs[0]&&ESPR[bs[0].t]?`<img src="${ESPR[bs[0].t].idle.src}" alt="">`:''}<div><b>${t}</b>${nm?`<span>${nm}</span>`:''}</div></div>`;
- el.className='';void el.offsetWidth;el.className='on';sfx('jack',0,0);shake(10);vib(80);clearTimeout(bossWarn.t);bossWarn.t=setTimeout(()=>el.className='',2300)}
+ const big=t==='¡JEFE!';if(big)el.querySelector('b').textContent='¡JEFE FINAL!';
+ el.className='';void el.offsetWidth;el.className=big?'on boss':'on';clearTimeout(bossWarn.t);
+ if(big){const ap=$('app');ap.classList.remove('quake');void ap.offsetWidth;ap.classList.add('quake');setTimeout(()=>ap.classList.remove('quake'),1600);
+  [0,420,840].forEach((d,i)=>setTimeout(()=>{sfx('boom',0,0);shake(14+i*4);vib(140)},d+150));setTimeout(()=>sfx('jack',0,0),1250);bossWarn.t=setTimeout(()=>el.className='',3300)}
+ else{sfx('jack',0,0);shake(8);vib(60);bossWarn.t=setTimeout(()=>el.className='',2300)}}
 function banner(t,ok,quiet){if(!quiet)sfx(ok?'victory':'defeat',0,0);const e=$('banner');e.innerHTML=BN[t]?`<img src="art/v/bn-${BN[t]}.webp" alt="${t}">`:t;e.className=ok?'on':'on bad';clearTimeout(banner.t);banner.t=setTimeout(()=>e.className='',quiet?1500:1050)}
 function endWave2(win){if(!win)track('oleada_perdida',{mundo:S.map,nivel:S.lv,oleada:S.wave});
  const M=S.M;S.phase='end';const sp=S.wave===M.duel||S.wave===M.boss;
