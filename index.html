@@ -1298,7 +1298,7 @@ function stats(u){const C=CL[u.c],m=GR[u.g].m*(1+.09*(u.lvl-1));
  if(bt.ley)o.arm+=bt.ley>1?.35:.15;if(bt.foraj)o.aps*=bt.foraj>1?1.35:1.15;if(bt.ranch)o.hp*=bt.ranch>1?1.45:1.2;if(bt.igle)o.heal*=bt.igle>1?1.5:1.2;
  o.hp*=S.gHp;o.atk*=S.gAtk;o.heal*=S.gAtk;
  if(S.map!==0){o.crit+=.05*TL('cuadrilla-3');o.arm+=.05*TL('cuadrilla-6');if(TL('cuadrilla-8')){o.hp*=1+.1*(u.lvl-1);o.atk*=1+.1*(u.lvl-1)}if(TL('cuadrilla-5a'))o.cd*=.85;
-  const ct=P.ct[u.c]||{};o.hp*=1+.1*(ct.v||0);o.atk*=1+.1*(ct.d||0);o.heal*=1+.1*(ct.d||0);
+  const ct=P.ct[u.c]||{};if(ct.v)ctS(u.c,'v')[2](o,ct.v);if(ct.d)ctS(u.c,'d')[2](o,ct.d);
   if(ct.a){if(u.c==='pugil')o.hookN=3;if(u.c==='dinamitero')o.aoe*=1.3;if(u.c==='escopetero')o.cone=4;if(u.c==='doctor')o.heal*=1.25}
   if(ct.b){if(u.c==='pugil')o.arm+=.15;if(u.c==='cazabufalos'){o.rng+=2;o.crit+=.1}}if(ct.m&&u.c==='escopetero')o.cone=99}
  if(S.map===0&&S.tut)o.hp*=1.15;
@@ -2213,6 +2213,12 @@ $('optAds').onclick=async()=>{const A=ADM();if(!A){window.open('https://victormo
 adInit();giftDraw();
 
 // ================= ÁRBOL DE HABILIDADES =================
+// mejoras básicas propias de cada clase: [nombre, icono, efecto por nivel, texto]
+const CS={hp:['Vida','st-hp',(o,n)=>o.hp*=1+.1*n,'+10% de vida'],atk:['Daño','st-atk',(o,n)=>{o.atk*=1+.1*n;o.heal*=1+.1*n},'+10% de daño'],aps:['Cadencia','st-aps',(o,n)=>o.aps*=1+.1*n,'+10% de velocidad de ataque'],
+ arm:['Armadura','st-arm',(o,n)=>o.arm+=.06*n,'+6% de armadura'],crit:['Crítico','st-crit',(o,n)=>o.crit+=.07*n,'+7% de probabilidad de crítico'],rng:['Alcance','st-rng',(o,n)=>o.rng*=1+.1*n,'+10% de alcance'],
+ mv:['Rapidez','st-mv',(o,n)=>o.mv*=1+.12*n,'+12% de movimiento'],heal:['Curación','st-hp',(o,n)=>o.heal*=1+.12*n,'+12% de curación']};
+const CTB={ayudante:['hp','arm'],jinete:['atk','mv'],navajero:['crit','atk'],pugil:['hp','aps'],pistolero:['atk','aps'],cazabufalos:['atk','crit'],dinamitero:['atk','rng'],escopetero:['atk','hp'],doctor:['heal','hp'],tahur:['crit','aps']};
+const ctS=(c,k)=>CS[(CTB[c]||['hp','atk'])[k==='v'?0:1]];
 const CTC={v:[25,45],d:[30,50],a:[75],b:[75],m:[150]};
 TREE.forEach(b=>b.nodes.forEach(n=>n.c=n.c.map(x=>Math.round(x*1.5))));
 P.tr=P.tr||{};P.fk=P.fk||{};P.ct=P.ct||{};P.sk=P.sk||0;P.mast=P.mast||{};P.fc=P.fc||{};
@@ -2248,7 +2254,7 @@ function TS(st){let s=0;if(!S||S.map===0)return 0;for(const b in TG)for(const n 
 function trGate(k){if(P.test)return '';const c=(P.lv&&P.lv[1])||0;if(['5a','5b','6','7','8'].includes(k)&&c<3)return 'Se abre al superar el nivel 3 del cementerio';if(k==='9'&&c<6)return 'Se abre al superar el nivel 6 del cementerio';return ''}
 function trPre(br,k){const L=id=>P.tr[br.id+'-'+id]||0;if(k==='1')return true;if(k==='5a'||k==='5b')return L('4')>0;if(k==='6')return L('5a')>0||L('5b')>0;const ks=br.nodes.map(n=>n.k),i=ks.indexOf(k);return L(ks[i-1])>0}
 function trState(br,nd){const id=br.id+'-'+nd.k,l=P.tr[id]||0;if(l>=nd.c.length)return 'own';if(trGate(nd.k)||!trPre(br,nd.k))return l?'own':'lock';return l?'own':'ok'}
-function ctPre(c,k){const t=P.ct[c]||{};if(!unlocked().includes(c))return 'Consigue antes esta clase';if(k==='v')return '';if(k==='d')return t.v?'':'Compra antes Vida';if(k==='a'||k==='b')return t.d?'':'Compra antes Daño';if(k==='m'){if(!(t.a&&t.b))return 'Compra antes los dos talentos';if(!P.mast[c]&&!P.test)return 'Supera un mapa llevando esta clase';return ''}}
+function ctPre(c,k){const t=P.ct[c]||{};if(!unlocked().includes(c))return 'Consigue antes esta clase';if(k==='v')return '';if(k==='d')return t.v?'':'Compra antes '+ctS(c,'v')[0];if(k==='a'||k==='b')return t.d?'':'Compra antes '+ctS(c,'d')[0];if(k==='m'){if(!(t.a&&t.b))return 'Compra antes los dos talentos';if(!P.mast[c]&&!P.test)return 'Supera un mapa llevando esta clase';return ''}}
 function anyBuy(){for(const b in TG)for(const n of TG[b])if(t2State(n)==='ok'&&P.sk>=n.c)return true;
  for(const c of unlocked())for(const k in CTC){const l=(P.ct[c]||{})[k]||0;if(l<CTC[k].length&&!ctPre(c,k)&&P.sk>=CTC[k][l])return true}return false}
 function skulls(){if(!S||S.skDone)return 0;S.skDone=1;if(S.map===0)return 0;const L=S.lv||1;let n=(S.skD||0)*3+(S.skB||0)*6;
@@ -2295,12 +2301,12 @@ function drawC(){const cls=Object.keys(CL);TRV.cls=TRV.cls||unlocked()[0];{const
  const c=TRV.cls,t=P.ct[c]||{};let h=`<div class="trbT">${CL[c].n}</div><svg class="trbL" viewBox="0 0 100 100" preserveAspectRatio="none">`;
  for(const [a,b] of [['v','d'],['d','a'],['d','b'],['a','m'],['b','m']]){const A=CTN.find(x=>x[0]===a),B=CTN.find(x=>x[0]===b);h+=`<line x1="${A[3]}" y1="${A[4]}" x2="${B[3]}" y2="${B[4]}" class="${t[b]?'on':''}"/>`}
  h+='</svg>';
- for(const [k,n,ic,x,y] of CTN){const l=t[k]||0,mx=CTC[k].length,pre=ctPre(c,k),st=l>=mx?'own':pre?'lock':l?'own':'ok',nm=n||CTAL[c][k][0],icon=ic||'tc-'+c+'-'+k;
+ for(const [k,n,ic,x,y] of CTN){const l=t[k]||0,mx=CTC[k].length,pre=ctPre(c,k),st=l>=mx?'own':pre?'lock':l?'own':'ok',nm=k==='v'||k==='d'?ctS(c,k)[0]:CTAL[c][k][0],icon=k==='v'||k==='d'?ctS(c,k)[1]:'tc-'+c+'-'+k;
   h+=`<button class="trn cn ${st}${k==='m'?' ks':''}${TRV.sel==='c:'+k?' sel':''}" data-ck="${k}" style="left:${x}%;top:${y}%"><img class="fr" src="art/v/${k==='m'?'tp-ks':st==='lock'?'tp-lock':st==='own'?'tp-own':'tp-ok'}.webp" alt=""><img class="ic" src="art/v/${icon}.webp" alt="">${mx>1?`<i class="lv">${CTC[k].map((_,i)=>i<l?'●':'○').join('')}</i>`:''}<span class="cnn">${nm}</span></button>`}
  $('trBoard').innerHTML=h}
 function drawInfo(){const e=$('trInfo'),s=TRV.sel;if(!s){e.classList.remove('on');return}
  let ic,nm,d,l,mx,cost,why,extra='',fork=null;
- if(s.startsWith('c:')){const c=TRV.cls,k=s.slice(2),t=P.ct[c]||{},row=CTN.find(x=>x[0]===k);l=t[k]||0;mx=CTC[k].length;ic=row[2]||'tc-'+c+'-'+k;nm=row[1]||CTAL[c][k][0];d=row[1]?`${row[1].replace(' +10%','')} del ${CL[c].n} +10% por nivel`:CTAL[c][k][1];cost=CTC[k][l];why=ctPre(c,k);extra=`<small>${CL[c].n} · ${k==='m'?'Maestría':k==='a'||k==='b'?'Talento':'Mejora básica'}</small>`}
+ if(s.startsWith('c:')){const c=TRV.cls,k=s.slice(2),t=P.ct[c]||{},row=CTN.find(x=>x[0]===k);l=t[k]||0;mx=CTC[k].length;{const bs=k==='v'||k==='d'?ctS(c,k):null;ic=bs?bs[1]:'tc-'+c+'-'+k;nm=bs?bs[0]:CTAL[c][k][0];d=bs?`${bs[3]} para el ${CL[c].n} por nivel`:CTAL[c][k][1]}cost=CTC[k][l];why=ctPre(c,k);extra=`<small>${CL[c].n} · ${k==='m'?'Maestría':k==='a'||k==='b'?'Talento':'Mejora básica'}</small>`}
  else{const n=T2N(s),br=TREE.find(b=>b.id===s.split(':')[0]);l=own2(s)?1:0;mx=1;cost=n.c;const st=t2State(n);why=l?'':(t2Gate(n)||(st==='lock'?(n.fork&&P.fk[br.id]&&!forkOn(n)?'Ya elegiste el otro camino del cruce':'Compra antes el nodo anterior'):''));
   if(n.kind==='m'){ic=null;nm=n.nm;d=n.d+'.';extra=`<small style="color:${br.col}">${br.n} · Nodo menor</small>`}
   else{ic='tr-'+n.fx;nm=n.nd.n+(n.max>1?' '+ROM[n.lvl]:'');d=n.nd.d+(n.max>1?` (mejora ${n.lvl} de ${n.max}; las demás están más adelante en la rama)`:'');extra=`<small style="color:${br.col}">${br.n} · ${n.kind==='k'?'Piedra clave':n.fork?'Cruce: solo llevas uno de los dos caminos':'Notable'}</small>`;
