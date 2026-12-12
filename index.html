@@ -1313,17 +1313,18 @@ const AMU=[
 // mundos: cada mundo que abres añade runas y objetos nuevos a las partidas (como las reliquias de Slay the Spire)
 // RAREZAS de runas y objetos: Común → Legendario. Cada mundo abre una rareza más.
 const RARN=['Común','Poco común','Raro','Épico','Legendario'],RARC=['#bbb','#7dd36b','#5aa0ff','#c77dff','#ffb020'],RARW=[10,6,3.2,1.6,.7],RARP=[60,110,200,320,500];
-const RUNR=[0,3,2,1,2,0,3,2,1,0,0,1,1,2,1,3,2,4,4,3,3,3];AMU.forEach((a,i)=>a.r=RUNR[i]??1);
-const ITR={hat:0,vest:0,scope:0,poncho:0,clover:1,whisky:1,powder:1,shoes:1,saddle:1,badge:1,blade:1,gloves:1,engraved:1,tscope:1,fuse:1,salt:1,kit:1,deck:1,starLey:2,scarf:2,rope:2,lamp:2,rosary:2,boots:2,cactus:2,tooth:2,glasses:2,boom:3,medal:3,silverb:3,caramelo:3,ponche:2,espuela:4,reloj:4};
+const RUNR=[0,3,3,2,3,0,2,2,1,0,0,2,1,1,2,4,2,3,4,3,2,3];AMU.forEach((a,i)=>a.r=RUNR[i]??1);
+const ITR={vest:0,scope:0,saddle:0,engraved:0,fuse:0,kit:0,shoes:0,hat:1,poncho:1,clover:1,whisky:1,powder:1,boots:1,glasses:1,blade:1,gloves:1,deck:1,tscope:1,salt:1,badge:1,starLey:2,scarf:2,rope:2,lamp:2,rosary:2,cactus:2,tooth:2,boom:2,ponche:2,medal:3,silverb:3,caramelo:3,espuela:4,reloj:4};
 const ITEX={caramelo:'navidad',ponche:'navidad'};
-const RARU=['','','Llega al Mundo 2','Supera el nivel 3 de la Mina','Llega al Mundo 3'];
+const RARU=['','','','Llega al Mundo 2','Supera el nivel 3 de la Mina'];
 const rarChip=r=>`<i class="rarC" style="--rc:${RARC[r]}">${RARN[r]}</i>`;
 const wpick=(pool,wf)=>{const ws=pool.map(wf),t=ws.reduce((a,b)=>a+b,0);let x=Math.random()*t;for(let i=0;i<pool.length;i++){x-=ws[i];if(x<0)return pool[i]}return pool[pool.length-1]};
 const wTier=()=>P.test?4:1+(lvUnlocked(2,1)?1:0)+(((P.lv&&P.lv[2])||0)>=3?1:0)+(lvUnlocked(3,1)?1:0);
-const runeOk=a=>a.ex?(P.ownR||[]).includes(a.n):(a.r||0)<=wTier();
+const rTier=()=>Math.min(4,wTier()+1);// Mundo 1: hasta Raro · Mundo 2: Épico · nivel 3 de la Mina: Legendario
+const runeOk=a=>a.ex?(P.ownR||[]).includes(a.n):(a.r||0)<=rTier();
 const runeIc=(i,c)=>i<20?`<img class="${c||''}" src="${AMU_I(i)}" alt="">`:`<span class="${c||''} rem">${AMU[i].e}</span>`;
 const ITW={starLey:2,scarf:2,rope:2,lamp:2,rosary:2,poncho:2,whisky:2,powder:2,boots:2,silverb:2,cactus:3,boom:3,tooth:3,medal:3,glasses:3};
-const itemOk=k=>ITEX[k]?(P.ownI||[]).includes(k):(ITR[k]||0)<=wTier();
+const itemOk=k=>ITEX[k]?(P.ownI||[]).includes(k):(ITR[k]||0)<=rTier();
 // objetos: generales, por tipo (cerca/lejos), por clase y por bando
 const ITEMS={
  hat:['🎩','Sombrero de ala ancha','+20% vida','all',o=>o.hp*=1.2],clover:['🍀','Trébol del desierto','+15% crítico','all',o=>o.crit+=.15],
@@ -1889,6 +1890,7 @@ function itemPick(){if(!S||!S.pendIt)return;const pool=itemPool(),opts=[];while(
  $('pickX').innerHTML=`Cambiar opciones (1 ${IMG('ui-plata')} · tienes ${S.silver})`;$('pickX').disabled=S.silver<1;$('pickX').onclick=()=>{if(S.silver<1)return;S.silver-=1;itemPick()};
  $('pick').classList.add('on')}
 function amulet(after){$('pick').classList.remove('shopm','itemm','fzm');$('pick').classList.add('runem');let opts=[];const pool=AMU.filter(a=>runeOk(a)&&(!a.ok||a.ok(S))&&!(S.amus||[]).includes(a.n));while(opts.length<3+(TL('tienda-8')?1:0)&&opts.length<pool.length){const o=wpick(pool.filter(x=>!opts.includes(x)),a=>RARW[a.r||0]);opts.push(o)}
+ if(!opts.length){S.gold+=150;toast('Ya tienes todas las runas: el Manco te da 150 de oro');render();after&&after();return}
  $('pickT').textContent='El Manco te ofrece una runa';$('pickS').textContent='Elige una. Las runas cambian la MÁQUINA: tiradas, precios, oro y suerte.';
  $('pickO').innerHTML=opts.map((o,i)=>`<button class="offer rr${o.r||0}" data-i="${i}" style="--rc:${RARC[o.r||0]}">${runeIc(AMU.indexOf(o),'oic')}<b>${o.n}</b><small class="oTag rT">RUNA · ${RARN[o.r||0]}</small><span>${o.d}</span></button>`).join('');
  $('pickO').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const o=opts[+b.dataset.i];o.f(S);disc('amu',o.n);track('amuleto',{nombre:o.n});(S.amus=S.amus||[]).push(o.n);$('pick').classList.remove('on','runem');render();after&&after()};
@@ -2359,7 +2361,7 @@ $('storeSoon').onclick=()=>toast('¡Muy pronto en una actualización!');
 const icR=(a,c)=>{const i=AMU.indexOf(a);return i<20?`<img class="${c||''}" src="${AMU_I(i)}" alt="">`:`<span class="${c||''} rem">${a.e}</span>`};
 const icI=(k,c)=>IT_I[k]?IMG('it-'+k,c||''):`<span class="${c||''} rem">${ITEMS[k][0]}</span>`;
 const STT={t:'m'};
-function stGrid(){const t=STT.t,sk=P.sk||0,tier=wTier(),SK=`<img src="art/v/tp-coin.webp" alt="">`;P.ownR=P.ownR||[];P.ownI=P.ownI||[];
+function stGrid(){const t=STT.t,sk=P.sk||0,tier=rTier(),SK=`<img src="art/v/tp-coin.webp" alt="">`;P.ownR=P.ownR||[];P.ownI=P.ownI||[];
  $('stInfo').innerHTML=t==='r'?'Las runas que compres son tuyas para siempre: antes de cada partida eliges <b>una</b> para empezar con ella. Las demás siguen saliendo en la máquina.':'Los objetos que compres son tuyos para siempre: antes de cada partida eliges <b>uno</b> para empezar con él.';
  const list=t==='r'?AMU.filter(a=>!a.ex&&a.ok!==undefined?true:!a.ex).filter(a=>a.n!=='Mano extra').map(a=>({id:a.n,r:a.r||0,ic:icR(a),n:a.n,d:a.d,own:P.ownR.includes(a.n)})):Object.keys(ITEMS).filter(k=>!ITEX[k]).map(k=>({id:k,r:ITR[k]||0,ic:icI(k),n:ITEMS[k][1],d:ITEMS[k][2]+(ITEMS[k][3].startsWith('band:')?'':' ('+ITFOR(k)+')'),own:P.ownI.includes(k)}));
  list.sort((a,b)=>a.r-b.r||a.n.localeCompare(b.n));
@@ -2367,7 +2369,7 @@ function stGrid(){const t=STT.t,sk=P.sk||0,tier=wTier(),SK=`<img src="art/v/tp-c
 $('stTabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;STT.t=b.dataset.t;document.querySelectorAll('#stTabs button').forEach(x=>x.classList.toggle('on',x===b));$('stM').hidden=STT.t!=='m';$('stG').hidden=STT.t==='m';if(STT.t!=='m')stGrid();sfx('tick',0,0)};
 $('stGrid').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const id=b.dataset.m,t=STT.t,isR=t==='r',r=isR?(AMU.find(a=>a.n===id).r||0):(ITR[id]||0),own=isR?P.ownR:P.ownI;
  if(own.includes(id)){toast('Ya es tuya: elígela en «Elige tu cuadrilla» antes de jugar');return}
- if(r>wTier()){toast('Se desbloquea: '+RARU[r]);return}const p=RARP[r];if((P.sk||0)<p){toast(`Te faltan ${p-(P.sk||0)} calaveras`);return}
+ if(r>rTier()){toast('Se desbloquea: '+RARU[r]);return}const p=RARP[r];if((P.sk||0)<p){toast(`Te faltan ${p-(P.sk||0)} calaveras`);return}
  P.sk-=p;own.push(id);saveP();sfx('coin',0,0);toast(`¡Comprada! Elígela antes de tu próxima partida`);track('tienda_compra',{tipo:isR?'runa':'objeto',id});$('stSk').innerHTML=`<img src="art/v/tp-coin.webp" alt="">${P.sk}`;stGrid()};
 // ----- elegir runa/objeto para llevar a la partida -----
 function eqDraw(){P.ownR=P.ownR||[];P.ownI=P.ownI||[];if(P.eqR&&!P.ownR.includes(P.eqR))P.eqR='';if(P.eqI&&!P.ownI.includes(P.eqI))P.eqI='';
@@ -2383,7 +2385,7 @@ function eqOpen(t){const isR=t==='r',own=isR?(P.ownR||[]):(P.ownI||[]);
  $('eqPick').classList.add('on')}
 function eqBless(){const B=LO.bless,bt=$('eqB');if(B){const isR=B.t==='r',a=isR&&AMU.find(x=>x.n===B.id),r=isR?a.r:ITR[B.id];bt.className='on';bt.style.setProperty('--rc',RARC[r]);bt.innerHTML=`${isR?icR(a):icI(B.id)}<b>${isR?a.n:ITEMS[B.id][1]}</b>`}
  else{bt.className='';bt.innerHTML=`<img src="art/v/ad-ver.webp" alt=""><b>Bendición: +1 gratis</b>`}}
-$('eqB').onclick=()=>{if(LO.bless){toast('Ya tienes la bendición para esta partida');return}AD.why='bendicion';watchAd(()=>{const tier=wTier(),pool=[...AMU.filter(a=>!a.ex&&a.n!=='Mano extra'&&(a.r||0)<=tier).map(a=>({t:'r',id:a.n,r:a.r||0})),...Object.keys(ITEMS).filter(k=>!ITEX[k]&&(ITR[k]||0)<=tier&&(!CL[ITEMS[k][3]]||unlocked().includes(ITEMS[k][3]))).map(k=>({t:'i',id:k,r:ITR[k]||0}))].filter(o=>o.id!==P.eqR&&o.id!==P.eqI),opts=[];
+$('eqB').onclick=()=>{if(LO.bless){toast('Ya tienes la bendición para esta partida');return}AD.why='bendicion';watchAd(()=>{const tier=rTier(),pool=[...AMU.filter(a=>!a.ex&&a.n!=='Mano extra'&&(a.r||0)<=tier).map(a=>({t:'r',id:a.n,r:a.r||0})),...Object.keys(ITEMS).filter(k=>!ITEX[k]&&(ITR[k]||0)<=tier&&(!CL[ITEMS[k][3]]||unlocked().includes(ITEMS[k][3]))).map(k=>({t:'i',id:k,r:ITR[k]||0}))].filter(o=>o.id!==P.eqR&&o.id!==P.eqI),opts=[];
   while(opts.length<3&&pool.length){const o=wpick(pool,x=>RARW[x.r]);opts.push(o);pool.splice(pool.indexOf(o),1)}
   $('eqT').textContent='Bendición del Manco';$('eqS').textContent='Elige una: la llevas gratis solo en esta partida, además de tu runa y tu objeto.';
   $('eqGrid').innerHTML=opts.map((o,i)=>{const a=o.t==='r'&&AMU.find(x=>x.n===o.id);return `<button class="mI" data-b="${i}" style="--rc:${RARC[o.r]}">${a?icR(a):icI(o.id)}<span class="mT"><b>${a?a.n:ITEMS[o.id][1]}</b>${rarChip(o.r)} <i class="rarC" style="--rc:#d9c9f0">${a?'Runa':'Objeto'}</i><small>${a?a.d:ITEMS[o.id][2]}</small></span></button>`}).join('');
@@ -2454,7 +2456,7 @@ function msList(){const D=DAYK(),W=WEEKK();P.ms=P.ms||{};const m=P.ms;
  if(m.wk!==W||!m.w||m.w.length<7){m.wk=W;const r=seeded(hashS('ms'+W)),p=MSW.filter(x=>x[1]!=='reto'||retoOk());m.w=[];while(m.w.length<7&&p.length)m.w.push(p.splice(Math.floor(r()*p.length),1)[0][0]);m.prize=msPrize(r);m.pgot=0;for(const k in (m.p||{}))if(k.startsWith('w_'))delete m.p[k];for(const k in (m.got||{}))if(k.startsWith('w_'))delete m.got[k]}
  m.p=m.p||{};m.got=m.got||{};return [...m.d.map(id=>MSD.find(x=>x[0]===id)),...m.w.map(id=>MSW.find(x=>x[0]===id))].filter(Boolean)}
 // premio gordo de la semana (completa 5 de 7): cada semana es distinto
-function msPrize(r){const tier=wTier(),kinds=['rune','item','sk','skin'],k=kinds[Math.floor(r()*kinds.length)];P.ownR=P.ownR||[];P.ownI=P.ownI||[];P.own=P.own||[];
+function msPrize(r){const tier=rTier(),kinds=['rune','item','sk','skin'],k=kinds[Math.floor(r()*kinds.length)];P.ownR=P.ownR||[];P.ownI=P.ownI||[];P.own=P.own||[];
  if(k==='rune'){const c=AMU.filter(a=>!a.ex&&a.n!=='Mano extra'&&(a.r||0)<=tier&&!P.ownR.includes(a.n)).sort((a,b)=>b.r-a.r);if(c.length)return {t:'rune',id:c[Math.floor(r()*Math.min(3,c.length))].n}}
  if(k==='item'){const c=Object.keys(ITEMS).filter(x=>!ITEX[x]&&(ITR[x]||0)<=tier&&!P.ownI.includes(x)).sort((a,b)=>ITR[b]-ITR[a]);if(c.length)return {t:'item',id:c[Math.floor(r()*Math.min(3,c.length))]}}
  if(k==='skin'){const c=STORE.filter(s=>s[3]>0&&!P.own.includes(s[0]));if(c.length)return {t:'skin',id:c[Math.floor(r()*c.length)][0]}}
