@@ -266,7 +266,7 @@ label.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px
 <div class="ov scr" id="evs"><div class="hubTop"><button class="hubBack" id="evsBack">‹ Volver</button><div class="hubH"><h1>Eventos</h1><p>Premios exclusivos que solo se consiguen durante el evento.</p></div></div><div id="evsList"></div><div id="evsDet" hidden></div></div>
 <div class="ov scr" id="load"><div class="loTop"><button class="hubBack" id="back">‹ Volver</button><div class="loH"><h1>Elige tu cuadrilla</h1><small id="loT"></small></div>
  <div class="loBar"><div id="loSlots"></div><span id="loN">0/6</span><button class="loClr" id="loClr">Quitar</button><button class="big" id="go">¡Empezar!</button></div></div>
- <div class="loTipRow"><p class="loTip">Elige de 3 a 6 clases: salen en la máquina. Con menos, más repetidas para fusionar.</p><div class="loEq"><button id="eqR"></button><button id="eqI"></button><button id="eqB"></button></div></div>
+ <div class="loTipRow"><p class="loTip">Elige 4 clases: son las que salen en la máquina.</p><div class="loEq"><button id="eqR"></button><button id="eqI"></button><button id="eqB"></button></div></div>
  <div id="loCols"></div><div id="clsList" hidden></div></div>
 <div class="ov" id="pick"><video class="bgv" id="shopV" src="art/v/tienda-anim.mp4" poster="art/v/tienda.webp" muted loop playsinline preload="auto"></video><div class="panel"><h2 id="pickT"></h2><p class="tag" id="pickS"></p><div id="pickO"></div><button class="sec" id="pickX"></button></div></div>
 <div class="ov" id="book"><div id="bkWrap">
@@ -1550,16 +1550,16 @@ $('lvBack').onclick=()=>{$('lvls').classList.remove('on');menu()};
 const LO={inf:0};
 const LOG=[['Primera línea','Aguantan y pegan de cerca',['ayudante','jinete','navajero','pugil']],['A distancia','Disparan desde atrás',['pistolero','cazabufalos','dinamitero','escopetero']],['Apoyo','Curan y dan ventajas',['doctor','tahur']]];
 const LOU={navajero:'Supera el tutorial',cazabufalos:'Supera el tutorial',doctor:'Supera el cementerio',pugil:'Supera la mina',escopetero:'Supera el Tren Fantasma',tahur:'Vence al superjefe de la mina'};
-function loadout(m,lv){const sel=new Set(P.lastSel&&LO.keep!==0?P.lastSel.filter(k=>unlocked().includes(k)):[]);const max=6;
+function loadout(m,lv){const sel=new Set(P.lastSel&&LO.keep!==0?P.lastSel.filter(k=>unlocked().includes(k)).slice(0,4):[]);const max=4;
  const draw=()=>{const un=unlocked();
   $('loT').innerHTML=LO.ev?`🎄 ${LO.ev.name}`:`${m?`${WN[m]||''}${lv?' · nivel '+lv:''}`:''}`;
   $('loCols').innerHTML=LOG.map(([t,s,ks])=>`<section class="loG"><header><b>${t}</b><small>${s}</small></header><div class="loGrid n${ks.length}">${ks.map(k=>{const c=CL[k],u=un.includes(k),on=sel.has(k);
    return `<button class="loC${on?' sel':''}${u?'':' lk'}" data-k="${k}" ${u?'':'disabled'}><img class="loP" src="art/v/c-${k}-idle.webp" alt=""><span class="loI"><b>${c.n}</b><small>${c.t}</small>${u?`<span class="loS"><i>${IMG('st-hp','')}${c.hp}</i><i>${IMG(k==='doctor'?'st-hp':'st-atk','')}${c.atk||c.heal}</i></span>`:`<em>🔒 ${LOU[k]||'Bloqueada'}</em>`}</span>${on?'<i class="loK">✔</i>':''}</button>`}).join('')}</div></section>`).join('');
-  $('loSlots').innerHTML=Array.from({length:max},(_,i)=>{const k=[...sel][i];return `<span class="loSl${k?' on':''}${i<3?' need':''}">${k?IMG(SYMI[k]?'sym-'+k:'c-'+k+'-idle',''):''}</span>`}).join('');
-  $('loN').textContent=`${sel.size}/${max}`+(sel.size>3?` · Cuadrilla variada: +${5*Math.min(3,sel.size-3)}% vida y daño`:' · Pocas clases: más premios');$('go').disabled=sel.size<3;$('go').textContent=sel.size<3?`Elige ${3-sel.size} más`:'¡Empezar!'};
- $('loCols').onclick=e=>{const b=e.target.closest('[data-k]');if(!b||b.disabled)return;const k=b.dataset.k;if(sel.has(k))sel.delete(k);else if(sel.size<max)sel.add(k);else{toast('Máximo 6 clases');return}sfx('tick',0,0);draw()};
+  $('loSlots').innerHTML=Array.from({length:max},(_,i)=>{const k=[...sel][i];return `<span class="loSl${k?' on':''}${i<4?' need':''}">${k?IMG(SYMI[k]?'sym-'+k:'c-'+k+'-idle',''):''}</span>`}).join('');
+  $('loN').textContent=`${sel.size}/${max}`;$('go').disabled=sel.size<4;$('go').textContent=sel.size<4?`Elige ${4-sel.size} más`:'¡Empezar!'};
+ $('loCols').onclick=e=>{const b=e.target.closest('[data-k]');if(!b||b.disabled)return;const k=b.dataset.k;if(sel.has(k))sel.delete(k);else if(sel.size<max)sel.add(k);else{toast('Llevas 4 clases: quita una para cambiarla');return}sfx('tick',0,0);draw()};
  $('loClr').onclick=()=>{sel.clear();draw()};
- $('go').onclick=()=>{if(sel.size<3)return;P.lastSel=[...sel];saveP();$('load').classList.remove('on');const inf=LO.inf,ev=LO.ev;LO.inf=0;LO.ev=null;start(m,[...sel],lv);if(inf)setInf();if(ev){S.evL=ev;document.body.classList.add('evb');render()}};
+ $('go').onclick=()=>{if(sel.size<4)return;P.lastSel=[...sel];saveP();$('load').classList.remove('on');const inf=LO.inf,ev=LO.ev;LO.inf=0;LO.ev=null;start(m,[...sel],lv);if(inf)setInf();if(ev){S.evL=ev;document.body.classList.add('evb');render()}};
  $('back').onclick=()=>{$('load').classList.remove('on');if(LO.ev){LO.ev=null;evs();EVT.e&&evOpen(EVT.e.id);return}if(LO.inf){LO.inf=0;hub();return}m?levels(m):menu()};
  draw();eqDraw();eqBless();$('load').classList.add('on')}
 // ================= PARTIDA =================
@@ -1567,7 +1567,7 @@ function start(map,sel,lv){resClose();document.body.classList.remove('evb');if(A
  S={nextRune:5,runeGap:5,map,sel,lv:map===0?0:(lv||1),diff:0,wave:1,gold:map===0?100:350,silver:0,lives:5,cap:5,spins:0,total:0,nud:1,baseNud:1,wb:{},wild:0,disc:1,luck:1,bank:0,casc:0,gHp:1,gAtk:1,
   units:[],items:[],grid:null,prevWins:new Set(),phase:'prep',en:[],fx:[],shots:[],dry:0,fuse:false,tut:map===0?{}:null};
  S.grid=[0,1,2].map(()=>[sym(),sym(),sym()]);S.M=lvMap(map,S.lv||1);if(map>0){if(S.lv>=4)S.disc*=1.15;S.lives=S.lv>=7?2:S.lv>=3?3:4}
- skin(map);metaStart();eqApply();if(map>0){const xc=Math.max(0,Math.min(3,(sel||[]).length-3));S.gHp*=1+.05*xc;S.gAtk*=1+.05*xc}S.lives0=S.lives;S.t0=Date.now();prep();metaAfter()}
+ skin(map);metaStart();eqApply();S.lives0=S.lives;S.t0=Date.now();prep();metaAfter()}
 function metaStart(){if(S.map===0)return;S.gold+=40*TL('banco-1');S.silver+=TL('tienda-1');S.lives+=TL('banco-6')-(TL('banco-9')?1:0);S.cap+=TL('cuadrilla-4');S.baseNud+=TL('maquina-2')+TL('maquina-8');S.luck=1+.15*TL('maquina-3');S.gHp*=1+.04*TL('cuadrilla-1');S.gAtk*=1+.04*TL('cuadrilla-2');S.gHp*=1+.02*TS('hp');S.gAtk*=1+.02*TS('atk');S.gold+=10*TS('gold');S.disc*=1-.01*TS('disc');S.luck*=1+.02*TS('luck')}
 function metaAfter(){if(S.map===0)return;if(TL('cuadrilla-7')){const u=mkUnit(rnd(S.sel),1);place(u);setTimeout(()=>toast('Veterano: '+CL[u.c].n+' se une a la cuadrilla'),400)}if(TL('tienda-5a'))setTimeout(()=>{if(S&&S.phase==='prep')amulet()},700);render()}
 function sym(){if(Math.random()<S.wild)return 'wild';if(S.map>0&&!S.tut&&Math.random()<BLANK)return 'vacio';const ks=S.sel,ws=ks.map(k=>CL[k].w*(S.wb[k]||1)),t=ws.reduce((a,b)=>a+b,0);let r=Math.random()*t;for(let i=0;i<ks.length;i++){r-=ws[i];if(r<0)return ks[i]}return ks[0]}
