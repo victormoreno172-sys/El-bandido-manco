@@ -1295,7 +1295,7 @@ const AMU=[
  {n:'Dado cargado',d:'Más probabilidad de una de tus clases, al azar.',f:S=>{const k=rnd(S.sel);S.wb[k]=(S.wb[k]||1)*1.5;toast('Dado cargado: más '+CL[k].e+' '+CL[k].n)}},
  {n:'Buena estrella',d:'Doble probabilidad de Épico y Legendario.',ok:S=>S.luck<2,f:S=>S.luck=2},
  {n:'Mano extra',d:'Más comodines en la máquina (15%).',ok:S=>false,f:S=>S.wild=.15},
- {n:'Moneda de dos caras',e:'🪙',w:1,d:'1 de cada 8 tiradas te sale gratis.',ok:S=>!S.coin2,f:S=>S.coin2=.125},
+ {n:'Moneda de dos caras',e:'🪙',w:1,d:'1 de cada 8 tiradas te sale gratis.',ok:S=>!S.mon2,f:S=>{S.mon2=1;S.coin2=(S.coin2||0)+.125}},
  {n:'Matojo de oro',e:'🌵',w:1,d:'Tres matojos en línea dan el triple de oro (45).',ok:S=>!S.mato,f:S=>S.mato=3},
  {n:'Campanilla del saloon',e:'🔔',w:2,d:'Cada personaje que te toca da +8 de oro.',f:S=>S.winG=(S.winG||0)+8},
  {n:'Reloj de arena',e:'⏳',w:2,d:'La primera tirada de cada oleada es gratis.',ok:S=>!S.free1,f:S=>S.free1=1},
@@ -1307,14 +1307,35 @@ const AMU=[
  {n:'Trato del Diablo',e:'😈',w:3,d:'+50% de oro al ganar cada oleada, pero pierdes 1 vida ya.',ok:S=>!S.winX&&S.lives>1,f:S=>{S.winX=1.5;S.lives--}},
  {n:'Tope de la casa',e:'🎰',w:3,d:'Las tiradas dejan de encarecerse a partir de la 5.ª.',ok:S=>!S.cap5,f:S=>S.cap5=4},
  {n:'Ojo del cuervo',e:'🐦‍⬛',w:3,d:'Los premios salen un grado mejor un 15% de las veces.',ok:S=>!S.up15,f:S=>S.up15=.15},
+ // --- runas añadidas para que haya muchas comunes y pocas legendarias (como las reliquias de Slay the Spire o los comodines de Balatro)
+ {n:'Bolsa de monedas',e:'💰',r:0,d:'+120 de oro ahora mismo.',f:S=>S.gold+=120},
+ {n:'Propina del barman',e:'🍺',r:0,d:'Cada oleada que ganas te da +25 de oro.',f:S=>S.winG2=(S.winG2||0)+25},
+ {n:'Clavo de herradura',e:'🔩',r:0,d:'1 de cada 12 tiradas te sale gratis.',ok:S=>!S.clavo,f:S=>{S.clavo=1;S.coin2=(S.coin2||0)+.083}},
+ {n:'Trago de valor',e:'🥃',r:0,d:'+6% de daño a toda tu cuadrilla.',f:S=>S.gAtk*=1.06},
+ {n:'Venda limpia',e:'🩹',r:0,d:'+8% de vida a toda tu cuadrilla.',f:S=>S.gHp*=1.08},
+ {n:'Polvo de la suerte',e:'✨',r:0,d:'Un poco más de probabilidad de Raros, Épicos y Legendarios.',f:S=>S.luck*=1.15},
+ {n:'Ficha de cobre',e:'🟤',r:0,d:'+2 de plata ahora mismo.',f:S=>S.silver+=2},
+ {n:'Manivela engrasada',e:'⚙️',r:0,d:'Las tiradas cuestan un 8% menos.',f:S=>S.disc*=.92},
+ {n:'Campana rota',e:'🛎️',r:0,d:'Cada personaje que te toca da +4 de oro.',f:S=>S.winG=(S.winG||0)+4},
+ {n:'Cartel de Se Busca',e:'📜',r:0,d:'+15% de oro al ganar cada oleada.',f:S=>S.winX=(S.winX||1)*1.15},
+ {n:'Herradura doble',e:'🧲',r:1,d:'+1 ▼ en cada oleada y un poco más de suerte.',f:S=>{S.baseNud++;S.luck*=1.1}},
+ {n:'Talismán del enterrador',e:'⚰️',r:1,d:'+12% de vida y +8% de daño a toda tu cuadrilla.',f:S=>{S.gHp*=1.12;S.gAtk*=1.08}},
+ {n:'Sombrero de repuesto',e:'🤠',r:1,d:'+1 vida.',f:S=>S.lives++},
+ {n:'Bolsa de plata',e:'👝',r:1,d:'+4 de plata ahora mismo.',f:S=>S.silver+=4},
+ {n:'Tabaco de mascar',e:'🍂',r:1,d:'Las tiradas cuestan un 12% menos.',f:S=>S.disc*=.88},
+ {n:'Hucha del Manco',e:'🐷',r:1,d:'El interés puede llegar a +30 de oro más y sube un 3%.',f:S=>{S.intX=(S.intX||0)+30;S.intP=(S.intP||0)+.03}},
+ {n:'Botella vacía',e:'🍾',r:1,d:'Cada oleada que ganas te da +45 de oro, pero las tiradas cuestan un 5% más.',f:S=>{S.winG2=(S.winG2||0)+45;S.disc*=1.05}},
+ {n:'Perdigones',e:'⚫',r:1,d:'+12% de daño a toda tu cuadrilla.',f:S=>S.gAtk*=1.12},
+ {n:'Lazo de la suerte',e:'🪢',r:2,d:'+1 ▼ en cada oleada y las tiradas cuestan un 6% menos.',f:S=>{S.baseNud++;S.disc*=.94}},
+ {n:'Pólvora del Manco',e:'💥',r:2,d:'+18% de daño a toda tu cuadrilla.',f:S=>S.gAtk*=1.18},
  {n:'Calcetín del Manco',e:'🧦',ex:'navidad',d:'Cada oleada que ganas te deja un regalo: +60 de oro.',ok:S=>!S.sock,f:S=>{S.sock=60;S.winG2=(S.winG2||0)+60}},
  {n:'Estrella de Belén',e:'🌟',ex:'navidad',d:'Doble probabilidad de Épico y Legendario, y +1 ▼ en cada oleada.',ok:S=>S.luck<2,f:S=>{S.luck=2;S.baseNud++}}
 ];
 // mundos: cada mundo que abres añade runas y objetos nuevos a las partidas (como las reliquias de Slay the Spire)
 // RAREZAS de runas y objetos: Común → Legendario. Cada mundo abre una rareza más.
 const RARN=['Común','Poco común','Raro','Épico','Legendario'],RARC=['#bbb','#7dd36b','#5aa0ff','#c77dff','#ffb020'],RARW=[10,6,3.2,1.6,.7],RARP=[60,110,200,320,500];
-const RUNR=[0,3,3,2,3,0,2,2,1,0,0,2,1,1,2,4,2,3,4,3,2,3];AMU.forEach((a,i)=>a.r=RUNR[i]??1);
-const ITR={vest:0,scope:0,saddle:0,engraved:0,fuse:0,kit:0,shoes:0,hat:1,poncho:1,clover:1,whisky:1,powder:1,boots:1,glasses:1,blade:1,gloves:1,deck:1,tscope:1,salt:1,badge:1,starLey:2,scarf:2,rope:2,lamp:2,rosary:2,cactus:2,tooth:2,boom:2,ponche:2,medal:3,silverb:3,caramelo:3,espuela:4,reloj:4};
+const RUNR=[0,3,3,2,3,0,2,2,1,0,0,2,1,1,2,4,2,3,4,3];AMU.forEach((a,i)=>{if(a.r===undefined)a.r=RUNR[i]??1});AMU.find(a=>a.n==='Calcetín del Manco').r=2;AMU.find(a=>a.n==='Estrella de Belén').r=3;
+const ITR={cantim:0,laton:0,cartu:0,guante:0,lupa:0,vest:0,scope:0,saddle:0,engraved:0,fuse:0,kit:0,shoes:0,hat:1,poncho:1,clover:1,whisky:1,powder:1,boots:1,glasses:1,blade:1,gloves:1,deck:1,tscope:1,salt:1,badge:1,starLey:2,scarf:2,rope:2,lamp:2,rosary:2,cactus:2,tooth:2,boom:2,ponche:2,medal:3,silverb:3,caramelo:3,espuela:4,reloj:4};
 const ITEX={caramelo:'navidad',ponche:'navidad'};
 const RARU=['','','','Llega al Mundo 2','Supera el nivel 3 de la Mina'];
 const rarChip=r=>`<i class="rarC" style="--rc:${RARC[r]}">${RARN[r]}</i>`;
@@ -1322,7 +1343,9 @@ const wpick=(pool,wf)=>{const ws=pool.map(wf),t=ws.reduce((a,b)=>a+b,0);let x=Ma
 const wTier=()=>P.test?4:1+(lvUnlocked(2,1)?1:0)+(((P.lv&&P.lv[2])||0)>=3?1:0)+(lvUnlocked(3,1)?1:0);
 const rTier=()=>Math.min(4,wTier()+1);// Mundo 1: hasta Raro · Mundo 2: Épico · nivel 3 de la Mina: Legendario
 const runeOk=a=>a.ex?(P.ownR||[]).includes(a.n):(a.r||0)<=rTier();
-const runeIc=(i,c)=>i<20?`<img class="${c||''}" src="${AMU_I(i)}" alt="">`:`<span class="${c||''} rem">${AMU[i].e}</span>`;
+const ruSlug=n=>'ru-'+n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+// las runas nuevas buscan su dibujo (ru-nombre.webp); si aún no existe, sale su emoji
+const runeIc=(i,c)=>i<20?`<img class="${c||''}" src="${AMU_I(i)}" alt="">`:`<img class="${c||''}" src="art/v/${ruSlug(AMU[i].n)}.webp" alt="" onerror="this.outerHTML='<span class=&quot;${c||''} rem&quot;>${AMU[i].e}</span>'">`;
 const ITW={starLey:2,scarf:2,rope:2,lamp:2,rosary:2,poncho:2,whisky:2,powder:2,boots:2,silverb:2,cactus:3,boom:3,tooth:3,medal:3,glasses:3};
 const itemOk=k=>ITEX[k]?(P.ownI||[]).includes(k):(ITR[k]||0)<=rTier();
 // objetos: generales, por tipo (cerca/lejos), por clase y por bando
@@ -1340,6 +1363,7 @@ const ITEMS={
  powder:['🧪','Pólvora negra','+20% ataque','ran',o=>o.atk*=1.2],boots:['🥾','Botas de serpiente','+25% movimiento y +10% crítico','all',o=>{o.mv*=1.25;o.crit+=.1}],silverb:['🔘','Bala de plata','+40% daño a jefes y minijefes','all',o=>o.bossX*=1.4],
  cactus:['🌵','Corazón de cactus','+35% vida','mel',o=>o.hp*=1.35],boom:['💣','Munición explosiva','+15% ataque y +15% vel. ataque','ran',o=>{o.atk*=1.15;o.aps*=1.15}],tooth:['🐺','Colmillo de coyote','+25% crítico','mel',o=>o.crit+=.25],
  medal:['🎖️','Medalla de honor','+10% vida, ataque y armadura','all',o=>{o.hp*=1.1;o.atk*=1.1;o.arm+=.1}],glasses:['🕶️','Gafas de tahúr','+20% alcance y +10% crítico','ran',o=>{o.rng*=1.2;o.crit+=.1}],
+ cantim:['🫗','Cantimplora','+10% vida','all',o=>o.hp*=1.1],laton:['🔔','Espuelas de latón','+15% movimiento','all',o=>o.mv*=1.15],cartu:['🎒','Cartuchera','+10% ataque','ran',o=>o.atk*=1.1],guante:['🧤','Guantes de cuero','+10% ataque','mel',o=>o.atk*=1.1],lupa:['🔍','Lupa del sheriff','+8% crítico','all',o=>o.crit+=.08],
  espuela:['⚜️','Espuelas del Diablo','+25% ataque y +25% vel. ataque','all',o=>{o.atk*=1.25;o.aps*=1.25}],reloj:['⌚','Reloj del difunto','+30% vida y +15% armadura','all',o=>{o.hp*=1.3;o.arm+=.15}],
  caramelo:['🍭','Bastón de caramelo','+20% ataque y +10% crítico','all',o=>{o.atk*=1.2;o.crit+=.1}],ponche:['🍵','Ponche caliente','+20% vida y +20% curación','all',o=>{o.hp*=1.2;if(o.heal)o.heal*=1.2}],
  rope:['🪢','Lazo de vaquero','Cuenta como una forma más de los Rancheros','band:ranch',o=>{}],lamp:['🏮','Lámpara de minero','Cuenta como una forma más de los Mineros','band:minero',o=>{}],rosary:['📿','Rosario','Cuenta como una forma más de la Iglesia','band:igle',o=>{}]};
@@ -1381,7 +1405,7 @@ function bookPages(tab){const P2=[],pic=k=>SPR[k]?`<img src="${SPR[k].idle.src}"
      <div class="bnote">Toca una carta para ver sus detalles.</div>`;
    P2.push([L,R])}}
  else{const items=tab==='ene'?Object.keys(ENE).map(k=>bcard('ene',k,ESPR[k]?`<img src="${ESPR[k].idle.src}" alt="">`:ENE[k].e,ENE[k].n,known('ene',k),ENE[k].boss?'Jefe / duelo':'')):
-   tab==='amu'?AMU.map((a,i)=>bcard('amu',i,`<img src="${AMU_I(i)}" alt="">`,a.n,known('amu',a.n),'')):
+   tab==='amu'?AMU.map((a,i)=>bcard('amu',i,runeIc(i,''),a.n,known('amu',a.n),'')):
    tab==='item'?Object.keys(ITEMS).map(k=>bcard('item',k,itIcon(k),ITEMS[k][1],known('item',k),'')):
    tab==='mark'?Object.keys(MARK).map(k=>bcard('mark',k,mkIcon(k,''),MARK[k][0],known('mark',k),'')):
    Object.keys(BANDS).map(k=>bcard('band',k,bdIcon(k,''),BANDS[k].n,Object.keys(CL).some(c=>CL[c].br.some((b,i)=>b.band===k&&known('form',c+':'+i))),''));
@@ -1769,7 +1793,7 @@ function endWave(win){if(endWave.d)return;endWave.d=1;S.phase='end';banner(win?'
  setTimeout(()=>{endWave.d=0;endWave2(win)},1100)}
 function winFly(){const M=S.M;
  const tah=board().filter(u=>u.c==='tahur').reduce((a,u)=>a+40+(u.br===1?40:0)+(u.marks.naipe||0)*3,0)+board().reduce((a,u)=>a+(u.marks.naipe||0)*3*(u.c!=='tahur'),0);
- const dv=TL('banco-9')?2:1,rate=((S.bank?.2:.1)+.02*TL('banco-4'))*dv,inter=S.tut?0:Math.min((S.bank||TL('banco-5a')?100:50)*dv+(S.intX||0),Math.floor(Math.max(0,S.gold)*rate));const base=Math.round((S.tut?({1:100,2:100,3:250,4:450}[S.wave]||200):S.diff===0?250:200)*(1+.1*TL('banco-3')+.02*TS('pay'))*(S.winX||1));
+ const dv=TL('banco-9')?2:1,rate=((S.bank?.2:.1)+.02*TL('banco-4')+(S.intP||0))*dv,inter=S.tut?0:Math.min((S.bank||TL('banco-5a')?100:50)*dv+(S.intX||0),Math.floor(Math.max(0,S.gold)*rate));const base=Math.round((S.tut?({1:100,2:100,3:250,4:450}[S.wave]||200):S.diff===0?250:200)*(1+.1*TL('banco-3')+.02*TS('pay'))*(S.winX||1));
  const gain=(S.winG2||0)+base+inter+tah+(CTL('tahur','a')?board().filter(u=>u.c==='tahur').length*20:0)+(((M.minis||[]).includes(S.wave)||S.wave===M.boss)?150*TL('banco-8'):0);
  S.skW=(S.skW||0)+1;if((M.minis||[]).includes(S.wave)){S.skD=(S.skD||0)+1;msEv('mini')}if(S.wave===M.boss&&!S.inf){if(bossKind()==='mini')msEv('mini',2);else msEv('boss')}if(S.wave===M.boss)S.skB=(S.skB||0)+(bossKind()==='super'?3:bossKind()==='mini'?0:1);if(S.wave===M.boss&&bossKind()==='mini')S.skD=(S.skD||0)+2;
  if(S.inf&&S.wave%10===0)S.skB=(S.skB||0)+1;
@@ -2358,7 +2382,7 @@ function storeDraw(){P.own=P.own||[];const cur=P.mskin||'',sk=P.sk||0,SK=`<img s
  $('storeSoon').innerHTML=SOON.map(s=>`<div class="sitem so${s[3]?' pk':''}${s[0]==='bg1'?' bgk':''}" data-s="soon"><i class="rib">PRÓXIMAMENTE</i><img src="art/v/${s[0]}.webp" alt=""><b>${s[1]}</b>${s[2]}</div>`).join('')}
 $('storeSoon').onclick=()=>toast('¡Muy pronto en una actualización!');
 // ===== Tienda: runas y objetos que compras para siempre y eliges antes de cada partida =====
-const icR=(a,c)=>{const i=AMU.indexOf(a);return i<20?`<img class="${c||''}" src="${AMU_I(i)}" alt="">`:`<span class="${c||''} rem">${a.e}</span>`};
+const icR=(a,c)=>runeIc(AMU.indexOf(a),c);
 const icI=(k,c)=>IT_I[k]?IMG('it-'+k,c||''):`<span class="${c||''} rem">${ITEMS[k][0]}</span>`;
 const STT={t:'m'};
 function stGrid(){const t=STT.t,sk=P.sk||0,tier=rTier(),SK=`<img src="art/v/tp-coin.webp" alt="">`;P.ownR=P.ownR||[];P.ownI=P.ownI||[];
