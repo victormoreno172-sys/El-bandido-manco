@@ -1198,6 +1198,7 @@ body.evb #cvB{filter:saturate(.75) brightness(.95) hue-rotate(-10deg)}
 .evInfo p{margin:0 0 7px;font-size:clamp(11.5px,3.5dvh,13.5px);color:#f1e6ff;max-width:640px}.evInfo p b{color:#ffd84a}
 </style>
 <style>.tMisB[hidden]{display:none!important}</style>
+<style>#tGift[hidden]{display:none!important}</style>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -2326,7 +2327,7 @@ function vids(){const low=(P.q??2)===0;document.body.classList.toggle('lowq',low
 setInterval(vids,700);
 // en cuanto cambia qué pantalla está abierta, el vídeo del menú arranca/para al momento
 new MutationObserver(()=>vids()).observe(document.getElementById('title'),{attributes:true,attributeFilter:['class']});
-function title(){S=null;resClose();$('lvls')&&$('lvls').classList.remove('on');titleBadge&&titleBadge();setTimeout(()=>firstSteps('title'),60);$('tTree').classList.toggle('lockd',!treeOk());setTimeout(unlockSpots,700);setTimeout(guideMenu,1500);if(P.guideTree===1)setTimeout(()=>{if(!S&&$('title').classList.contains('on'))spot('¡Se ha abierto el <b>Árbol del Manco</b>! <b>Tócalo</b> y te enseño cómo funciona.',['#tTree'],{key:'gtree'})},900);['menu','load','msg','pick','book','opts','store'].forEach(i=>$(i).classList.remove('on'));tut();$('title').classList.add('on');vids();titleBadge();music()}
+function title(){S=null;resClose();$('lvls')&&$('lvls').classList.remove('on');titleBadge&&titleBadge();setTimeout(()=>firstSteps('title'),60);$('tTree').classList.toggle('lockd',!treeOk());setTimeout(unlockSpots,700);setTimeout(guideMenu,1500);if(P.guideTree===1)setTimeout(()=>{if(!S&&$('title').classList.contains('on'))spot('¡Se ha abierto el <b>Árbol del Manco</b>! <b>Tócalo</b> y te enseño cómo funciona.',['#tTree'],{key:'gtree'})},900);['menu','load','msg','pick','book','opts','store'].forEach(i=>$(i).classList.remove('on'));tut();$('title').classList.add('on');vids();titleBadge();giftDraw();music()}
 $('tPlay').onclick=()=>(P.tut||P.test)?hub():menu();
 $('tBook').onclick=()=>book();
 $('menuBack').onclick=()=>{$('menu').classList.remove('on');(P.tut||P.test)?hub():title()};
