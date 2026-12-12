@@ -1970,7 +1970,7 @@ function tutStep(waveStart){if(!S||!S.tut||S.phase!=='prep')return;const t=S.tut
   else if(t.am===1)t.need='Primero elige tu runa';
   else tutFree(t)}
  else if(w===5){if(!t.k5)tut('<b>Duelo</b> contra El Pistolero sin Rostro: muy duro. Fuera del tutorial, perder un duelo o un jefe <b>acaba la partida</b>. Aquí te dejo repetir.',['#ribbon'],V,()=>{t.k5=1;tutStep()});else tutFree(t,1)}}
-function tutFree(t,duel){const a=$('adSpin');if(!t.ad&&a&&!a.hidden&&a.offsetWidth){tut('¿Sin oro para tirar? Mira un <b>anuncio</b> y te regalo una <b>tirada gratis</b>. Tienes <b>3 por partida</b>: el botón te dice cuántas te quedan.',['#adSpin'],'Vale',()=>{t.ad=1;tutStep()});return}
+function tutFree(t,duel){if(typeof over==='function'&&over()){tut('¡Te has pasado del máximo de tu cuadrilla! <b>Arrastra un personaje encima de otro igual</b> para fusionarlos: el que queda sube de nivel.',['field']);return}const a=$('adSpin');if(!t.ad&&a&&!a.hidden&&a.offsetWidth){tut('¿Sin oro para tirar? Mira un <b>anuncio</b> y te regalo una <b>tirada gratis</b>. Tienes <b>3 por partida</b>: el botón te dice cuántas te quedan.',['#adSpin'],'Vale',()=>{t.ad=1;tutStep()});return}
  tut(duel?'Tira lo que quieras, coloca bien a los tuyos y a por él.':'Ahora tira lo que quieras con tu oro y a pelear. Gana y sigue.',['#pull','#fight2'])}
 // ---------- arrastrar ----------
 function unitAt(x,y,not){let b=null,d=26;for(const u of S.units){if(u===not)continue;const p=upos(u),q=Math.hypot(p.x-x,p.y-y);if(q<d){d=q;b=u}}return b}
