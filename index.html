@@ -265,7 +265,7 @@ label.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px
 <div class="ov scr" id="evs"><div class="hubTop"><button class="hubBack" id="evsBack">‹ Volver</button><div class="hubH"><h1>Eventos</h1><p>Premios exclusivos que solo se consiguen durante el evento.</p></div></div><div id="evsList"></div></div>
 <div class="ov scr" id="load"><div class="loTop"><button class="hubBack" id="back">‹ Volver</button><div class="loH"><h1>Elige tu cuadrilla</h1><small id="loT"></small></div>
  <div class="loBar"><div id="loSlots"></div><span id="loN">0/6</span><button class="loClr" id="loClr">Quitar</button><button class="big" id="go">¡Empezar!</button></div></div>
- <div class="loTipRow"><p class="loTip">Elige de 3 a 6 clases: salen en la máquina. Con menos, más repetidas para fusionar.</p><div class="loEq"><button id="eqR"></button><button id="eqI"></button></div></div>
+ <div class="loTipRow"><p class="loTip">Elige de 3 a 6 clases: salen en la máquina. Con menos, más repetidas para fusionar.</p><div class="loEq"><button id="eqR"></button><button id="eqI"></button><button id="eqB"></button></div></div>
  <div id="loCols"></div><div id="clsList" hidden></div></div>
 <div class="ov" id="pick"><video class="bgv" id="shopV" src="art/v/tienda-anim.mp4" poster="art/v/tienda.webp" muted loop playsinline preload="auto"></video><div class="panel"><h2 id="pickT"></h2><p class="tag" id="pickS"></p><div id="pickO"></div><button class="sec" id="pickX"></button></div></div>
 <div class="ov" id="book"><div id="bkWrap">
@@ -1144,6 +1144,30 @@ body.resOn #hud,body.resOn #machine,body.resOn #ribbon,body.resOn #fight2{filter
 .evNone{padding:24px;border-radius:16px;background:#1a1024e6;border:2px dashed #6b5a3a;text-align:center}.evNone b{font:400 18px Rye,serif;color:#ffd84a}.evNone p{margin:6px 0 0;color:#d9c9f0;font-size:13px}
 .mI.evI img{width:46px;height:46px}
 </style>
+<style>#eqB{border-style:solid!important;border-color:#ff7de0!important;background:linear-gradient(#3a1a3a,#1a0a1f)!important}#eqB.on{border-color:var(--rc)!important}</style>
+<style>
+.msCols{grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr)!important}
+.msWk{gap:5px!important}.msWG{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:5px}
+.msWG .msR{padding:3px 6px;gap:5px}.msWG .msT b{font-size:clamp(10px,3dvh,12px)}.msWG .msBar{height:clamp(11px,3.4dvh,15px)}.msWG .msBar span{font-size:9.5px;line-height:clamp(10px,3dvh,13px)}.msWG .msC{padding:3px 7px;font-size:11px}.msWG .msC img{height:13px}
+.msPz{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:12px;background:linear-gradient(90deg,#4a2a0acc,#1a1024cc);border:2px solid #ffd84a}.msPz.ok{box-shadow:0 0 16px #ffd84a99;animation:msPulse 1.2s ease-in-out infinite}.msPz.got{opacity:.6}
+.msPz>img,.msPz>.rem{width:clamp(30px,10dvh,44px);height:clamp(30px,10dvh,44px);object-fit:contain;font-size:26px;flex:none}
+.msPzT{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.1}.msPzT small{font-size:9px;font-weight:900;letter-spacing:1px;color:#ffd84a}.msPzT b{font:400 clamp(12px,3.8dvh,15px) Rye,serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.msPzT span{font-size:10px;color:#d9c9f0}
+.msDots{display:flex;gap:3px}.msDots i{width:9px;height:9px;border-radius:50%;background:#0009;border:1px solid #ffd84a88}.msDots i.on{background:#ffd84a}
+</style>
+<style>
+.evMaps{flex:none;padding:10px;border-radius:16px;background:linear-gradient(#123a2acc,#0b1f18e6);border:2px solid #7dffb0}.evMaps.soon{filter:grayscale(.7);opacity:.75;border-color:#777}
+.evMaps header{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}.evMaps header b{font:400 clamp(15px,4.6dvh,20px) Rye,serif;color:#ffd84a}.evMaps header small{font-size:11.5px;color:#cfe8dc}
+.evMR{display:flex;align-items:center;gap:0}.evMP{flex:1;height:4px;min-width:10px;background:repeating-linear-gradient(90deg,#ffffff66 0 8px,#0000 8px 14px)}
+.evMN{flex:none;width:clamp(92px,15vw,130px);display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;border-radius:14px;background:#0008;border:2px solid #ffffff33;color:#e8f5ee;text-align:center}
+.evMN i{width:clamp(34px,11dvh,46px);height:clamp(34px,11dvh,46px);border-radius:50%;display:grid;place-items:center;font:400 clamp(16px,5dvh,22px) Rye,serif;font-style:normal;background:radial-gradient(#3a6a52,#123a2a);border:3px solid #c9a24a;color:#fff}
+.evMN b{font-size:11px;line-height:1.1}.evMN small{font-size:10px;color:#ffd6f4}
+.evMN.next{border-color:#7dffb0;box-shadow:0 0 14px #7dffb088}.evMN.next i{animation:msPulse 1.2s ease-in-out infinite}.evMN.done i{background:radial-gradient(#ffd84a,#c98a1e);color:#2a1606}.evMN.lock{opacity:.55}
+.evMN.sup i{border-color:#b86bff;box-shadow:0 0 0 3px #ffd84a,0 0 14px #b86bff}
+/* nieve en las batallas del evento */
+body.evb #field::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:6;background-image:radial-gradient(circle 3px at 20px 30px,#fff 60%,#0000),radial-gradient(circle 4px at 80px 120px,#fff 60%,#0000),radial-gradient(circle 2.5px at 150px 60px,#fff 60%,#0000),radial-gradient(circle 3.5px at 230px 170px,#fff 60%,#0000),radial-gradient(circle 3px at 290px 95px,#fff 60%,#0000),radial-gradient(circle 2px at 120px 200px,#fff 60%,#0000);background-size:320px 230px;animation:snow 6s linear infinite;opacity:.9;filter:drop-shadow(0 0 2px #fff)}
+body.evb #cvB{filter:saturate(.75) brightness(.95) hue-rotate(-10deg)}
+@keyframes snow{from{background-position:0 0}to{background-position:-60px 230px}}
+</style>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -1457,7 +1481,7 @@ function drawLv(){const m=LVS.m,done=(P.lv&&P.lv[m])||0;
  $('lvPath').innerHTML='';const sp0=m===1?[29.1,72.5]:null;
  $('lvNodes').innerHTML=LVP.map(([x,y],i)=>{const l=i+1,ok=lvUnlocked(m,l),st=l<=done?'done':ok?'next':'lock';
   const k=l===10?'super':(l===2||l===6)?'boss':'mini',pi=k==='super'?(m<=2?'sup'+m:'boss'+m):'boss'+m;
-  return `<button class="lvn ${st} k-${k}${LVS.sel===l?' sel':''}" data-l="${l}" style="left:${x}%;top:${y}%" ${ok?'':'disabled'}>${k!=='mini'?'<span class="lvRing"></span>':''}${k==='mini'?'<em class="lvK">⚔ Minijefe</em>':`<em class="lvK"><img src="art/v/c-${pi}-idle.webp" alt="">${k==='super'?'Superjefe':'Jefe'}</em>`}<b>${ok?l:'🔒'}</b>${l<=done?'<i>★</i>':''}<small>${RW[l-1]} rondas</small></button>`}).join('')+(sp0?`<img class="lvStart" src="art/v/tp-fork.webp" alt="" style="left:${sp0[0]}%;top:${sp0[1]}%">`:'');
+  return `<button class="lvn ${st} k-${k}${LVS.sel===l?' sel':''}" data-l="${l}" style="left:${x}%;top:${y}%" ${ok?'':'disabled'}>${k!=='mini'?'<span class="lvRing"></span>':''}${k==='mini'?'':`<em class="lvK"><img src="art/v/c-${pi}-idle.webp" alt="">${k==='super'?'Superjefe':'Jefe'}</em>`}<b>${ok?l:'🔒'}</b>${l<=done?'<i>★</i>':''}<small>${RW[l-1]} rondas</small></button>`}).join('')+(sp0?`<img class="lvStart" src="art/v/tp-fork.webp" alt="" style="left:${sp0[0]}%;top:${sp0[1]}%">`:'');
  const e=$('lvInfo');if(!LVS.sel){e.classList.remove('on');return}
  {const n=document.querySelector(`.lvn[data-l="${LVS.sel}"]`),r=n&&n.getBoundingClientRect();e.classList.toggle('top',!!r&&r.top+r.height/2>innerHeight*.5)}
  const l=LVS.sel,{M,rules,max,first}=lvInfo(m,l);
@@ -1472,18 +1496,18 @@ const LOG=[['Primera línea','Aguantan y pegan de cerca',['ayudante','jinete','n
 const LOU={navajero:'Supera el tutorial',cazabufalos:'Supera el tutorial',doctor:'Supera el cementerio',pugil:'Supera la mina',escopetero:'Supera el Tren Fantasma',tahur:'Vence al superjefe de la mina'};
 function loadout(m,lv){const sel=new Set(P.lastSel&&LO.keep!==0?P.lastSel.filter(k=>unlocked().includes(k)):[]);const max=6;
  const draw=()=>{const un=unlocked();
-  $('loT').innerHTML=`${m?`${WN[m]||''}${lv?' · nivel '+lv:''}`:''}`;
+  $('loT').innerHTML=LO.ev?`🎄 ${LO.ev.name}`:`${m?`${WN[m]||''}${lv?' · nivel '+lv:''}`:''}`;
   $('loCols').innerHTML=LOG.map(([t,s,ks])=>`<section class="loG"><header><b>${t}</b><small>${s}</small></header><div class="loGrid n${ks.length}">${ks.map(k=>{const c=CL[k],u=un.includes(k),on=sel.has(k);
    return `<button class="loC${on?' sel':''}${u?'':' lk'}" data-k="${k}" ${u?'':'disabled'}><img class="loP" src="art/v/c-${k}-idle.webp" alt=""><span class="loI"><b>${c.n}</b><small>${c.t}</small>${u?`<span class="loS"><i>${IMG('st-hp','')}${c.hp}</i><i>${IMG(k==='doctor'?'st-hp':'st-atk','')}${c.atk||c.heal}</i></span>`:`<em>🔒 ${LOU[k]||'Bloqueada'}</em>`}</span>${on?'<i class="loK">✔</i>':''}</button>`}).join('')}</div></section>`).join('');
   $('loSlots').innerHTML=Array.from({length:max},(_,i)=>{const k=[...sel][i];return `<span class="loSl${k?' on':''}${i<3?' need':''}">${k?IMG(SYMI[k]?'sym-'+k:'c-'+k+'-idle',''):''}</span>`}).join('');
   $('loN').textContent=`${sel.size}/${max}`;$('go').disabled=sel.size<3;$('go').textContent=sel.size<3?`Elige ${3-sel.size} más`:'¡Empezar!'};
  $('loCols').onclick=e=>{const b=e.target.closest('[data-k]');if(!b||b.disabled)return;const k=b.dataset.k;if(sel.has(k))sel.delete(k);else if(sel.size<max)sel.add(k);else{toast('Máximo 6 clases');return}sfx('tick',0,0);draw()};
  $('loClr').onclick=()=>{sel.clear();draw()};
- $('go').onclick=()=>{if(sel.size<3)return;P.lastSel=[...sel];saveP();$('load').classList.remove('on');const inf=LO.inf;LO.inf=0;start(m,[...sel],lv);if(inf)setInf()};
- $('back').onclick=()=>{$('load').classList.remove('on');if(LO.inf){LO.inf=0;hub();return}m?levels(m):menu()};
- draw();eqDraw();$('load').classList.add('on')}
+ $('go').onclick=()=>{if(sel.size<3)return;P.lastSel=[...sel];saveP();$('load').classList.remove('on');const inf=LO.inf,ev=LO.ev;LO.inf=0;LO.ev=null;start(m,[...sel],lv);if(inf)setInf();if(ev){S.evL=ev;document.body.classList.add('evb');render()}};
+ $('back').onclick=()=>{$('load').classList.remove('on');if(LO.ev){LO.ev=null;evs();return}if(LO.inf){LO.inf=0;hub();return}m?levels(m):menu()};
+ draw();eqDraw();eqBless();$('load').classList.add('on')}
 // ================= PARTIDA =================
-function start(map,sel,lv){resClose();if(AR.cap<99||AR.fx<99||AR.bad<0){AR.cap=99;AR.fx=99;AR.bad=0;AR.e=0;setTimeout(fit,0)}setTimeout(()=>track(map===0?'tutorial_empieza':'partida_empieza',{mundo:map,nivel:lv||1,clases:(sel||[]).join(',')}),0);if(SP.key==='first')spot('');
+function start(map,sel,lv){resClose();document.body.classList.remove('evb');if(AR.cap<99||AR.fx<99||AR.bad<0){AR.cap=99;AR.fx=99;AR.bad=0;AR.e=0;setTimeout(fit,0)}setTimeout(()=>track(map===0?'tutorial_empieza':'partida_empieza',{mundo:map,nivel:lv||1,clases:(sel||[]).join(',')}),0);if(SP.key==='first')spot('');
  S={nextRune:5,runeGap:5,map,sel,lv:map===0?0:(lv||1),diff:0,wave:1,gold:map===0?100:350,silver:0,lives:5,cap:5,spins:0,total:0,nud:1,baseNud:1,wb:{},wild:0,disc:1,luck:1,bank:0,casc:0,gHp:1,gAtk:1,
   units:[],items:[],grid:null,prevWins:new Set(),phase:'prep',en:[],fx:[],shots:[],dry:0,fuse:false,tut:map===0?{}:null};
  S.grid=[0,1,2].map(()=>[sym(),sym(),sym()]);S.M=lvMap(map,S.lv||1);if(map>0){if(S.lv>=4)S.disc*=1.15;S.lives=S.lv>=7?2:S.lv>=3?3:4}
@@ -1764,11 +1788,12 @@ function endWave2(win){if(S&&(!S.hard||S.bt>S.hard[1]))S.hard=[S.wave,S.bt||0];i
  if(!win&&(sp||S.lives<=0)){track('partida_perdida',{mundo:S.map,nivel:S.lv,oleada:S.wave,de_oleadas:M.waves,tiradas:S.total||0,motivo:sp?(S.wave===M.duel?'duelo':'jefe'):'vidas'});const can=!S.adRev&&S.map>0;if(!sp&&can)S.lives=0;const skn=skulls();
   resShow({lose:1,k:S.inf?'Modo infinito':S.map>0?`Nivel ${S.lv} · ${WN[S.map]||''}`:'',t:'DERROTA',s:S.inf?'Fin del modo infinito.':`${sp?(S.wave===M.duel?'Has perdido el duelo':'El jefe te ha vencido')+' y eso acaba la partida.':'Te has quedado sin vidas.'} Llegaste a la oleada ${S.wave} de ${M.waves}.`,
    h:(S.inf?infEnd():'')+resStats()+(can?`<div class="rsAd">${adBtn('adRetry',sp?'Ver anuncio: repetir la oleada':'Ver anuncio: seguir con 1 vida')}</div>`:'')+resSk(skn),
-   btns:[['Volver al menú',()=>{const h=S&&(S.inf||S.reto);adMaybeInterstitial();h?hub():menu()},'big']]});return}
+   btns:[[S.evL?'Volver al evento':'Volver al menú',()=>{const h=S&&(S.inf||S.reto),ev=S&&S.evL;adMaybeInterstitial();ev?evs():h?hub():menu()},'big']]});return}
  if(win&&S.wave===M.waves){let extra='';S.won=1;S.skW=(S.skW||0)+1;if(S.wave===M.boss){const bk=bossKind();if(bk==='mini'){S.skD=(S.skD||0)+2;msEv('mini',2)}else{S.skB=(S.skB||0)+(bk==='super'?3:1);msEv('boss')}}if((M.minis||[]).includes(S.wave))S.skD=(S.skD||0)+1;
   const UN=[],ux=(img,n,d)=>UN.push([img,n,d]);let rew='';
   if(S.map===0){P.tut=1;for(const k of ['navajero','cazabufalos'])if(!P.unl.includes(k))P.unl.push(k);ux('c-navajero-idle','Navajero','Cuerpo a cuerpo, remata a los heridos');ux('c-cazabufalos-idle','Cazabúfalos','Disparos lentos y muy fuertes');ux('mundo-1','Mundo 1','El cementerio te espera')}
   else if(S.reto){const d=S.reto;if(!retoDone(d)){P.retos=P.retos||{};P.retos[d.kind]=d.key;P.sk+=d.rew;rew=`<p class="rsP">¡${d.name} superado! <b>+${d.rew} calaveras</b>.</p>`;track('reto_superado',{tipo:d.kind})}else rew=`<p class="rsP">${d.name} superado otra vez. El premio ya lo tenías.</p>`}
+  else if(S.evL){const x=S.evL;P.ev=P.ev||{};const st=P.ev[x.id]=P.ev[x.id]||{w:0,got:0};if((st.lv||0)<x.n){st.lv=x.n;const E=EVENTS.find(y=>y.id===x.id),M2=E&&E.maps&&E.maps[x.n];if(M2)ux(M2.img||'ev-navidad',M2.n,'Siguiente mapa del evento')}track('evento_mapa',{evento:x.id,mapa:x.n})}
   else{P.lv=P.lv||{};const was=P.lv[S.map]||0;if(S.lv>was)P.lv[S.map]=S.lv;P.beat[S.map+'_0']=1;
    if(S.map===2&&S.lv===10&&!P.unl.includes('tahur')){P.unl.push('tahur');ux('c-tahur-idle','Tahúr','Nueva clase de apoyo')}
    if(M.unlock&&!P.unl.includes(M.unlock)){P.unl.push(M.unlock);ux('c-'+M.unlock+'-idle',CL[M.unlock].n,'Nueva clase')}
@@ -1778,11 +1803,11 @@ function endWave2(win){if(S&&(!S.hard||S.bt>S.hard[1]))S.hard=[S.wave,S.bt||0];i
    if(S.map===1&&S.lv===3&&was<3){ux('mundo-2','La mina','Mundo 2');ux('tile-desafios','Desafíos','Retos diarios y semanales');ux('tile-infinito','Modo infinito','Oleadas sin final')}}
   saveP();track(S.map===0?'tutorial_completo':'nivel_superado',{mundo:S.map,nivel:S.lv,vidas:S.lives,tiradas:S.total||0});
   const skn=skulls(),ev=evWin(),pages=[];
-  pages.push({k:S.map===0?'Tutorial':S.reto?S.reto.name:`Nivel ${S.lv} · ${WN[S.map]||''}`,t:S.map===0?'¡SUPERADO!':'¡VICTORIA!',s:rnd(['«No está mal… para ser un vivo».','«El Diablo va a tener que esperar otra noche».','«Así se defiende un saloon, forastero».']),h:resStats()});
+  pages.push({k:S.map===0?'Tutorial':S.reto?S.reto.name:S.evL?S.evL.name:`Nivel ${S.lv} · ${WN[S.map]||''}`,t:S.map===0?'¡SUPERADO!':'¡VICTORIA!',s:rnd(['«No está mal… para ser un vivo».','«El Diablo va a tener que esperar otra noche».','«Así se defiende un saloon, forastero».']),h:resStats()});
   if(skn||rew||ev)pages.push({k:'Botín',t:'Recompensas',h:rew+resSk(skn)+(ev?`<div class="rsP">${ev}</div>`:''),sm:1});
   if(UN.length)pages.push({k:'Nuevo',t:'¡Desbloqueado!',h:`<div class="rsU">${UN.map(([i,n,d],j)=>`<div class="rsUc" style="animation-delay:${.15+j*.12}s"><img src="art/v/${i}.webp" alt=""><b>${n}</b><small>${d}</small></div>`).join('')}</div>`,sm:1});
-  const nxt=S.map>0&&!S.reto&&S.lv<10&&(P.lv[S.map]||0)>=S.lv,mp=S.map,lv=S.lv;
-  const btns=[['Menú',()=>{const h=S&&S.reto;if(S&&S.map>0)adMaybeInterstitial();h?hub():menu()},nxt?'sec':'big']];if(nxt)btns.push(['Siguiente nivel ›',()=>{adMaybeInterstitial();loadout(mp,lv+1)},'big']);
+  const nxt=S.map>0&&!S.reto&&!S.evL&&S.lv<10&&(P.lv[S.map]||0)>=S.lv,mp=S.map,lv=S.lv,isEv=!!S.evL;
+  const btns=[[isEv?'Volver al evento':'Menú',()=>{const h=S&&S.reto;if(S&&S.map>0)adMaybeInterstitial();isEv?evs():h?hub():menu()},nxt?'sec':'big']];if(nxt)btns.push(['Siguiente nivel ›',()=>{adMaybeInterstitial();loadout(mp,lv+1)},'big']);
   if(P.guideTree===1)btns.splice(0,btns.length,['Ir al Árbol ›',()=>{adMaybeInterstitial();title()},'big']);resShow({pages,btns});return}
  if(win&&S.wave===M.duel){const k=rnd(itemPool());S.items.push(k);disc('item',k);html+=`<div class="row"><span>Premio del duelo</span><b>${ITEMS[k][0]} ${ITEMS[k][1]}</b></div>`}
  if(!win&&!S.tut&&S.map>0&&!S.adRev)html+=`<p>${adBtn('adLife','Ver anuncio: recuperar la vida')}</p>`;
@@ -2077,7 +2102,7 @@ $('bookClose').addEventListener('click',()=>$('book').classList.remove('on'));
 $('shopBtn').addEventListener('click',()=>{if(S&&S.phase==='prep')shop()});
 $('speed').addEventListener('click',()=>{speed=speed===1?2:1;$('speed').innerHTML=IMG('ic-vel','ib')+'×'+speed});$('speed').innerHTML=IMG('ic-vel','ib')+'×1';
 try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}
-window.__G={prep:()=>prep(),mkUnit:(c,g)=>mkUnit(c,g),place:u=>place(u),retoDef:k=>retoDef(k),mkW:()=>makeWave(),amulet:a=>amulet(a),itemPick:()=>itemPick(),wTier:()=>wTier(),render:()=>render(),end:w=>endWave2(w),get S(){return S},absorb,start,P,pull,canPull,over,fight,GR,levels};
+window.__G={PP:()=>P,prep:()=>prep(),mkUnit:(c,g)=>mkUnit(c,g),place:u=>place(u),retoDef:k=>retoDef(k),mkW:()=>makeWave(),amulet:a=>amulet(a),itemPick:()=>itemPick(),wTier:()=>wTier(),render:()=>render(),end:w=>endWave2(w),get S(){return S},absorb,start,P,pull,canPull,over,fight,GR,levels};
 // ================= JUGO: sonido, partículas, animaciones =================
 // --- Sonido sintetizado (no necesita archivos) + música opcional art/musica.mp3 ---
 const SND={ctx:null,out:null,noise:null,on:P.snd!==0,last:{},mus:null};
@@ -2324,9 +2349,17 @@ function eqOpen(t){const isR=t==='r',own=isR?(P.ownR||[]):(P.ownI||[]);
  $('eqGrid').innerHTML=`<button class="mI${!cur?' own':''}" data-e=""><span class="rem">🚫</span><span class="mT"><b>Ninguno</b><small>Empezar sin nada</small></span></button>`+own.map(id=>{const a=isR&&AMU.find(x=>x.n===id),r=isR?(a.r||0):(ITR[id]||0);return `<button class="mI${cur===id?' own':''}" data-e="${id}" style="--rc:${RARC[r]}">${isR?icR(a):icI(id)}<span class="mT"><b>${isR?a.n:ITEMS[id][1]}</b>${rarChip(r)}<small>${isR?a.d:ITEMS[id][2]}</small></span>${cur===id?'<span class="spr">✔</span>':''}</button>`}).join('');
  $('eqGrid').onclick=e=>{const b=e.target.closest('[data-e]');if(!b)return;if(isR)P.eqR=b.dataset.e;else P.eqI=b.dataset.e;saveP();$('eqPick').classList.remove('on');eqDraw();sfx('tick',0,0)};
  $('eqPick').classList.add('on')}
+function eqBless(){const B=LO.bless,bt=$('eqB');if(B){const isR=B.t==='r',a=isR&&AMU.find(x=>x.n===B.id),r=isR?a.r:ITR[B.id];bt.className='on';bt.style.setProperty('--rc',RARC[r]);bt.innerHTML=`${isR?icR(a):icI(B.id)}<b>${isR?a.n:ITEMS[B.id][1]}</b>`}
+ else{bt.className='';bt.innerHTML=`<img src="art/v/ad-ver.webp" alt=""><b>Bendición: +1 gratis</b>`}}
+$('eqB').onclick=()=>{if(LO.bless){toast('Ya tienes la bendición para esta partida');return}AD.why='bendicion';watchAd(()=>{const tier=wTier(),pool=[...AMU.filter(a=>!a.ex&&a.n!=='Mano extra'&&(a.r||0)<=tier).map(a=>({t:'r',id:a.n,r:a.r||0})),...Object.keys(ITEMS).filter(k=>!ITEX[k]&&(ITR[k]||0)<=tier&&(!CL[ITEMS[k][3]]||unlocked().includes(ITEMS[k][3]))).map(k=>({t:'i',id:k,r:ITR[k]||0}))].filter(o=>o.id!==P.eqR&&o.id!==P.eqI),opts=[];
+  while(opts.length<3&&pool.length){const o=wpick(pool,x=>RARW[x.r]);opts.push(o);pool.splice(pool.indexOf(o),1)}
+  $('eqT').textContent='Bendición del Manco';$('eqS').textContent='Elige una: la llevas gratis solo en esta partida, además de tu runa y tu objeto.';
+  $('eqGrid').innerHTML=opts.map((o,i)=>{const a=o.t==='r'&&AMU.find(x=>x.n===o.id);return `<button class="mI" data-b="${i}" style="--rc:${RARC[o.r]}">${a?icR(a):icI(o.id)}<span class="mT"><b>${a?a.n:ITEMS[o.id][1]}</b>${rarChip(o.r)} <i class="rarC" style="--rc:#d9c9f0">${a?'Runa':'Objeto'}</i><small>${a?a.d:ITEMS[o.id][2]}</small></span></button>`}).join('');
+  $('eqGrid').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;LO.bless=opts[+b.dataset.b];$('eqPick').classList.remove('on');eqBless();sfx('promo',0,0)};$('eqPick').classList.add('on')})};
 $('eqR').onclick=()=>eqOpen('r');$('eqI').onclick=()=>eqOpen('i');$('eqX').onclick=()=>$('eqPick').classList.remove('on');
 function eqApply(){if(!S||S.map===0)return;const a=P.eqR&&(P.ownR||[]).includes(P.eqR)&&AMU.find(x=>x.n===P.eqR);if(a&&(!a.ok||a.ok(S))){a.f(S);(S.amus=S.amus||[]).push(a.n);disc('amu',a.n)}
- const k=P.eqI;if(k&&(P.ownI||[]).includes(k)&&ITEMS[k]){S.items.push(k);disc('item',k)}}
+ const k=P.eqI;if(k&&(P.ownI||[]).includes(k)&&ITEMS[k]){S.items.push(k);disc('item',k)}
+ const B=LO.bless;if(B){LO.bless=null;if(B.t==='r'){const x=AMU.find(y=>y.n===B.id);if(x&&(!x.ok||x.ok(S))){x.f(S);(S.amus=S.amus||[]).push(x.n);disc('amu',x.n)}}else{S.items.push(B.id);disc('item',B.id)}}}
 $('tStore').onclick=()=>{storeDraw();STT.t='m';document.querySelectorAll('#stTabs button').forEach(x=>x.classList.toggle('on',x.dataset.t==='m'));$('stM').hidden=false;$('stG').hidden=true;$('store').classList.add('on')};
 $('storeList').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const k=b.dataset.s;P.own=P.own||[];
  if(k==='def'){P.mskin='';saveP();storeDraw();return}const s=STORE.find(x=>x[0]===k);if(!s||s[3]<0){toast('Muy pronto');return}
@@ -2381,21 +2414,38 @@ function tip(k,txt,tg,o){P.tips=P.tips||{};if(P.tips[k]||!S||(S.tut&&!(o&&o.tut)
 const MSD=[['d_win1','win',1,'Supera 1 nivel',25],['d_win3','win',3,'Supera 3 niveles',50],['d_fuse','fuse',10,'Fusiona 10 veces',30],['d_mini','mini',4,'Vence a 4 minijefes',35],['d_spin','spin',40,'Haz 40 tiradas',25],
  ['d_fast','fast',1,'Supera un nivel en menos de 6 minutos',40],['d_mel','melee',1,'Supera un nivel solo con clases de cerca',45],['d_ran','ranged',1,'Supera un nivel solo con clases a distancia',45],
  ['d_nol','nolife',1,'Supera un nivel sin perder ninguna vida',45],['d_epi','epic',1,'Consigue un personaje Épico o mejor',30],['d_kill','kill',150,'Derrota a 150 enemigos',30],['d_asc','asc',2,'Asciende a 2 personajes',35]];
-const MSW=[['w_win','win',15,'Supera 15 niveles',150],['w_boss','boss',4,'Vence a 4 jefes',150],['w_fuse','fuse',50,'Fusiona 50 veces',120],['w_fast','fast',5,'Supera 5 niveles en menos de 6 minutos',180],
- ['w_nol','nolife',3,'Supera 3 niveles sin perder vidas',180],['w_reto','reto',3,'Supera 3 desafíos del Manco',150],['w_kill','kill',1000,'Derrota a 1.000 enemigos',140],['w_spin','spin',300,'Haz 300 tiradas',120]];
+const MSW=[['w_win','win',15,'Supera 15 niveles',100],['w_boss','boss',4,'Vence a 4 jefes',90],['w_fuse','fuse',50,'Fusiona 50 veces',70],['w_fast','fast',5,'Supera 5 niveles en menos de 6 min',100],
+ ['w_nol','nolife',3,'Supera 3 niveles sin perder vidas',100],['w_reto','reto',3,'Supera 3 retos del Manco',90],['w_kill','kill',1000,'Derrota a 1.000 enemigos',80],['w_spin','spin',300,'Haz 300 tiradas',70],
+ ['w_mini','mini',15,'Vence a 15 minijefes',80],['w_epi','epic',3,'Consigue 3 personajes Épicos o mejores',80],['w_asc','asc',8,'Asciende a 8 personajes',80],['w_mel','melee',3,'Supera 3 niveles solo con clases de cerca',100],['w_ran','ranged',3,'Supera 3 niveles solo con clases a distancia',100]];
 function msList(){const D=DAYK(),W=WEEKK();P.ms=P.ms||{};const m=P.ms;
  if(m.dk!==D){m.dk=D;const r=seeded(hashS('ms'+D)),p=MSD.slice();m.d=[];while(m.d.length<3)m.d.push(p.splice(Math.floor(r()*p.length),1)[0][0]);for(const k in (m.p||{}))if(k.startsWith('d_'))delete m.p[k];for(const k in (m.got||{}))if(k.startsWith('d_'))delete m.got[k]}
- if(m.wk!==W){m.wk=W;const r=seeded(hashS('ms'+W)),p=MSW.slice();m.w=[];while(m.w.length<3)m.w.push(p.splice(Math.floor(r()*p.length),1)[0][0]);for(const k in (m.p||{}))if(k.startsWith('w_'))delete m.p[k];for(const k in (m.got||{}))if(k.startsWith('w_'))delete m.got[k]}
+ if(m.wk!==W||!m.w||m.w.length<7){m.wk=W;const r=seeded(hashS('ms'+W)),p=MSW.filter(x=>x[1]!=='reto'||retoOk());m.w=[];while(m.w.length<7&&p.length)m.w.push(p.splice(Math.floor(r()*p.length),1)[0][0]);m.prize=msPrize(r);m.pgot=0;for(const k in (m.p||{}))if(k.startsWith('w_'))delete m.p[k];for(const k in (m.got||{}))if(k.startsWith('w_'))delete m.got[k]}
  m.p=m.p||{};m.got=m.got||{};return [...m.d.map(id=>MSD.find(x=>x[0]===id)),...m.w.map(id=>MSW.find(x=>x[0]===id))].filter(Boolean)}
+// premio gordo de la semana (completa 5 de 7): cada semana es distinto
+function msPrize(r){const tier=wTier(),kinds=['rune','item','sk','skin'],k=kinds[Math.floor(r()*kinds.length)];P.ownR=P.ownR||[];P.ownI=P.ownI||[];P.own=P.own||[];
+ if(k==='rune'){const c=AMU.filter(a=>!a.ex&&a.n!=='Mano extra'&&(a.r||0)<=tier&&!P.ownR.includes(a.n)).sort((a,b)=>b.r-a.r);if(c.length)return {t:'rune',id:c[Math.floor(r()*Math.min(3,c.length))].n}}
+ if(k==='item'){const c=Object.keys(ITEMS).filter(x=>!ITEX[x]&&(ITR[x]||0)<=tier&&!P.ownI.includes(x)).sort((a,b)=>ITR[b]-ITR[a]);if(c.length)return {t:'item',id:c[Math.floor(r()*Math.min(3,c.length))]}}
+ if(k==='skin'){const c=STORE.filter(s=>s[3]>0&&!P.own.includes(s[0]));if(c.length)return {t:'skin',id:c[Math.floor(r()*c.length)][0]}}
+ return {t:'sk',n:400}}
+function prizeTxt(z){if(!z)return '';if(z.t==='rune'){const a=AMU.find(x=>x.n===z.id);return {ic:icR(a),n:'Runa «'+a.n+'»',d:RARN[a.r||0]+' · para siempre'}}if(z.t==='item')return {ic:icI(z.id),n:ITEMS[z.id][1],d:RARN[ITR[z.id]||0]+' · objeto para siempre'};
+ if(z.t==='skin'){const s=STORE.find(x=>x[0]===z.id);return {ic:`<img src="${MACH[z.id]?MACH[z.id].img:'art/v/maq1.webp'}" alt="">`,n:s?s[1]:'Máquina',d:'Aspecto de máquina'}}return {ic:'<img src="art/v/tp-coin.webp" alt="">',n:z.n+' calaveras',d:'Saco gordo para el Árbol o la Tienda'}}
 function msEv(ev,n){if(!S||S.map===0||!P.tut)return;n=n||1;const L=msList(),m=P.ms;let done=0;
  for(const x of L){if(x[1]!==ev||m.got[x[0]])continue;const was=m.p[x[0]]||0;if(was>=x[2])continue;m.p[x[0]]=Math.min(x[2],was+n);if(m.p[x[0]]>=x[2])done=x}
  if(done){setTimeout(()=>toast(`🎯 ¡Misión cumplida! ${done[3]} · recoge ${done[4]} calaveras en Desafíos`),300);titleBadge&&titleBadge()}
  if(ev!=='kill'&&ev!=='spin')saveP()}
 function msWin(){if(!S||S.map===0)return;msEv('win');const t=(Date.now()-(S.t0||Date.now()))/1000;if(t<360)msEv('fast');if((S.lives||0)>=(S.lives0||0))msEv('nolife');
  if(S.sel.every(c=>CL[c].rng<=1))msEv('melee');if(S.sel.every(c=>CL[c].rng>2))msEv('ranged');if(S.reto)msEv('reto');saveP()}
-const msReady=()=>{const L=msList();return L.filter(x=>(P.ms.p[x[0]]||0)>=x[2]&&!P.ms.got[x[0]]).length};
+const msReady=()=>{const L=msList(),W=L.slice(3);return L.filter(x=>(P.ms.p[x[0]]||0)>=x[2]&&!P.ms.got[x[0]]).length+(!P.ms.pgot&&W.filter(x=>(P.ms.p[x[0]]||0)>=x[2]).length>=5?1:0)};
+function msClaimPrize(){const m=P.ms,z=m.prize,W=msList().slice(3);if(m.pgot||W.filter(x=>(m.p[x[0]]||0)>=x[2]).length<5)return;m.pgot=1;P.ownR=P.ownR||[];P.ownI=P.ownI||[];P.own=P.own||[];
+ if(z.t==='rune'&&!P.ownR.includes(z.id))P.ownR.push(z.id);else if(z.t==='item'&&!P.ownI.includes(z.id))P.ownI.push(z.id);else if(z.t==='skin'&&!P.own.includes(z.id))P.own.push(z.id);else P.sk+=z.n||400;
+ saveP();sfx('promo',0,0);toast('¡Premio gordo de la semana: '+prizeTxt(z).n+'!');track('premio_semanal',{t:z.t});$('msBox').innerHTML=msDraw()}
 function msDraw(){const L=msList(),m=P.ms,row=x=>{const v=m.p[x[0]]||0,ok=v>=x[2],got=m.got[x[0]];return `<div class="msR${got?' got':ok?' ok':''}"><div class="msT"><b>${x[3]}</b><div class="msBar"><i style="width:${Math.min(100,100*v/x[2])}%"></i><span>${Math.min(v,x[2]).toLocaleString('es-ES')} / ${x[2].toLocaleString('es-ES')}</span></div></div><button class="msC" data-ms="${x[0]}" ${ok&&!got?'':'disabled'}>${got?'✔':`<img src="art/v/tp-coin.webp" alt="">${x[4]}`}</button></div>`};
- return `<div class="msCols"><section><header><img src="art/v/ic-reto-diario.webp" alt=""><b>Misiones del día</b><small>⏳ ${untilTxt('d')}</small></header>${L.slice(0,3).map(row).join('')}</section><section><header><img src="art/v/ic-reto-semanal.webp" alt=""><b>Misiones de la semana</b><small>⏳ ${untilTxt('w')}</small></header>${L.slice(3).map(row).join('')}</section></div>`}
+ const W=L.slice(3),done=W.filter(x=>(m.p[x[0]]||0)>=x[2]).length,z=prizeTxt(m.prize),can=done>=5&&!m.pgot;
+ return `<div class="msCols"><section><header><img src="art/v/ic-reto-diario.webp" alt=""><b>Del día</b><small>⏳ ${untilTxt('d')}</small></header>${L.slice(0,3).map(row).join('')}</section>
+ <section class="msWk"><header><img src="art/v/ic-reto-semanal.webp" alt=""><b>De la semana</b><small>⏳ ${untilTxt('w')}</small></header>
+ <div class="msPz${can?' ok':''}${m.pgot?' got':''}">${z.ic}<div class="msPzT"><small>PREMIO GORDO · completa 5 de 7</small><b>${z.n}</b><span>${z.d}</span></div><div class="msDots">${[0,1,2,3,4].map(i=>`<i class="${i<done?'on':''}"></i>`).join('')}</div><button class="msC" id="msPzB" ${can?'':'disabled'}>${m.pgot?'✔ Cobrado':can?'¡Cobrar!':done+'/5'}</button></div>
+ <div class="msWG">${W.map(row).join('')}</div></section></div>`}
+
 // ================= RETOS (diario y semanal) Y EVENTOS POR FECHAS =================
 const dk=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const DAYK=()=>dk(new Date());
@@ -2417,7 +2467,7 @@ function retoCard(d){const rules=LVR.slice(1,d.lv).filter(Boolean),done=retoDone
  <button class="big" data-reto="${d.kind}">${done?'Jugar otra vez':'Jugar reto'}</button></div>`}
 // ---- eventos: se programan aquí por fechas, sin actualizar la app ----
 const EVENTS=[{id:'navidad26',from:'2026-12-20',to:'2027-01-15',name:'Navidad en el saloon',d:'Las calaveras valen el doble y cada nivel que superes te da Estrellas de Navidad para la tienda del evento. Supera 3 niveles y llévate 100 calaveras y 15 estrellas.',sk:2,goal:3,prize:'',prizeN:'15 Estrellas de Navidad',bonus:100,prizeC:15,
-  cur:{n:'Estrellas de Navidad',i:'🌟'},shop:[{id:'maqNav',t:'skin',n:'Máquina navideña',d:'Luces, nieve y espumillón para tu máquina',p:30},{id:'Estrella de Belén',t:'rune',p:40},{id:'Calcetín del Manco',t:'rune',p:25},{id:'caramelo',t:'item',p:25},{id:'ponche',t:'item',p:20},{id:'sk100',t:'sk',n:'Saco de 100 calaveras',d:'Para el Árbol o la Tienda. Se puede comprar varias veces',p:12,rep:1}]},
+  cur:{n:'Estrellas de Navidad',i:'🌟'},maps:{1:{n:'La calle nevada',lv:2},2:{n:'El saloon de Nochebuena',lv:4},3:{n:'El belén del cementerio',lv:6},4:{n:'La mina helada',lv:8},5:{n:'La guarida del Krampus',lv:10,sup:1}},shop:[{id:'maqNav',t:'skin',n:'Máquina navideña',d:'Luces, nieve y espumillón para tu máquina',p:30},{id:'Estrella de Belén',t:'rune',p:40},{id:'Calcetín del Manco',t:'rune',p:25},{id:'caramelo',t:'item',p:25},{id:'ponche',t:'item',p:20},{id:'sk100',t:'sk',n:'Saco de 100 calaveras',d:'Para el Árbol o la Tienda. Se puede comprar varias veces',p:12,rep:1}]},
  {id:'sanvalentin27',from:'2027-02-07',to:'2027-02-16',name:'Corazones de plomo',d:'San Valentín en el saloon. Calaveras ×2 y una máquina de corazones.',sk:2,goal:3,prize:'maqSV',prizeN:'Máquina de corazones',bonus:100},
  {id:'carnaval27',from:'2027-02-26',to:'2027-03-08',name:'Carnaval de los muertos',d:'Disfraces en el pueblo fantasma. Calaveras ×2 y la máquina de carnaval.',sk:2,goal:3,prize:'maqCar',prizeN:'Máquina de carnaval',bonus:100},
  {id:'fiebreoro27',from:'2027-05-01',to:'2027-05-15',name:'La fiebre del oro',d:'El oro brota de la mina. Calaveras ×2 y la máquina de oro macizo.',sk:2,goal:3,prize:'maqOro',prizeN:'Máquina de oro macizo',bonus:100},
@@ -2425,7 +2475,7 @@ const EVENTS=[{id:'navidad26',from:'2026-12-20',to:'2027-01-15',name:'Navidad en
  {id:'muertos27',from:'2027-10-25',to:'2027-11-05',name:'Día de Muertos',d:'La gran fiesta del Manco. Calaveras ×2 y la máquina de las ofrendas.',sk:2,goal:3,prize:'maqMue',prizeN:'Máquina de las ofrendas',bonus:150}];
 const evNow=()=>{const t=DAYK();return EVENTS.find(e=>t>=e.from&&t<=e.to)||null};
 function evWin(){const e=evNow();if(!e||!S||S.map===0)return '';P.ev=P.ev||{};const st=P.ev[e.id]=P.ev[e.id]||{w:0,got:0};st.w++;
- let cur='';if(e.cur){const D=DAYK(),first=st.day!==D;st.day=D;const c=3+(S.skB||0)*2+Math.min(3,S.skD||0)+(first?5:0);st.c=(st.c||0)+c;cur=`<p class="evp">${e.cur.i} <b>+${c} ${e.cur.n}</b>${first?' (incluye +5 por la primera victoria del día)':''} · tienes ${st.c}</p>`}
+ let cur='';if(e.cur){const D=DAYK(),first=st.day!==D;st.day=D;const c=3+(S.skB||0)*2+Math.min(3,S.skD||0)+(first?5:0)+(S.evL&&S.evL.id===e.id?5+3*S.evL.n:0);st.c=(st.c||0)+c;cur=`<p class="evp">${e.cur.i} <b>+${c} ${e.cur.n}</b>${first?' (incluye +5 por la primera victoria del día)':''} · tienes ${st.c}</p>`}
  if(!st.got&&st.w>=e.goal){st.got=1;P.own=P.own||[];if(e.prize&&!P.own.includes(e.prize))P.own.push(e.prize);if(e.prizeC)st.c=(st.c||0)+e.prizeC;P.sk+=e.bonus;saveP();track('evento_premio',{evento:e.id});return cur+`<p class="evp">🎆 <b>${e.name}</b>: ¡premio conseguido! <b>${e.prizeN}</b> y <b>+${e.bonus} calaveras</b>.</p>`}
  saveP();return cur+(st.got?'':`<p class="evp">🎆 ${e.name}: ${Math.min(st.w,e.goal)} de ${e.goal} niveles superados.</p>`)}
 function evBanner(){const e=evNow(),b=$('tEvent');if(!b)return;document.body.classList.toggle('xmas',!!e&&e.id.startsWith('navidad'));b.hidden=!e;if(e){const st=(P.ev||{})[e.id]||{w:0,got:0};$('tEventT').textContent=e.name;$('tEventS').textContent=st.got?'¡Premio conseguido!':`${Math.min(st.w,e.goal)}/${e.goal} niveles · calaveras ×${e.sk}`}}
@@ -2543,7 +2593,7 @@ $('chalList').addEventListener('click',ev=>{const b=ev.target.closest('[data-ret
 $('chalBack').onclick=()=>hub();
 const CHT={t:'m'};function chTab(){document.querySelectorAll('#chTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===CHT.t));$('msBox').hidden=CHT.t!=='m';$('chalList').hidden=CHT.t==='m'}
 $('chTabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;CHT.t=b.dataset.t;chTab();sfx('tick',0,0)};
-$('msBox').onclick=e=>{const b=e.target.closest('[data-ms]');if(!b||b.disabled)return;const id=b.dataset.ms,x=[...MSD,...MSW].find(y=>y[0]===id);if(!x||P.ms.got[id]||(P.ms.p[id]||0)<x[2])return;P.ms.got[id]=1;P.sk+=x[4];saveP();sfx('coin',0,0);toast(`+${x[4]} calaveras`);track('mision',{id});$('msBox').innerHTML=msDraw();titleBadge&&titleBadge()};
+$('msBox').onclick=e=>{if(e.target.closest('#msPzB')){msClaimPrize();return}const b=e.target.closest('[data-ms]');if(!b||b.disabled)return;const id=b.dataset.ms,x=[...MSD,...MSW].find(y=>y[0]===id);if(!x||P.ms.got[id]||(P.ms.p[id]||0)<x[2])return;P.ms.got[id]=1;P.sk+=x[4];saveP();sfx('coin',0,0);toast(`+${x[4]} calaveras`);track('mision',{id});$('msBox').innerHTML=msDraw();titleBadge&&titleBadge()};
 // ---- eventos ----
 const fmtD=s=>{const [y,m,d]=s.split('-');return `${+d} ${['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][m-1]}`};
 function evShopHtml(e,dis){if(!e.shop)return `<div class="evShop soon"><b>Tienda del evento</b><p>Este evento no tiene tienda todavía.</p></div>`;const st=(P.ev||{})[e.id]||{},c=st.c||0;P.ownR=P.ownR||[];P.ownI=P.ownI||[];P.own=P.own||[];
@@ -2551,16 +2601,21 @@ function evShopHtml(e,dis){if(!e.shop)return `<div class="evShop soon"><b>Tienda
   const ic=x.t==='skin'?`<img src="${MACH[x.id]?MACH[x.id].img:'art/v/maq1.webp'}" alt="">`:x.t==='rune'?icR(a):x.t==='item'?icI(x.id):`<img src="art/v/tp-coin.webp" alt="">`,n=x.n||(a?a.n:ITEMS[x.id]?ITEMS[x.id][1]:x.id),d=x.d||(a?a.d:ITEMS[x.id]?ITEMS[x.id][2]+' ('+ITFOR(x.id)+')':'');
   return `<button class="mI evI${own?' own':''}${!own&&c<x.p?' poor':''}" data-ev="${x.id}" ${dis?'disabled':''} ${r>=0?`style="--rc:${RARC[r]}"`:''}>${ic}<span class="mT"><b>${n}</b>${r>=0?rarChip(r)+' <i class="rarC" style="--rc:#ff7de0">Exclusivo</i>':''}<small>${d}</small><span class="spr">${own?'✔ Tuyo':e.cur.i+' '+x.p}</span></span></button>`};
  return `<div class="evShop${dis?' soon':''}"><header><b>Tienda del evento</b><span class="evCur">${e.cur.i} <b>${c}</b> ${e.cur.n}</span></header><p class="evSH">${dis?'Abre cuando empiece el evento. Gana estrellas superando niveles durante el evento.':'Gana estrellas superando niveles durante el evento (+5 con la primera victoria del día). Lo que compres aquí es tuyo para siempre.'}</p><div class="evSG">${e.shop.map(it).join('')}</div></div>`}
-function evs(){$('hub').classList.remove('on');const e=evNow(),t=DAYK();let h='';
+const evW=()=>lvUnlocked(3,1)?3:lvUnlocked(2,1)?2:1;
+function evMapsHtml(e,dis){if(!e.maps)return '';const st=(P.ev||{})[e.id]||{},done=st.lv||0,ks=Object.keys(e.maps).map(Number);
+ return `<div class="evMaps${dis?' soon':''}"><header><b>Mapas del evento</b><small>${dis?'Se abren cuando empiece el evento.':'Niveles especiales que solo existen durante el evento. Dan muchas más estrellas.'}</small></header><div class="evMR">${ks.map(n=>{const M=e.maps[n],ok=!dis&&n<=done+1,cl=n<=done;
+  return `<button class="evMN${cl?' done':ok?' next':' lock'}${M.sup?' sup':''}" data-evm="${n}" ${ok?'':'disabled'}><i>${cl?'★':ok?n:'🔒'}</i><b>${M.n}</b><small>${M.sup?'Superjefe · ':''}${e.cur.i} +${8+3*n}</small></button>`}).join('<span class="evMP"></span>')}</div></div>`}
+function evs(){$('hub').classList.remove('on');$('title').classList.remove('on');document.body.classList.remove('evb');const e=evNow(),t=DAYK();let h='';
  if(e){const st=(P.ev||{})[e.id]||{w:0,got:0},pc=Math.min(100,100*st.w/e.goal);
   h+=`<div class="evHero" style="--img:url(art/v/ev-${e.id}.webp),url(art/v/menu.webp)"><div class="evIn"><span class="evTag">EVENTO ACTIVO · quedan ${daysTo(e.to)} días</span><b>${e.name}</b><p>${e.d}</p>
    <div class="evBar"><i style="width:${pc}%"></i><span>${st.got?'¡Premio conseguido!':`${Math.min(st.w,e.goal)} / ${e.goal} niveles`}</span></div>
-   <div class="evRew"><span>🎁 ${e.prizeN}</span><span>${SKI()} +${e.bonus}</span><span>Calaveras ×${e.sk}</span></div></div></div>`+evShopHtml(e,0)}
+   <div class="evRew"><span>🎁 ${e.prizeN}</span><span>${SKI()} +${e.bonus}</span><span>Calaveras ×${e.sk}</span></div></div></div>`+evMapsHtml(e,0)+evShopHtml(e,0)}
  const nx=nextEv(),soon=nx&&daysTo(nx.from)<=10;
- if(soon)h+=`<div class="evHero evSoon" style="--img:url(art/v/ev-${nx.id}.webp),url(art/v/menu.webp)"><div class="evIn"><span class="evTag">PRÓXIMAMENTE · empieza en ${daysTo(nx.from)} día${daysTo(nx.from)>1?'s':''}</span><b>${nx.name}</b><p>${nx.d}</p><div class="evRew"><span>📅 ${fmtD(nx.from)} – ${fmtD(nx.to)}</span></div></div></div>`+(e?'':evShopHtml(nx,1));
+ if(soon)h+=`<div class="evHero evSoon" style="--img:url(art/v/ev-${nx.id}.webp),url(art/v/menu.webp)"><div class="evIn"><span class="evTag">PRÓXIMAMENTE · empieza en ${daysTo(nx.from)} día${daysTo(nx.from)>1?'s':''}</span><b>${nx.name}</b><p>${nx.d}</p><div class="evRew"><span>📅 ${fmtD(nx.from)} – ${fmtD(nx.to)}</span></div></div></div>`+(e?'':evMapsHtml(nx,1)+evShopHtml(nx,1));
  if(!e&&!soon)h+=`<div class="evNone"><b>Ahora mismo no hay ningún evento</b><p>El Manco está preparando el siguiente. Diez días antes de que empiece, lo verás aquí.</p></div>`;
  $('evsList').innerHTML=h;const o=$('evs');o.classList.remove('in');void o.offsetWidth;o.classList.add('on','in')}
-$('evsList').addEventListener('click',ev=>{const b=ev.target.closest('[data-ev]');if(!b||b.disabled)return;const e=evNow();if(!e||!e.shop)return;const x=e.shop.find(y=>y.id===b.dataset.ev);if(!x)return;P.ev=P.ev||{};const st=P.ev[e.id]=P.ev[e.id]||{w:0,got:0};
+$('evsList').addEventListener('click',ev=>{const mb=ev.target.closest('[data-evm]');if(mb&&!mb.disabled){const e=evNow();if(!e)return;const n=+mb.dataset.evm,M=e.maps[n];$('evs').classList.remove('on');LO.ev={id:e.id,n,name:M.n};loadout(evW(),M.lv);return}
+ const b=ev.target.closest('[data-ev]');if(!b||b.disabled)return;const e=evNow();if(!e||!e.shop)return;const x=e.shop.find(y=>y.id===b.dataset.ev);if(!x)return;P.ev=P.ev||{};const st=P.ev[e.id]=P.ev[e.id]||{w:0,got:0};
  P.own=P.own||[];P.ownR=P.ownR||[];P.ownI=P.ownI||[];const L=x.t==='skin'?P.own:x.t==='rune'?P.ownR:x.t==='item'?P.ownI:null;
  if(L&&L.includes(x.id)){toast(x.t==='skin'?'Ya es tuya: póntela en la Tienda':'Ya es tuyo: elígelo en «Elige tu cuadrilla»');return}
  if((st.c||0)<x.p){toast(`Te faltan ${x.p-(st.c||0)} ${e.cur.n}`);return}
@@ -2684,7 +2739,7 @@ function ctPre(c,k){const t=P.ct[c]||{};if(!unlocked().includes(c))return 'Consi
 function anyBuy(){for(const b in TG)for(const n of TG[b])if(t2State(n)==='ok'&&P.sk>=n.c)return true;
  for(const c of unlocked())for(const k in CTC){const l=(P.ct[c]||{})[k]||0;if(l<CTC[k].length&&!ctPre(c,k)&&P.sk>=CTC[k][l])return true}return false}
 function skulls(){if(!S||S.skDone)return 0;S.skDone=1;if(S.map===0)return 0;const L=S.lv||1;let n=(S.skD||0)*4+(S.skB||0)*8;
- if(S.won){n+=10+3*L;msWin();const key=S.map+'_L'+L;if(!S.reto&&!P.fc[key]){P.fc[key]=1;n+=20+5*L}for(const u of S.units)P.mast[u.c]=1}
+ if(S.won){n+=10+3*L;msWin();const key=S.map+'_L'+L;if(!S.reto&&!S.evL&&!P.fc[key]){P.fc[key]=1;n+=20+5*L}for(const u of S.units)P.mast[u.c]=1}
  {const e=evNow();if(e&&e.sk>1)n=Math.round(n*e.sk)}
  P.sk+=n;S.skGot=n;saveP();titleBadge();return n}
 const skLine=n=>n?`<p class="skg">${SKI()} <b>+${n} calaveras</b> para el Árbol${S&&S.map>0?' '+adBtn('adX2','×2 con anuncio').replace('<button','<button data-n="'+n+'"'):' del Manco'}</p>`:'';
