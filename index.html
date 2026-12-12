@@ -1320,12 +1320,12 @@ const AMU=[
  {n:'Cartel de Se Busca',e:'📜',r:0,d:'+15% de oro al ganar cada oleada.',f:S=>S.winX=(S.winX||1)*1.15},
  {n:'Herradura doble',e:'🧲',r:1,d:'+1 ▼ en cada oleada y un poco más de suerte.',f:S=>{S.baseNud++;S.luck*=1.1}},
  {n:'Talismán del enterrador',e:'⚰️',r:1,d:'+12% de vida y +8% de daño a toda tu cuadrilla.',f:S=>{S.gHp*=1.12;S.gAtk*=1.08}},
- {n:'Sombrero de repuesto',e:'🤠',r:1,d:'+1 vida.',f:S=>S.lives++},
+ {n:'Sombrero de repuesto',e:'🤠',r:1,d:'+1 vida y +6% de vida a toda tu cuadrilla.',f:S=>{S.lives++;S.gHp*=1.06}},
  {n:'Bolsa de plata',e:'👝',r:1,d:'+4 de plata ahora mismo.',f:S=>S.silver+=4},
  {n:'Tabaco de mascar',e:'🍂',r:1,d:'Las tiradas cuestan un 12% menos.',f:S=>S.disc*=.88},
  {n:'Hucha del Manco',e:'🐷',r:1,d:'El interés puede llegar a +30 de oro más y sube un 3%.',f:S=>{S.intX=(S.intX||0)+30;S.intP=(S.intP||0)+.03}},
  {n:'Botella vacía',e:'🍾',r:1,d:'Cada oleada que ganas te da +45 de oro, pero las tiradas cuestan un 5% más.',f:S=>{S.winG2=(S.winG2||0)+45;S.disc*=1.05}},
- {n:'Perdigones',e:'⚫',r:1,d:'+12% de daño a toda tu cuadrilla.',f:S=>S.gAtk*=1.12},
+ {n:'Perdigones',e:'⚫',r:1,d:'+15% de daño a toda tu cuadrilla.',f:S=>S.gAtk*=1.15},
  {n:'Lazo de la suerte',e:'🪢',r:2,d:'+1 ▼ en cada oleada y las tiradas cuestan un 6% menos.',f:S=>{S.baseNud++;S.disc*=.94}},
  {n:'Pólvora del Manco',e:'💥',r:2,d:'+18% de daño a toda tu cuadrilla.',f:S=>S.gAtk*=1.18},
  {n:'Calcetín del Manco',e:'🧦',ex:'navidad',d:'Cada oleada que ganas te deja un regalo: +60 de oro.',ok:S=>!S.sock,f:S=>{S.sock=60;S.winG2=(S.winG2||0)+60}},
@@ -1360,7 +1360,7 @@ const ITEMS={
  deck:['🃏','Baraja marcada','+1 ▼ por oleada y +15% crítico','tahur',o=>{o.crit+=.15;o.nudX=1}],
  starLey:['⭐','Estrella de la Ley','Cuenta como una forma más de la Ley','band:ley',o=>{}],scarf:['🧣','Pañuelo de forajido','Cuenta como una forma más de los Forajidos','band:foraj',o=>{}],
  poncho:['🧥','Poncho de lana','+12% vida y +10% armadura','all',o=>{o.hp*=1.12;o.arm+=.1}],whisky:['🥃','Petaca de whisky','+20% vel. ataque','mel',o=>o.aps*=1.2],
- powder:['🧪','Pólvora negra','+20% ataque','ran',o=>o.atk*=1.2],boots:['🥾','Botas de serpiente','+25% movimiento y +10% crítico','all',o=>{o.mv*=1.25;o.crit+=.1}],silverb:['🔘','Bala de plata','+40% daño a jefes y minijefes','all',o=>o.bossX*=1.4],
+ powder:['🧪','Pólvora negra','+20% ataque','ran',o=>o.atk*=1.2],boots:['🥾','Botas de serpiente','+25% movimiento y +15% crítico','all',o=>{o.mv*=1.25;o.crit+=.15}],silverb:['🔘','Bala de plata','+40% daño a jefes y minijefes','all',o=>o.bossX*=1.4],
  cactus:['🌵','Corazón de cactus','+35% vida','mel',o=>o.hp*=1.35],boom:['💣','Munición explosiva','+15% ataque y +15% vel. ataque','ran',o=>{o.atk*=1.15;o.aps*=1.15}],tooth:['🐺','Colmillo de coyote','+25% crítico','mel',o=>o.crit+=.25],
  medal:['🎖️','Medalla de honor','+10% vida, ataque y armadura','all',o=>{o.hp*=1.1;o.atk*=1.1;o.arm+=.1}],glasses:['🕶️','Gafas de tahúr','+20% alcance y +10% crítico','ran',o=>{o.rng*=1.2;o.crit+=.1}],
  cantim:['🫗','Cantimplora','+10% vida','all',o=>o.hp*=1.1],laton:['🔔','Espuelas de latón','+15% movimiento','all',o=>o.mv*=1.15],cartu:['🎒','Cartuchera','+10% ataque','ran',o=>o.atk*=1.1],guante:['🧤','Guantes de cuero','+10% ataque','mel',o=>o.atk*=1.1],lupa:['🔍','Lupa del sheriff','+8% crítico','all',o=>o.crit+=.08],
@@ -1650,13 +1650,13 @@ function bandCount(){const c={},seen=new Set();for(const k of S.items){const f=I
 function bandTier(){const c=bandCount(),t={};for(const k in c)t[k]=c[k]>=4?2:c[k]>=2?1:0;return t}
 // ---------- oleada ----------
 function makeWave(){
- const M=S.M,D=DIFF[0],w=S.wave,L=S.lv||1,lvl=S.map>0,LF=lvl?(1+(L-1)*.008*w)*(L>=2?1.15:1):1,k=M.k*(1+(lvl?.12:.1)*(w-1)+(lvl?.03*Math.max(0,w-10)**2:0))*LF*(lvl?.85:1);
+ const M=S.M,D=DIFF[0],w=S.wave,L=S.lv||1,lvl=S.map>0,LF=lvl?(1+(L-1)*.008*w)*(L>=3?1.15:L===2?1.06:1):1,k=M.k*(1+(lvl?.12:.1)*(w-1)+(lvl?.03*Math.max(0,w-10)**2:0))*LF*(lvl?.85:1);
  let list;
  if(!lvl)list=(M.plan[w]||M.plan[M.waves]).slice();
  else{const p=S.inf?Math.min(10,1+Math.floor(w/3)):Math.max(1,Math.min(10,Math.round(w*10/M.waves)));list=(M.plan[p]||M.plan[10]).filter(t=>!ENE[t].boss);
   if(list.length>=6)list=list.filter((t,i)=>i%3!==2);
   if(L===1&&!S.inf&&list.length>=4)list=list.filter((t,i)=>i%4!==3);
-  if(L>=2&&w>=2&&list.length)list.push(rnd(list));if(L>=5&&w>=6&&list.length)list.push(rnd(list));
+  if(L>=2&&w>=(L===2?5:2)&&list.length)list.push(rnd(list));if(L>=5&&w>=6&&list.length)list.push(rnd(list));
   if(S.mix){const pool=S.mix.flatMap(m=>(MAPS[m].plan[p]||MAPS[m].plan[10]).filter(t=>!ENE[t].boss));list=list.map(()=>rnd(pool))}
   const mm=S.mix?rnd(S.mix):S.map,mi=M.minis.indexOf(w);if(mi===0)list.push(DUELM[mm]);else if(mi>0)list.push(CHAMP[mm][(mi-1)%2]);
   if(S.inf&&w%10===0)list.push(w%20===0?'boss2':'boss1');
@@ -1664,8 +1664,8 @@ function makeWave(){
  const cols={front:[],back:[],boss:[]};for(const t of list)(ENE[t].boss?cols.boss:ENE[t].rng>2?cols.back:cols.front).push(t);
  S.en=[];
  const put=(arr,x)=>arr.forEach((t,i)=>{const b=ENE[t],kk=b.boss?M.k*(lvl?(1+.06*Math.max(0,w-5)+.02*Math.max(0,w-10)**2)*LF:1):k,
-   hp=b.hp*kk*D.hp*(S.map===0&&b.boss?.6:1)*(b.boss?.6*(lvl?Math.min(1,.8+.03*(L-1)):1):(lvl?Math.min(1.6,1+.12*(L-1)):1))*(lvl&&b.mini&&L>=6?1.3:1)*(S.mix&&b.boss&&!b.mini&&list.filter(x=>ENE[x].boss&&!ENE[x].mini).length>1?.65:1),
-   atk=b.atk*kk*D.atk*(S.map===0&&b.boss?.7:1)*(b.boss?Math.min(.95,.8+.03*(L-1))*(lvl?.9:1):(lvl?Math.min(1.8,1+.15*(L-1)):1))*(lvl&&L>=5?1.15:1);
+   hp=b.hp*kk*D.hp*(S.map===0&&b.boss?.6:1)*(b.boss?.6*(lvl?Math.min(1,.8+.03*(L-1))*(L===2&&!b.mini?.78:1):1):(lvl?Math.min(1.6,1+.12*(L-1)):1))*(lvl&&b.mini&&L>=6?1.3:1)*(S.mix&&b.boss&&!b.mini&&list.filter(x=>ENE[x].boss&&!ENE[x].mini).length>1?.65:1),
+   atk=b.atk*kk*D.atk*(S.map===0&&b.boss?.7:1)*(b.boss?Math.min(.95,.8+.03*(L-1))*(lvl?.9:1)*(lvl&&L===2&&!b.mini?.88:1):(lvl?Math.min(1.8,1+.15*(L-1)):1))*(lvl&&L>=5?1.15:1);
   S.en.push({t,...b,hp,max:hp,atk,mv:b.mv*D.mv*(lvl&&L>=8?1.15:1),steal:b.steal||0,elite:false,px:x+(Math.random()-.5)*.03,py:Y0+(i+1)/(arr.length+1)*(Y1-Y0),cd:.6,sk:3,stun:0,root:0,mk:0,burnT:0})});
  put(cols.front,.64);put(cols.back,.86);put(cols.boss,.76);for(const e of S.en)disc('ene',e.t);
  if(lvl&&w===M.boss&&bossKind()==='super')for(const e of S.en)if(ENE[e.t].boss&&!ENE[e.t].mini){e.sup=1;e.hp*=1.6;e.max*=1.6;e.atk*=1.15;e.fph=0}}
@@ -2160,7 +2160,7 @@ $('bookClose').addEventListener('click',()=>$('book').classList.remove('on'));
 $('shopBtn').addEventListener('click',()=>{if(S&&S.phase==='prep')shop()});
 $('speed').addEventListener('click',()=>{speed=speed===1?2:1;$('speed').innerHTML=IMG('ic-vel','ib')+'×'+speed});$('speed').innerHTML=IMG('ic-vel','ib')+'×1';
 try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}
-window.__G={PP:()=>P,prep:()=>prep(),mkUnit:(c,g)=>mkUnit(c,g),place:u=>place(u),retoDef:k=>retoDef(k),mkW:()=>makeWave(),amulet:a=>amulet(a),itemPick:()=>itemPick(),wTier:()=>wTier(),render:()=>render(),end:w=>endWave2(w),get S(){return S},absorb,start,P,pull,canPull,over,fight,GR,levels};
+window.__G={PP:()=>P,upd:d=>upd(d),TG:()=>TG,nudge:c=>nudge(c),shop:()=>shop(),prep:()=>prep(),mkUnit:(c,g)=>mkUnit(c,g),place:u=>place(u),retoDef:k=>retoDef(k),mkW:()=>makeWave(),amulet:a=>amulet(a),itemPick:()=>itemPick(),wTier:()=>wTier(),render:()=>render(),end:w=>endWave2(w),get S(){return S},absorb,start,P,pull,canPull,over,fight,GR,levels};
 // ================= JUGO: sonido, partículas, animaciones =================
 // --- Sonido sintetizado (no necesita archivos) + música opcional art/musica.mp3 ---
 const SND={ctx:null,out:null,noise:null,on:P.snd!==0,last:{},mus:null};
