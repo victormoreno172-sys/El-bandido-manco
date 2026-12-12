@@ -1295,11 +1295,11 @@ const AMU=[
  {n:'Dado cargado',d:'Más probabilidad de una de tus clases, al azar.',f:S=>{const k=rnd(S.sel);S.wb[k]=(S.wb[k]||1)*1.5;toast('Dado cargado: más '+CL[k].e+' '+CL[k].n)}},
  {n:'Buena estrella',d:'Doble probabilidad de Épico y Legendario.',ok:S=>S.luck<2,f:S=>S.luck=2},
  {n:'Mano extra',d:'Más comodines en la máquina (15%).',ok:S=>false,f:S=>S.wild=.15},
- {n:'Moneda de dos caras',e:'🪙',w:1,d:'1 de cada 8 tiradas te sale gratis.',ok:S=>!S.mon2,f:S=>{S.mon2=1;S.coin2=(S.coin2||0)+.125}},
- {n:'Matojo de oro',e:'🌵',w:1,d:'Tres matojos en línea dan el triple de oro (45).',ok:S=>!S.mato,f:S=>S.mato=3},
- {n:'Campanilla del saloon',e:'🔔',w:2,d:'Cada personaje que te toca da +8 de oro.',f:S=>S.winG=(S.winG||0)+8},
+ {n:'Moneda de dos caras',e:'🪙',w:1,d:'1 de cada 6 tiradas te sale gratis.',ok:S=>!S.mon2,f:S=>{S.mon2=1;S.coin2=(S.coin2||0)+1/6}},
+ {n:'Matojo de oro',e:'🌵',w:1,d:'Tres matojos en línea dan cinco veces más oro (75).',ok:S=>!S.mato,f:S=>S.mato=5},
+ {n:'Campanilla del saloon',e:'🔔',w:2,d:'Cada personaje que te toca da +12 de oro.',f:S=>S.winG=(S.winG||0)+12},
  {n:'Reloj de arena',e:'⏳',w:2,d:'La primera tirada de cada oleada es gratis.',ok:S=>!S.free1,f:S=>S.free1=1},
- {n:'Diente de oro',e:'🦷',w:2,d:'El interés puede llegar a +50 de oro más.',f:S=>S.intX=(S.intX||0)+50},
+ {n:'Diente de oro',e:'🦷',w:2,d:'El interés puede llegar a +80 de oro más.',f:S=>S.intX=(S.intX||0)+80},
  {n:'Bota del Diablo',e:'👢',w:2,d:'+2 ▼ en cada oleada, pero las tiradas cuestan un 10% más.',f:S=>{S.baseNud+=2;S.disc*=1.1}},
  {n:'Ficha de plata',e:'🥈',w:2,d:'+1 plata en cada oleada.',f:S=>S.silvW=(S.silvW||0)+1},
  {n:'As en la manga',e:'🂡',w:3,d:'Cada 6 tiradas, la máquina te da un premio seguro.',ok:S=>!S.ace,f:S=>S.ace=1},
@@ -1308,22 +1308,22 @@ const AMU=[
  {n:'Tope de la casa',e:'🎰',w:3,d:'Las tiradas dejan de encarecerse a partir de la 5.ª.',ok:S=>!S.cap5,f:S=>S.cap5=4},
  {n:'Ojo del cuervo',e:'🐦‍⬛',w:3,d:'Los premios salen un grado mejor un 15% de las veces.',ok:S=>!S.up15,f:S=>S.up15=.15},
  // --- runas añadidas para que haya muchas comunes y pocas legendarias (como las reliquias de Slay the Spire o los comodines de Balatro)
- {n:'Bolsa de monedas',e:'💰',r:0,d:'+120 de oro ahora mismo.',f:S=>S.gold+=120},
- {n:'Propina del barman',e:'🍺',r:0,d:'Cada oleada que ganas te da +25 de oro.',f:S=>S.winG2=(S.winG2||0)+25},
+ {n:'Bolsa de monedas',e:'💰',r:0,d:'+200 de oro ahora mismo.',f:S=>S.gold+=200},
+ {n:'Propina del barman',e:'🍺',r:0,d:'Cada oleada que ganas te da +45 de oro.',f:S=>S.winG2=(S.winG2||0)+45},
  {n:'Clavo de herradura',e:'🔩',r:0,d:'1 de cada 12 tiradas te sale gratis.',ok:S=>!S.clavo,f:S=>{S.clavo=1;S.coin2=(S.coin2||0)+.083}},
  {n:'Trago de valor',e:'🥃',r:0,d:'+6% de daño a toda tu cuadrilla.',f:S=>S.gAtk*=1.06},
  {n:'Venda limpia',e:'🩹',r:0,d:'+8% de vida a toda tu cuadrilla.',f:S=>S.gHp*=1.08},
  {n:'Polvo de la suerte',e:'✨',r:0,d:'Un poco más de probabilidad de Raros, Épicos y Legendarios.',f:S=>S.luck*=1.15},
  {n:'Ficha de cobre',e:'🟤',r:0,d:'+2 de plata ahora mismo.',f:S=>S.silver+=2},
- {n:'Manivela engrasada',e:'⚙️',r:0,d:'Las tiradas cuestan un 8% menos.',f:S=>S.disc*=.92},
- {n:'Campana rota',e:'🛎️',r:0,d:'Cada personaje que te toca da +4 de oro.',f:S=>S.winG=(S.winG||0)+4},
- {n:'Cartel de Se Busca',e:'📜',r:0,d:'+15% de oro al ganar cada oleada.',f:S=>S.winX=(S.winX||1)*1.15},
+ {n:'Manivela engrasada',e:'⚙️',r:0,d:'Las tiradas cuestan un 12% menos.',f:S=>S.disc*=.88},
+ {n:'Campana rota',e:'🛎️',r:0,d:'Cada personaje que te toca da +7 de oro.',f:S=>S.winG=(S.winG||0)+7},
+ {n:'Cartel de Se Busca',e:'📜',r:0,d:'+25% de oro al ganar cada oleada.',f:S=>S.winX=(S.winX||1)*1.25},
  {n:'Herradura doble',e:'🧲',r:1,d:'+1 ▼ en cada oleada y un poco más de suerte.',f:S=>{S.baseNud++;S.luck*=1.1}},
  {n:'Talismán del enterrador',e:'⚰️',r:1,d:'+12% de vida y +8% de daño a toda tu cuadrilla.',f:S=>{S.gHp*=1.12;S.gAtk*=1.08}},
  {n:'Sombrero de repuesto',e:'🤠',r:1,d:'+1 vida y +6% de vida a toda tu cuadrilla.',f:S=>{S.lives++;S.gHp*=1.06}},
  {n:'Bolsa de plata',e:'👝',r:1,d:'+4 de plata ahora mismo.',f:S=>S.silver+=4},
  {n:'Tabaco de mascar',e:'🍂',r:1,d:'Las tiradas cuestan un 12% menos.',f:S=>S.disc*=.88},
- {n:'Hucha del Manco',e:'🐷',r:1,d:'El interés puede llegar a +30 de oro más y sube un 3%.',f:S=>{S.intX=(S.intX||0)+30;S.intP=(S.intP||0)+.03}},
+ {n:'Hucha del Manco',e:'🐷',r:1,d:'El interés puede llegar a +50 de oro más y sube un 4%.',f:S=>{S.intX=(S.intX||0)+50;S.intP=(S.intP||0)+.04}},
  {n:'Botella vacía',e:'🍾',r:1,d:'Cada oleada que ganas te da +45 de oro, pero las tiradas cuestan un 5% más.',f:S=>{S.winG2=(S.winG2||0)+45;S.disc*=1.05}},
  {n:'Perdigones',e:'⚫',r:1,d:'+15% de daño a toda tu cuadrilla.',f:S=>S.gAtk*=1.15},
  {n:'Lazo de la suerte',e:'🪢',r:2,d:'+1 ▼ en cada oleada y las tiradas cuestan un 6% menos.',f:S=>{S.baseNud++;S.disc*=.94}},
@@ -1352,10 +1352,10 @@ const itemOk=k=>ITEX[k]?(P.ownI||[]).includes(k):(ITR[k]||0)<=rTier();
 const ITEMS={
  hat:['🎩','Sombrero de ala ancha','+20% vida','all',o=>o.hp*=1.2],clover:['🍀','Trébol del desierto','+15% crítico','all',o=>o.crit+=.15],
  vest:['🦺','Chaleco de cuero','+15% armadura','mel',o=>o.arm+=.15],scope:['🔭','Catalejo','+25% alcance','ran',o=>o.rng*=1.25],
- shoes:['🧲','Herraduras de hierro','+30% movimiento y la carga hace ×4','jinete',o=>{o.mv*=1.3;o.chX=4}],saddle:['🐴','Silla de montar de cuero','+30% vida','jinete',o=>o.hp*=1.3],
+ shoes:['🧲','Herraduras de hierro','+30% movimiento y la carga hace ×4','jinete',o=>{o.mv*=1.3;o.chX=4}],saddle:['🐴','Silla de montar de cuero','+40% vida','jinete',o=>o.hp*=1.4],
  badge:['⭐','Placa de sheriff','+20% armadura y +20% vida','ayudante',o=>{o.arm+=.2;o.hp*=1.2}],blade:['🗡️','Navaja de doble filo','+20% crítico y críticos ×2,5','navajero',o=>{o.crit+=.2;o.critX=2.5}],
  gloves:['🥊','Guantes de hierro','Aturde cada 3 golpes y +15% ataque','pugil',o=>{o.hookN=3;o.atk*=1.15}],engraved:['🔫','Revólver grabado','+25% ataque','pistolero',o=>o.atk*=1.25],
- tscope:['🎯','Mira telescópica','+30% alcance y +30% daño a jefes','cazabufalos',o=>{o.rng*=1.3;o.bossX=1.3}],fuse:['🧨','Mecha corta','+30% vel. ataque','dinamitero',o=>o.aps*=1.3],
+ tscope:['🎯','Mira telescópica','+30% alcance y +50% daño a jefes','cazabufalos',o=>{o.rng*=1.3;o.bossX=1.5}],fuse:['🧨','Mecha corta','+30% vel. ataque','dinamitero',o=>o.aps*=1.3],
  salt:['🧂','Cartuchos de sal','+20% ataque y +1 enemigo alcanzado','escopetero',o=>{o.atk*=1.2;o.cone=4}],kit:['💼','Maletín de cirujano','+35% curación','doctor',o=>o.heal*=1.35],
  deck:['🃏','Baraja marcada','+1 ▼ por oleada y +15% crítico','tahur',o=>{o.crit+=.15;o.nudX=1}],
  starLey:['⭐','Estrella de la Ley','Cuenta como una forma más de la Ley','band:ley',o=>{}],scarf:['🧣','Pañuelo de forajido','Cuenta como una forma más de los Forajidos','band:foraj',o=>{}],
@@ -1556,7 +1556,7 @@ function loadout(m,lv){const sel=new Set(P.lastSel&&LO.keep!==0?P.lastSel.filter
   $('loCols').innerHTML=LOG.map(([t,s,ks])=>`<section class="loG"><header><b>${t}</b><small>${s}</small></header><div class="loGrid n${ks.length}">${ks.map(k=>{const c=CL[k],u=un.includes(k),on=sel.has(k);
    return `<button class="loC${on?' sel':''}${u?'':' lk'}" data-k="${k}" ${u?'':'disabled'}><img class="loP" src="art/v/c-${k}-idle.webp" alt=""><span class="loI"><b>${c.n}</b><small>${c.t}</small>${u?`<span class="loS"><i>${IMG('st-hp','')}${c.hp}</i><i>${IMG(k==='doctor'?'st-hp':'st-atk','')}${c.atk||c.heal}</i></span>`:`<em>🔒 ${LOU[k]||'Bloqueada'}</em>`}</span>${on?'<i class="loK">✔</i>':''}</button>`}).join('')}</div></section>`).join('');
   $('loSlots').innerHTML=Array.from({length:max},(_,i)=>{const k=[...sel][i];return `<span class="loSl${k?' on':''}${i<3?' need':''}">${k?IMG(SYMI[k]?'sym-'+k:'c-'+k+'-idle',''):''}</span>`}).join('');
-  $('loN').textContent=`${sel.size}/${max}`;$('go').disabled=sel.size<3;$('go').textContent=sel.size<3?`Elige ${3-sel.size} más`:'¡Empezar!'};
+  $('loN').textContent=`${sel.size}/${max}`+(sel.size>3?` · Cuadrilla variada: +${5*Math.min(3,sel.size-3)}% vida y daño`:' · Pocas clases: más premios');$('go').disabled=sel.size<3;$('go').textContent=sel.size<3?`Elige ${3-sel.size} más`:'¡Empezar!'};
  $('loCols').onclick=e=>{const b=e.target.closest('[data-k]');if(!b||b.disabled)return;const k=b.dataset.k;if(sel.has(k))sel.delete(k);else if(sel.size<max)sel.add(k);else{toast('Máximo 6 clases');return}sfx('tick',0,0);draw()};
  $('loClr').onclick=()=>{sel.clear();draw()};
  $('go').onclick=()=>{if(sel.size<3)return;P.lastSel=[...sel];saveP();$('load').classList.remove('on');const inf=LO.inf,ev=LO.ev;LO.inf=0;LO.ev=null;start(m,[...sel],lv);if(inf)setInf();if(ev){S.evL=ev;document.body.classList.add('evb');render()}};
@@ -1567,7 +1567,7 @@ function start(map,sel,lv){resClose();document.body.classList.remove('evb');if(A
  S={nextRune:5,runeGap:5,map,sel,lv:map===0?0:(lv||1),diff:0,wave:1,gold:map===0?100:350,silver:0,lives:5,cap:5,spins:0,total:0,nud:1,baseNud:1,wb:{},wild:0,disc:1,luck:1,bank:0,casc:0,gHp:1,gAtk:1,
   units:[],items:[],grid:null,prevWins:new Set(),phase:'prep',en:[],fx:[],shots:[],dry:0,fuse:false,tut:map===0?{}:null};
  S.grid=[0,1,2].map(()=>[sym(),sym(),sym()]);S.M=lvMap(map,S.lv||1);if(map>0){if(S.lv>=4)S.disc*=1.15;S.lives=S.lv>=7?2:S.lv>=3?3:4}
- skin(map);metaStart();eqApply();S.lives0=S.lives;S.t0=Date.now();prep();metaAfter()}
+ skin(map);metaStart();eqApply();if(map>0){const xc=Math.max(0,Math.min(3,(sel||[]).length-3));S.gHp*=1+.05*xc;S.gAtk*=1+.05*xc}S.lives0=S.lives;S.t0=Date.now();prep();metaAfter()}
 function metaStart(){if(S.map===0)return;S.gold+=40*TL('banco-1');S.silver+=TL('tienda-1');S.lives+=TL('banco-6')-(TL('banco-9')?1:0);S.cap+=TL('cuadrilla-4');S.baseNud+=TL('maquina-2')+TL('maquina-8');S.luck=1+.15*TL('maquina-3');S.gHp*=1+.04*TL('cuadrilla-1');S.gAtk*=1+.04*TL('cuadrilla-2');S.gHp*=1+.02*TS('hp');S.gAtk*=1+.02*TS('atk');S.gold+=10*TS('gold');S.disc*=1-.01*TS('disc');S.luck*=1+.02*TS('luck')}
 function metaAfter(){if(S.map===0)return;if(TL('cuadrilla-7')){const u=mkUnit(rnd(S.sel),1);place(u);setTimeout(()=>toast('Veterano: '+CL[u.c].n+' se une a la cuadrilla'),400)}if(TL('tienda-5a'))setTimeout(()=>{if(S&&S.phase==='prep')amulet()},700);render()}
 function sym(){if(Math.random()<S.wild)return 'wild';if(S.map>0&&!S.tut&&Math.random()<BLANK)return 'vacio';const ks=S.sel,ws=ks.map(k=>CL[k].w*(S.wb[k]||1)),t=ws.reduce((a,b)=>a+b,0);let r=Math.random()*t;for(let i=0;i<ks.length;i++){r-=ws[i];if(r<0)return ks[i]}return ks[0]}

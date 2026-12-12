@@ -27,3 +27,10 @@ tab(lambda r:r['sel'],'CLASES ELEGIDAS')
 tab(lambda r:[f"tiradas≤{r['maxSpins']}"],'TOPE DE TIRADAS POR RONDA',3)
 tab(lambda r:[f"ahorra {r['keep']}"],'AHORRO',3)
 dur=[r['secs'] for r in E];print('\nerrores JS:',[r['errs'] for r in R if r.get('errs')][:3])
+print('\nPOR PERSONALIDAD (ganadas − esperadas por nivel):')
+exp={k:sum(r['won'] for r in L)/len(L) for k,L in g.items()}
+d=C.defaultdict(lambda:[0,0.0,0,0])
+for r in E:
+  if 'arq' in r:x=d[r['arq']];x[0]+=r['won'];x[1]+=exp[(r['map'],r['lv'])];x[2]+=1;x[3]+=r['won']
+for k,v in sorted(d.items(),key=lambda t:-(t[1][0]-t[1][1])/t[1][2]):print(f"  {k:26s} {100*(v[0]-v[1])/v[2]:+6.1f}%  gana {100*v[3]//v[2]}%  n={v[2]}")
+# runas centradas: comparar con media de runs que tienen al menos 1 runa
