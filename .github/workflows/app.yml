@@ -31,7 +31,7 @@ jobs:
           if [ -f google-services.json ]; then npm install --no-audit --no-fund @capacitor-firebase/analytics@^7 firebase@^11; fi
           npx cap add android
           if [ -f google-services.json ]; then cp google-services.json android/app/google-services.json && echo "Firebase Analytics activado"; fi
-          npx capacitor-assets generate --android --iconBackgroundColor '#1d140c' --iconBackgroundColorDark '#1d140c' --splashBackgroundColor '#1d140c' --splashBackgroundColorDark '#1d140c'
+          npx capacitor-assets generate --android --splashBackgroundColor '#1d140c' --splashBackgroundColorDark '#1d140c'
           npx cap sync android
           # Juego en horizontal, pantalla completa
           sed -i 's/<activity\b/<activity android:screenOrientation="sensorLandscape"/' android/app/src/main/AndroidManifest.xml
