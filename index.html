@@ -267,7 +267,7 @@ label.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px
 <div class="ov scr" id="load"><div class="loTop"><button class="hubBack" id="back">‹ Volver</button><div class="loH"><h1>Elige tu cuadrilla</h1><small id="loT"></small></div>
  <div class="loBar"><div id="loSlots"></div><span id="loN">0/6</span><button class="loClr" id="loClr">Quitar</button><button class="big" id="go">¡Empezar!</button></div></div>
  <div class="loTipRow"><p class="loTip">Elige 4 clases: son las que salen en la máquina.</p><div class="loEq"><button id="eqR"></button><button id="eqI"></button><button id="eqB"></button></div></div>
- <div id="loCols"></div><div id="clsList" hidden></div></div>
+ <div class="loMain"><div id="loCols"></div><aside id="loInfo" hidden></aside></div><div id="clsList" hidden></div></div>
 <div class="ov" id="pick"><video class="bgv" id="shopV" src="art/v/tienda-anim.mp4" poster="art/v/tienda.webp" muted loop playsinline preload="auto"></video><div class="panel"><h2 id="pickT"></h2><p class="tag" id="pickS"></p><div id="pickO"></div><button class="sec" id="pickX"></button></div></div>
 <div class="ov" id="book"><div id="bkWrap">
   <div id="bookTabs"></div>
@@ -943,14 +943,14 @@ body.xmas #tEvent{background:linear-gradient(#1a0b2ccc,#1a0b2cee),url(art/v/ev-n
 #loN{font:400 16px Rye,serif;color:#fff}.loClr{padding:4px 10px;border-radius:8px;background:#0007;border:1px solid #ffffff33;color:#d9c9f0;font-size:12px}
 #load #go{width:auto;margin:0;padding:6px 18px;font-size:clamp(14px,4.4dvh,18px)}#load #go:disabled{opacity:.55;filter:grayscale(.6)}
 .loTip{margin:0;font-size:12px;color:#d9c9f0;flex:none}
-#loCols{flex:1;min-height:0;display:grid;grid-template-columns:2fr 2fr 1fr;gap:10px}
+#loCols{flex:1;min-width:0;min-height:0;display:grid;grid-template-columns:2fr 2fr 1fr;gap:6px}.loMain{flex:1;min-height:0;display:flex;gap:6px}#load .loG header small{display:none}#load .loG header b{white-space:nowrap}#loInfo{width:27%;flex:none;overflow:auto;border-radius:14px;padding:6px 8px;background:#1a1024e6;border:2px solid #6b5a3a;color:#e8dcf5;font-size:11px;line-height:1.3}#loInfo h3{margin:0 0 2px;font:400 13px Rye,serif;color:#ffd84a}#loInfo h3+p{margin-top:0}#loInfo p{margin:0 0 4px}#loInfo .ski{width:14px;height:14px;vertical-align:-2px}#loInfo .lsm{color:#a99bbb;font-size:10px}#loInfo .loNew{color:#ff9a7a;font-weight:700}#loInfo h3:not(:first-child){margin-top:6px}
 .loG{display:flex;flex-direction:column;min-height:0;border-radius:14px;padding:6px;background:#1a1024cc;border:2px solid #6b5a3a}
 .loG header{display:flex;align-items:baseline;gap:6px;padding:0 4px 4px}.loG header b{font:400 clamp(13px,4.2dvh,17px) Rye,serif;color:#ffd84a}.loG header small{font-size:10.5px;color:#a99bbb}
 .loGrid{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:6px}.loGrid.n2{grid-template-columns:1fr}
 .loC{position:relative;display:flex;align-items:flex-end;gap:4px;min-height:0;overflow:hidden;padding:4px 6px;border-radius:12px;border:2px solid #6b5a3a;background:radial-gradient(circle at 30% 40%,#3a2d4a,#140d1c);color:#f1e6ff;text-align:left;transition:transform .12s}
 .loC .loP{position:absolute;left:2%;bottom:2%;height:92%;max-width:48%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 3px 3px #000)}
 .loC .loI{position:relative;margin-left:auto;width:54%;display:flex;flex-direction:column;align-items:flex-end;text-align:right;line-height:1.1}
-.loC .loI b{font:400 clamp(12px,3.9dvh,16px) Rye,serif;color:#ffd84a;text-shadow:0 1px 2px #000}.loC .loI small{font-size:10.5px;color:#d9c9f0}
+.loC .loI b{font:400 clamp(11px,3.4dvh,14px) Rye,serif;color:#ffd84a;text-shadow:0 1px 2px #000}.loC .loI small{font-size:10.5px;color:#d9c9f0}
 .loS{display:flex;gap:6px;margin-top:3px}.loS i{display:flex;align-items:center;gap:2px;font-style:normal;font-size:11px;font-weight:800}.loS img{width:14px;height:14px}
 .loC em{font-style:normal;font-size:10px;color:#ffb0a0;margin-top:3px}
 .loC.sel{border-color:#7dffb0;background:radial-gradient(circle at 30% 40%,#2f6a4a,#12241a);box-shadow:0 0 14px #7dffb088,inset 0 0 12px #7dffb044;transform:translateY(-2px)}
@@ -1262,7 +1262,7 @@ const ENE={
  car:{e:'🛒',n:'Carretilla explosiva',hp:70,atk:40,aps:1,mv:3,rng:1,arm:.1,kami:1},
  duel2:{e:'🪨',n:'Minero gigante',hp:380,atk:16,aps:.8,mv:2,rng:1,arm:.3,boss:1},
  rev:{e:'🎫',n:'Revisor esqueleto',hp:150,atk:12,aps:.9,mv:2,rng:1,arm:.2},asa:{e:'🪢',n:'Bandido asaltante',hp:95,atk:10,aps:1,mv:3,rng:4,arm:.1},cue:{e:'🐦‍⬛',n:'Cuervo de la vía',hp:42,atk:6,aps:1.4,mv:5,rng:1,arm:0,fly:1},fog:{e:'⛏️',n:'Fogonero de carbón',hp:210,atk:16,aps:.7,mv:1.6,rng:1,arm:.3},
- viu:{e:'👰',n:'La Viuda del vagón',hp:440,atk:14,aps:1.2,mv:2,rng:7,arm:.1,crit:.2,boss:1,quick:1},maq:{e:'🔧',n:'Maquinista loco',hp:640,atk:20,aps:.8,mv:2,rng:1,arm:.35,boss:1,mini:1},boss3:{e:'🚂',n:'La Locomotora Calavera',hp:3400,atk:30,aps:.7,mv:1.3,rng:1.5,arm:.35,boss:1,slam:1,summon:'cue'},
+ viu:{e:'👰',n:'La Viuda del vagón',hp:370,atk:13,aps:1.2,mv:2,rng:7,arm:.1,crit:.1,boss:1,quick:1},maq:{e:'🔧',n:'Maquinista loco',hp:640,atk:20,aps:.8,mv:2,rng:1,arm:.35,boss:1,mini:1},boss3:{e:'🚂',n:'La Locomotora Calavera',hp:3400,atk:30,aps:.7,mv:1.3,rng:1.5,arm:.35,boss:1,slam:1,summon:'cue'},
  coyA:{e:'💀',n:'Coyote alfa',hp:260,atk:13,aps:1.1,mv:4,rng:1,arm:.1,boss:1,mini:1},
  banA:{e:'👻',n:'Bandido jefe',hp:420,atk:16,aps:.8,mv:2,rng:1,arm:.25,dodge:.25,boss:1,mini:1},
  minA:{e:'⛏️',n:'Minero capataz',hp:520,atk:18,aps:.8,mv:2,rng:1,arm:.35,boss:1,mini:1,burrow:1},
@@ -1549,8 +1549,12 @@ $('lvInfo').addEventListener('click',e=>{if(e.target.id!=='lvGo')return;$('lvls'
 $('lvBack').onclick=()=>{$('lvls').classList.remove('on');menu()};
 const LO={inf:0};
 const LOG=[['Primera línea','Aguantan y pegan de cerca',['ayudante','jinete','navajero','pugil']],['A distancia','Disparan desde atrás',['pistolero','cazabufalos','dinamitero','escopetero']],['Apoyo','Curan y dan ventajas',['doctor','tahur']]];
-const LOU={navajero:'Supera el tutorial',cazabufalos:'Supera el tutorial',doctor:'Supera el cementerio',pugil:'Supera la mina',escopetero:'Supera el Tren Fantasma',tahur:'Vence al superjefe de la mina'};
-function loadout(m,lv){const sel=new Set(P.lastSel&&LO.keep!==0?P.lastSel.filter(k=>unlocked().includes(k)).slice(0,4):[]);const max=4;
+const LOU={navajero:'Supera el tutorial',cazabufalos:'Supera el tutorial',doctor:'Supera el nivel 5 del cementerio',pugil:'Supera el nivel 5 de la mina',escopetero:'Supera el nivel 5 del Tren Fantasma',tahur:'Vence al superjefe de la mina'};
+function loInfo(m,lv){const e=$('loInfo');if(!e)return;if(!m||LO.ev||LO.inf){e.hidden=true;return}e.hidden=false;const L=lv||1,R=RW[L-1],first=!(P.fc||{})[m+'_L'+L],won=10+3*L,fc=20+5*L,bk=L===10?'superjefe':(L===2||L===6)?'jefe':'minijefe',lives=L>=8?2:L>=3?3:4,hp=Math.round((Math.min(1.6,1+.12*(L-1))*(L>=3?1.15:L===2?1.06:1)-1)*100),done=((P.lv||{})[m]||0)>=L;
+ const un=[];if(L<10&&!done)un.push('Nivel '+(L+1));if(L===3&&m<3&&!done)un.push('Mundo '+(m+1)+': '+WN[m+1]);if(m===1&&L===2&&!done)un.push('Árbol del Manco');if(m===1&&L===3&&!done)un.push('Retos y modo infinito');{const c=MAPS[m].unlock;if(c&&L===5&&!P.unl.includes(c))un.push('Clase: '+CL[c].n)}if(m===2&&L===10&&!P.unl.includes('tahur'))un.push('Clase: Tahúr');
+ const NV={2:'el primer jefe de verdad',3:'tienes 1 vida menos',4:'las tiradas cuestan un 15% más',5:'los enemigos pegan un poco más',6:'otro jefe y más enemigos por oleada',8:'solo 2 vidas y enemigos más rápidos',10:'superjefe con maldiciones cada 2 rondas'};
+ e.innerHTML=`<h3>Si ganas</h3><p>${SKI()} <b>+${won} calaveras</b>${first?`<br>y <b>+${fc}</b> más por ser la primera vez`:''}</p><p class="lsm">+4 por minijefe · +8 por jefe</p><p>🔓 ${un.length?un.join('<br>🔓 '):'Ya lo tienes todo de este nivel'}</p><h3>Dificultad</h3><p>${R} oleadas · ❤️ ${lives} vidas</p><p>Al final: <b>${bk}</b></p><p>Enemigos <b>+${hp}%</b> más duros que en el nivel 1</p>${NV[L]?`<p class="loNew">Nuevo: ${NV[L]}</p>`:''}`}
+function loadout(m,lv){loInfo(m,lv);const sel=new Set(P.lastSel&&LO.keep!==0?P.lastSel.filter(k=>unlocked().includes(k)).slice(0,4):[]);const max=4;
  const draw=()=>{const un=unlocked();
   $('loT').innerHTML=LO.ev?`🎄 ${LO.ev.name}`:`${m?`${WN[m]||''}${lv?' · nivel '+lv:''}`:''}`;
   $('loCols').innerHTML=LOG.map(([t,s,ks])=>`<section class="loG"><header><b>${t}</b><small>${s}</small></header><div class="loGrid n${ks.length}">${ks.map(k=>{const c=CL[k],u=un.includes(k),on=sel.has(k);
@@ -1566,7 +1570,7 @@ function loadout(m,lv){const sel=new Set(P.lastSel&&LO.keep!==0?P.lastSel.filter
 function start(map,sel,lv){resClose();document.body.classList.remove('evb');if(AR.cap<99||AR.fx<99||AR.bad<0){AR.cap=99;AR.fx=99;AR.bad=0;AR.e=0;setTimeout(fit,0)}setTimeout(()=>track(map===0?'tutorial_empieza':'partida_empieza',{mundo:map,nivel:lv||1,clases:(sel||[]).join(',')}),0);if(SP.key==='first')spot('');
  S={nextRune:5,runeGap:5,map,sel,lv:map===0?0:(lv||1),diff:0,wave:1,gold:map===0?100:350,silver:0,lives:5,cap:5,spins:0,total:0,nud:1,baseNud:1,wb:{},wild:0,disc:1,luck:1,bank:0,casc:0,gHp:1,gAtk:1,
   units:[],items:[],grid:null,prevWins:new Set(),phase:'prep',en:[],fx:[],shots:[],dry:0,fuse:false,tut:map===0?{}:null};
- S.grid=[0,1,2].map(()=>[sym(),sym(),sym()]);S.M=lvMap(map,S.lv||1);if(map>0){if(S.lv>=4)S.disc*=1.15;S.lives=S.lv>=7?2:S.lv>=3?3:4}
+ S.grid=[0,1,2].map(()=>[sym(),sym(),sym()]);S.M=lvMap(map,S.lv||1);if(map>0){if(S.lv>=4)S.disc*=1.15;S.lives=S.lv>=8?2:S.lv>=3?3:4}
  skin(map);metaStart();eqApply();S.lives0=S.lives;S.t0=Date.now();prep();metaAfter()}
 function metaStart(){if(S.map===0)return;S.wild=.02+.005*TL('maquina-c1');S.gold+=40*TL('banco-1');S.silver+=TL('tienda-1');S.lives+=TL('banco-6')-(TL('banco-9')?1:0);S.cap+=TL('cuadrilla-4');S.baseNud+=TL('maquina-2')+TL('maquina-8');S.luck=1+.15*TL('maquina-3');S.gHp*=1+.04*TL('cuadrilla-1');S.gAtk*=1+.04*TL('cuadrilla-2');S.gHp*=1+.02*TS('hp');S.gAtk*=1+.02*TS('atk');S.gold+=10*TS('gold');S.disc*=1-.01*TS('disc');S.luck*=1+.02*TS('luck')}
 function metaAfter(){if(S.map===0)return;if(TL('cuadrilla-7')){const u=mkUnit(rnd(S.sel),1);place(u);setTimeout(()=>toast('Veterano: '+CL[u.c].n+' se une a la cuadrilla'),400)}if(TL('tienda-5a'))setTimeout(()=>{if(S&&S.phase==='prep')amulet()},700);render()}
@@ -1656,7 +1660,7 @@ function makeWave(){
  else{const p=S.inf?Math.min(10,1+Math.floor(w/3)):Math.max(1,Math.min(10,Math.round(w*10/M.waves)));list=(M.plan[p]||M.plan[10]).filter(t=>!ENE[t].boss);
   if(list.length>=6)list=list.filter((t,i)=>i%3!==2);
   if(L===1&&!S.inf&&list.length>=4)list=list.filter((t,i)=>i%4!==3);
-  if(L>=2&&w>=(L===2?5:2)&&list.length)list.push(rnd(list));if(L>=5&&w>=6&&list.length)list.push(rnd(list));
+  if(L>=2&&w>=(L===2?5:2)&&list.length)list.push(rnd(list));if(L>=6&&w>=6&&list.length)list.push(rnd(list));
   if(S.mix){const pool=S.mix.flatMap(m=>(MAPS[m].plan[p]||MAPS[m].plan[10]).filter(t=>!ENE[t].boss));list=list.map(()=>rnd(pool))}
   const mm=S.mix?rnd(S.mix):S.map,mi=M.minis.indexOf(w);if(mi===0)list.push(DUELM[mm]);else if(mi>0)list.push(CHAMP[mm][(mi-1)%2]);
   if(S.inf&&w%10===0)list.push(w%20===0?'boss2':'boss1');
@@ -1665,10 +1669,10 @@ function makeWave(){
  S.en=[];
  const put=(arr,x)=>arr.forEach((t,i)=>{const b=ENE[t],kk=b.boss?M.k*(lvl?(1+.06*Math.max(0,w-5)+.02*Math.max(0,w-10)**2)*LF:1):k,
    hp=b.hp*kk*D.hp*(S.map===0&&b.boss?.6:1)*(b.boss?.6*(lvl?Math.min(1,.8+.03*(L-1))*(L===2&&!b.mini?.78:1):1):(lvl?Math.min(1.6,1+.12*(L-1)):1))*(lvl&&b.mini&&L>=6?1.3:1)*(S.mix&&b.boss&&!b.mini&&list.filter(x=>ENE[x].boss&&!ENE[x].mini).length>1?.65:1),
-   atk=b.atk*kk*D.atk*(S.map===0&&b.boss?.7:1)*(b.boss?Math.min(.95,.8+.03*(L-1))*(lvl?.9:1)*(lvl&&L===2&&!b.mini?.88:1):(lvl?Math.min(1.8,1+.15*(L-1)):1))*(lvl&&L>=5?1.15:1);
+   atk=b.atk*kk*D.atk*(S.map===0&&b.boss?.7:1)*(b.boss?Math.min(.95,.8+.03*(L-1))*(lvl?.9:1)*(lvl&&L===2&&!b.mini?.88:1):(lvl?Math.min(1.8,1+.15*(L-1)):1))*(lvl&&L>=6?1.15:lvl&&L===5?1.07:1);
   S.en.push({t,...b,hp,max:hp,atk,mv:b.mv*D.mv*(lvl&&L>=8?1.15:1),steal:b.steal||0,elite:false,px:x+(Math.random()-.5)*.03,py:Y0+(i+1)/(arr.length+1)*(Y1-Y0),cd:.6,sk:3,stun:0,root:0,mk:0,burnT:0})});
  put(cols.front,.64);put(cols.back,.86);put(cols.boss,.76);for(const e of S.en)disc('ene',e.t);
- if(lvl&&w===M.boss&&bossKind()==='super')for(const e of S.en)if(ENE[e.t].boss&&!ENE[e.t].mini){e.sup=1;e.hp*=1.6;e.max*=1.6;e.atk*=1.15;e.fph=0}}
+ if(lvl&&w===M.boss&&bossKind()==='super')for(const e of S.en)if(ENE[e.t].boss&&!ENE[e.t].mini){e.sup=1;e.hp*=1.4;e.max*=1.4;e.atk*=1.15;e.fph=0}}
 function alignNuds(){return;const n=$('nuds'),r=$('reels'),m=$('machine'),f=$('fight2');if(!n||!r||!m)return;const rr=r.getBoundingClientRect(),mr=m.getBoundingClientRect();if(!rr.width)return;
  n.style.setProperty('margin-left',Math.max(0,rr.left-mr.left-8)+'px','important');n.style.setProperty('width',rr.width+'px','important');
  $('app').style.setProperty('--fw',Math.max(96,mr.right-rr.right-14)+'px')}
@@ -1853,7 +1857,7 @@ function endWave2(win){if(S&&(!S.hard||S.bt>S.hard[1]))S.hard=[S.wave,S.bt||0];i
   else if(S.evL){const x=S.evL;P.ev=P.ev||{};const st=P.ev[x.id]=P.ev[x.id]||{w:0,got:0};st.cl=st.cl||{};if(x.daily){st.kd=DAYK()}else if((st.cl[x.n]||0)<x.d+1){st.cl[x.n]=x.d+1;x.first=1}track('evento_mapa',{evento:x.id,mapa:x.n,dif:x.d})}
   else{P.lv=P.lv||{};const was=P.lv[S.map]||0;if(S.lv>was)P.lv[S.map]=S.lv;P.beat[S.map+'_0']=1;
    if(S.map===2&&S.lv===10&&!P.unl.includes('tahur')){P.unl.push('tahur');ux('c-tahur-idle','Tahúr','Nueva clase de apoyo')}
-   if(M.unlock&&!P.unl.includes(M.unlock)){P.unl.push(M.unlock);ux('c-'+M.unlock+'-idle',CL[M.unlock].n,'Nueva clase')}
+   if(M.unlock&&S.lv>=5&&!P.unl.includes(M.unlock)){P.unl.push(M.unlock);ux('c-'+M.unlock+'-idle',CL[M.unlock].n,'Nueva clase')}
    if(S.lv<10&&S.lv>was)ux('mundo-'+S.map,'Nivel '+(S.lv+1),WN[S.map]+': más difícil');
    if(S.map===1&&S.lv===1&&was<1)ux('tp-coin','Calaveras','Se guardan entre partidas');
    if(S.map===1&&S.lv===2&&was<2){ux('tp-btn','Árbol del Manco','Mejoras para siempre');if(!P.test){P.guideTree=1;P.tips=P.tips||{};P.tips.treeU=1}}
@@ -2650,7 +2654,7 @@ function chal(t){$('hub').classList.remove('on');$('title').classList.remove('on
  $('chalList').innerHTML=(retoOk()?card(d,'art/v/bg1.webp','ic-reto-diario')+card(w,'art/v/bg2.webp','ic-reto-semanal'):`<div class="ccard lockR" style="--img:url(art/v/bg1.webp)"><div class="ccIn"><div class="ccTop"><img class="ccIc" src="art/v/ic-reto-diario.webp" alt=""><b>Retos del Manco</b></div><p class="ccSub">Un nivel especial cada día y otro cada semana, con clases y reglas sorpresa.</p><div class="ccFoot"><span class="ccRew">🔒 Supera el nivel 3 del cementerio</span></div></div></div>`)+`<div class="ccard lock" style="--img:url(art/v/bg0.webp)"><div class="ccIn"><div class="ccTop"><b>Contra los bots del Manco</b></div><p class="ccSub">Duelos contra cuadrillas de rivales con su propia máquina.</p><div class="ccFoot"><span class="ccRew">🔒 Muy pronto</span></div></div></div>`;
  const o=$('chal');o.classList.remove('in');void o.offsetWidth;o.classList.add('on','in')}
 $('chalList').addEventListener('click',ev=>{const b=ev.target.closest('[data-reto]');if(!b)return;const d=retoDef(b.dataset.reto);$('chal').classList.remove('on');track('reto_empieza',{tipo:d.kind});start(d.map,d.cls,d.lv);S.reto=d;if(d.mix){S.mix=d.ws;makeWave();render()}});
-$('chalBack').onclick=()=>CHT.t==='m'?title():hub();
+$('chalBack').onclick=()=>{$('chal').classList.remove('on','in');CHT.t==='m'?title():hub()};
 const CHT={t:'m'};function chTab(){$('msBox').hidden=CHT.t!=='m';$('chalList').hidden=CHT.t==='m'}
 $('msBox').onclick=e=>{if(e.target.closest('#msPzB')){msClaimPrize();return}const b=e.target.closest('[data-ms]');if(!b||b.disabled)return;const id=b.dataset.ms,x=[...MSD,...MSW].find(y=>y[0]===id);if(!x||P.ms.got[id]||(P.ms.p[id]||0)<x[2])return;P.ms.got[id]=1;P.sk+=x[4];saveP();sfx('coin',0,0);toast(`+${x[4]} calaveras`);track('mision',{id});$('msBox').innerHTML=msDraw();titleBadge&&titleBadge()};
 // ---- eventos ----

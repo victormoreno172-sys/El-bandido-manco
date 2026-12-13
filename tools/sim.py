@@ -83,7 +83,7 @@ def persona(rp, pid, m, lv, unl):
 def treef(m,lv):
     if TREE0 is not None: return TREE0
     return {1:[0,0,.1,.12,.15,.2,.22,.25,.28,.3],2:[.35,.38,.4,.43,.46,.5,.53,.56,.6,.65],3:[.7,.72,.75,.78,.8,.82,.85,.88,.9,.95]}[m][lv-1]
-TREE0=None
+TREE0=float(__import__('os').environ['TREE']) if 'TREE' in __import__('os').environ else None
 def main():
     n = int(sys.argv[1]); out = sys.argv[2]; seed = int(sys.argv[3]) if len(sys.argv) > 3 else 1
     random.seed(seed)
@@ -92,7 +92,7 @@ def main():
     with sync_playwright() as p:
         b = p.chromium.launch(); pg = b.new_page(viewport={'width': 844, 'height': 390})
         pg.add_init_script(INIT)
-        pg.goto('file:///home/claude/manco/dev.html'); pg.evaluate("__adv(3000)")
+        import os; pg.goto(os.environ.get('URL','file:///home/claude/manco/dev.html')); pg.evaluate("__adv(3000)")
         f = open(out, 'a')
         for k in range(n):
             m, lv = random.choice(plan)
