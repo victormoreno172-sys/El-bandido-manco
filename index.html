@@ -1551,10 +1551,10 @@ $('lvBack').onclick=()=>{$('lvls').classList.remove('on');menu()};
 const LO={inf:0};
 const LOG=[['Primera línea','Aguantan y pegan de cerca',['ayudante','jinete','navajero','pugil']],['A distancia','Disparan desde atrás',['pistolero','cazabufalos','dinamitero','escopetero']],['Apoyo','Curan y dan ventajas',['doctor','tahur']]];
 const LOU={navajero:'Supera el tutorial',cazabufalos:'Supera el tutorial',doctor:'Supera el nivel 5 del cementerio',pugil:'Supera el nivel 5 de la mina',escopetero:'Supera el nivel 5 del Tren Fantasma',tahur:'Vence al superjefe de la mina'};
-function loInfo(m,lv){const e=$('loInfo');if(!e)return;if(!m||LO.ev||LO.inf){e.hidden=true;return}e.hidden=false;const L=lv||1,R=RW[L-1],first=!(P.fc||{})[m+'_L'+L],won=10+3*L,fc=20+5*L,bk=L===10?'superjefe':(L===2||L===6)?'jefe':'minijefe',lives=L>=8?2:L>=3?3:4,hp=Math.round((Math.min(1.6,1+.12*(L-1))*(L>=3?1.15:L===2?1.06:1)-1)*100),done=((P.lv||{})[m]||0)>=L;
+function loInfo(m,lv){const e=$('loInfo');if(!e)return;if(!m||LO.ev||LO.inf){e.hidden=true;return}e.hidden=false;const L=lv||1,R=RW[L-1],first=!(P.fc||{})[m+'_L'+L],won=7+2*L,fc=15+3*L,bk=L===10?'superjefe':(L===2||L===6)?'jefe':'minijefe',lives=L>=8?2:L>=3?3:4,hp=Math.round((Math.min(1.6,1+.12*(L-1))*(L>=3?1.15:L===2?1.06:1)-1)*100),done=((P.lv||{})[m]||0)>=L;
  const un=[];if(L<10&&!done)un.push('Nivel '+(L+1));if(L===3&&m<3&&!done)un.push('Mundo '+(m+1)+': '+WN[m+1]);if(m===1&&L===2&&!done)un.push('Árbol del Manco');if(m===1&&L===3&&!done)un.push('Retos y modo infinito');{const c=MAPS[m].unlock;if(c&&L===5&&!P.unl.includes(c))un.push('Clase: '+CL[c].n)}if(m===2&&L===10&&!P.unl.includes('tahur'))un.push('Clase: Tahúr');
  const NV={2:'el primer jefe de verdad',3:'tienes 1 vida menos',4:'las tiradas cuestan un 15% más',5:'los enemigos pegan un poco más',6:'otro jefe y más enemigos por oleada',8:'solo 2 vidas y enemigos más rápidos',10:'superjefe con maldiciones cada 2 rondas'};
- e.innerHTML=`<h3>Si ganas</h3><p>${SKI()} <b>+${won} calaveras</b>${first?`<br>y <b>+${fc}</b> más por ser la primera vez`:''}</p><p class="lsm">+4 por minijefe · +8 por jefe</p><p>🔓 ${un.length?un.join('<br>🔓 '):'Ya lo tienes todo de este nivel'}</p><h3>Dificultad</h3><p>${R} oleadas · ❤️ ${lives} vidas</p><p>Al final: <b>${bk}</b></p><p>Enemigos <b>+${hp}%</b> más duros que en el nivel 1</p>${NV[L]?`<p class="loNew">Nuevo: ${NV[L]}</p>`:''}`}
+ e.innerHTML=`<h3>Si ganas</h3><p>${SKI()} <b>+${won} calaveras</b>${first?`<br>y <b>+${fc}</b> más por ser la primera vez`:''}</p><p class="lsm">+3 por minijefe · +6 por jefe</p><p>🔓 ${un.length?un.join('<br>🔓 '):'Ya lo tienes todo de este nivel'}</p><h3>Dificultad</h3><p>${R} oleadas · ❤️ ${lives} vidas</p><p>Al final: <b>${bk}</b></p><p>Enemigos <b>+${hp}%</b> más duros que en el nivel 1</p>${NV[L]?`<p class="loNew">Nuevo: ${NV[L]}</p>`:''}`}
 function loadout(m,lv){loInfo(m,lv);const sel=new Set(P.lastSel&&LO.keep!==0?P.lastSel.filter(k=>unlocked().includes(k)).slice(0,4):[]);const max=4;
  const draw=()=>{const un=unlocked();
   $('loT').innerHTML=LO.ev?`🎄 ${LO.ev.name}`:`${m?`${WN[m]||''}${lv?' · nivel '+lv:''}`:''}`;
@@ -2834,8 +2834,8 @@ function trState(br,nd){const id=br.id+'-'+nd.k,l=P.tr[id]||0;if(l>=nd.c.length)
 function ctPre(c,k){const t=P.ct[c]||{};if(!unlocked().includes(c))return 'Consigue antes esta clase';if(k==='v')return '';if(k==='d')return t.v?'':'Compra antes '+ctS(c,'v')[0];if(k==='a'||k==='b')return t.d?'':'Compra antes '+ctS(c,'d')[0];if(k==='m'){if(!(t.a&&t.b))return 'Compra antes los dos talentos';if(!P.mast[c]&&!P.test)return 'Supera un mapa llevando esta clase';return ''}}
 function anyBuy(){for(const b in TG)for(const n of TG[b])if(t2State(n)==='ok'&&P.sk>=n.c)return true;
  for(const c of unlocked())for(const k in CTC){const l=(P.ct[c]||{})[k]||0;if(l<CTC[k].length&&!ctPre(c,k)&&P.sk>=CTC[k][l])return true}return false}
-function skulls(){if(!S||S.skDone)return 0;S.skDone=1;if(S.map===0)return 0;const L=S.lv||1;let n=(S.skD||0)*4+(S.skB||0)*8;
- if(S.won){n+=10+3*L;msWin();const key=S.map+'_L'+L;if(!S.reto&&!S.evL&&!P.fc[key]){P.fc[key]=1;n+=20+5*L}for(const u of S.units)P.mast[u.c]=1}
+function skulls(){if(!S||S.skDone)return 0;S.skDone=1;if(S.map===0)return 0;const L=S.lv||1;let n=(S.skD||0)*3+(S.skB||0)*6;
+ if(S.won){n+=7+2*L;msWin();const key=S.map+'_L'+L;if(!S.reto&&!S.evL&&!P.fc[key]){P.fc[key]=1;n+=15+3*L}for(const u of S.units)P.mast[u.c]=1}
  {const e=evNow();if(e&&e.sk>1)n=Math.round(n*e.sk)}
  P.sk+=n;S.skGot=n;saveP();titleBadge();return n}
 const skLine=n=>n?`<p class="skg">${SKI()} <b>+${n} calaveras</b> para el Árbol${S&&S.map>0&&treeOk()?' '+adBtn('adX2','×2 con anuncio').replace('<button','<button data-n="'+n+'"'):' del Manco'}</p>`:'';
