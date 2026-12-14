@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Descarga El Bandido Manco</title>
+<meta property="og:title" content="Descarga El Bandido Manco"><meta property="og:image" content="../icono.png">
+<style>
+@font-face{font-family:Rye;src:url(../fonts/rye.woff2) format('woff2')}
+@font-face{font-family:'Roboto Condensed';src:url(../fonts/rc400.woff2) format('woff2')}
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#140e1f url(../art/v/menu.webp) center/cover;color:#f6ead2;font:17px/1.45 'Roboto Condensed',system-ui,sans-serif;text-align:center}
+main{background:#140e1fe6;border:2px solid #8a6326;border-radius:18px;padding:26px 22px;margin:16px;max-width:420px}
+img{width:132px;border-radius:24px;box-shadow:0 6px 18px #000a}
+h1{font-family:Rye,serif;font-weight:400;color:#e3b45a;font-size:30px;line-height:1.1;margin:14px 0 6px}
+a.btn{display:block;margin:18px 0 8px;padding:16px;border-radius:14px;background:linear-gradient(#e0503a,#9e2b1f);color:#fff3d6;font-family:Rye,serif;font-size:21px;text-decoration:none;box-shadow:0 4px 0 #5a160e}
+#info{font-size:14px;opacity:.8}small{display:block;margin-top:14px;font-size:14px;opacity:.85}
+a.web{color:#7dffb0}
+</style></head><body><main>
+<img src="../icono.png" alt="">
+<h1>El Bandido Manco</h1>
+<div>Tragaperras y tiroteos en el Oeste maldito.</div>
+<a class="btn" href="BandidoManco.apk" download>Descargar para Android</a>
+<div id="info"></div>
+<small>Si el móvil avisa de que no deja instalar apps de esta fuente, pulsa «Ajustes» y permítelo. Para actualizar, instala la nueva encima: no pierdes tu partida.</small>
+<small><a class="web" href="../">O juega en el navegador ›</a></small>
+</main>
+<script>fetch('BandidoManco.apk',{method:'HEAD'}).then(r=>{const n=+r.headers.get('content-length');if(n)document.getElementById('info').textContent=(n/1048576).toFixed(1).replace('.',',')+' MB · '+(window.VER||'')}).catch(()=>{})</script>
+<script src="version.js"></script>
+</body></html>
