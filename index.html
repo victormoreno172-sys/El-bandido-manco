@@ -1878,7 +1878,7 @@ function endWave2(win){if(S&&(!S.hard||S.bt>S.hard[1]))S.hard=[S.wave,S.bt||0];i
 
 // ===== Pantalla de resultado: a pantalla completa sobre la batalla, sin recuadro =====
 const RS={i:0,p:[],b:[]};
-function resStats(){if(!S)return '';const t=S.tStart?Math.round((Date.now()-S.tStart)/1000):0,mm=`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`;
+function resStats(){if(!S)return '';const t=S.tAct||0,mm=`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`;
  const us=S.units.filter(u=>u.dmg>0).sort((a,b)=>b.dmg-a.dmg),mvp=us[0],sp=mvp&&sprOf(mvp);
  const tl=(ic,v,l)=>`<div class="rsS"><i>${ic}</i><b>${v}</b><small>${l}</small></div>`;
  return `<div class="rsSt">${tl('⏱',mm,'Tiempo')}${tl('🌊',S.wave+(S.M&&S.M.waves<9000?'/'+S.M.waves:''),'Oleadas')}${tl('🎰',S.total||0,'Tiradas')}${tl('💀',S.killsT||0,'Bajas')}${S.map>0&&!S.inf?tl('❤️',Math.max(0,S.lives),'Vidas'):''}${S.hard&&S.hard[1]>0?tl('🔥','Nº '+S.hard[0],'Oleada más dura · '+Math.round(S.hard[1])+' s'):''}</div>
@@ -2127,7 +2127,7 @@ function render2(){const M=S.M;enPrev();
  {const rl=Math.max(1,(S.nextRune||5)-S.total);$('runeC').style.display=S.tut&&S.wave<4?'none':'';$('runeC').classList.toggle('soon',rl===1);$('runeC').innerHTML=`<img class="rcI" src="art/v/ui-runa.webp" alt=""><span><b>${rl}</b><small>tirada${rl===1?'':'s'} para runa</small></span>`;$('runeC').title='Tiradas para la próxima runa'}
  $('next').innerHTML=S.wave<M.duel?`${IMG('ui-duelo')}Duelo en ${M.duel-S.wave}`:M.boss&&S.wave<M.boss?`${IMG('ui-jefe')}Jefe en ${M.boss-S.wave}`:'';
  const bc=bandCount();$('syn').innerHTML=Object.keys(bc).map(k=>`<span style="border-color:${BANDS[k].c};opacity:${bc[k]>=2?1:.55}">${bdIcon(k)}${BANDS[k].n} ${bc[k]}/${bc[k]>=4?4:bc[k]>=2?4:2}${bc[k]>=2?': '+BANDS[k].d[bc[k]>=4?1:0]:''}</span>`).join('')}
-let PAUSED=false;
+let PAUSED=false;setInterval(()=>{if(S&&S.tStart&&!document.hidden&&!PAUSED&&!S.won&&S.phase!=='end')S.tAct=(S.tAct||0)+1},1000);
 const FPSQ=[30,60,120];
 function loop(t){requestAnimationFrame(loop);const cap=FPSQ[P.q??2];if(last&&t-last<900/cap)return;const raw=last?(t-last)/1000:0;if(S&&S.map>0&&raw<1&&raw>0){ST.time=(ST.time||0)+raw;if(Math.random()<.01)saveST()}const dt=Math.min(.05,raw||0);last=t;if(S&&S.phase==='battle'&&raw&&raw<.5&&!PAUSED){AR.e=AR.e*.9+raw*.1;AR.bad=AR.e>1.6/cap+.008?AR.bad+raw:0;if(AR.bad>.8){if(DPRF>.6){AR.fx=Math.max(.5,DPRF*.7)}else if(DPRQ>1.5){AR.cap=Math.max(1.5,DPRQ*.8)}else AR.bad=-99;if(AR.bad>=0){AR.bad=0;AR.e=0;fit()}}}if(S){if(!PAUSED)for(let i=0;i<speed;i++)upd(dt);paint();if(S&&S.phase==='battle'){const k=S.gold+'|'+(S.silv0??S.silver);if(k!==HUDG){HUDG=k;$('gold').innerHTML=`<img class="hi" src="${ICON.oro}" alt="">${S.gold}`;$('silver').innerHTML=`<img class="hi" src="${ICON.plata}" alt="">${S.silv0??S.silver}`}}}}
 $('nuds').addEventListener('click',e=>{const b=e.target.closest('[data-n]');b&&nudge(+b.dataset.n)});
@@ -2497,7 +2497,7 @@ function msEv(ev,n){if(!S||S.map===0||!P.tut)return;n=n||1;const L=msList(),m=P.
  for(const x of L){if(x[1]!==ev||m.got[x[0]])continue;const was=m.p[x[0]]||0;if(was>=x[2])continue;m.p[x[0]]=Math.min(x[2],was+n);if(m.p[x[0]]>=x[2])done=x}
  if(done){setTimeout(()=>toast(`🎯 ¡Misión cumplida! ${done[3]} · recoge ${done[4]} calaveras en Desafíos`),300);titleBadge&&titleBadge()}
  if(ev!=='kill'&&ev!=='spin')saveP()}
-function msWin(){if(!S||S.map===0)return;msEv('win');const t=(Date.now()-(S.t0||Date.now()))/1000;if(t<360)msEv('fast');if((S.lives||0)>=(S.lives0||0))msEv('nolife');
+function msWin(){if(!S||S.map===0)return;msEv('win');const t=S.tAct||0;if(t<360)msEv('fast');if((S.lives||0)>=(S.lives0||0))msEv('nolife');
  if(S.sel.every(c=>CL[c].rng<=1))msEv('melee');if(S.sel.every(c=>CL[c].rng>2))msEv('ranged');if(S.reto)msEv('reto');saveP()}
 const msReady=()=>{const L=msList(),W=L.slice(3);return L.filter(x=>(P.ms.p[x[0]]||0)>=x[2]&&!P.ms.got[x[0]]).length+(!P.ms.pgot&&W.filter(x=>(P.ms.p[x[0]]||0)>=x[2]).length>=5?1:0)};
 function msClaimPrize(){const m=P.ms,z=m.prize,W=msList().slice(3);if(m.pgot||W.filter(x=>(m.p[x[0]]||0)>=x[2]).length<5)return;m.pgot=1;P.ownR=P.ownR||[];P.ownI=P.ownI||[];P.own=P.own||[];
