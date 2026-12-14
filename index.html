@@ -1004,13 +1004,13 @@ body.xmas #tEvent{background:linear-gradient(#1a0b2ccc,#1a0b2cee),url(art/v/ev-n
 <style>#spRings{display:none!important}#spB.nar{max-width:min(250px,30vw)!important;font-size:13px}</style>
 <style>
 #res{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#2a184099 0%,#0b0714d9 55%,#05030af2 100%);color:#f6ead2;text-align:center}
-#res.on{display:flex}
+#res.on{display:flex}#res{align-items:safe center}.rsIn::-webkit-scrollbar{display:none}@media (max-height:520px){#rsT{font-size:min(13dvh,60px)!important}.rsMvp img{height:11dvh}.rsSk img{height:10dvh}.rsSk b{font-size:min(10dvh,48px)}.rsS{padding:3px 6px}.rsS i{font-size:3.6dvh}.rsS b{font-size:4.2dvh}.rsIn{gap:1dvh}}
 body.resOn #cv,body.resOn #cvB,body.resOn #cvF{filter:grayscale(.9) brightness(.5);transition:filter .5s}
 body.resOn #hud,body.resOn #machine,body.resOn #ribbon,body.resOn #fight2{filter:grayscale(.8) brightness(.45)}
 .rsRays{position:absolute;left:50%;top:30%;width:180vmax;height:180vmax;margin:-90vmax 0 0 -90vmax;background:repeating-conic-gradient(from 0deg,#ffd84a1c 0 8deg,#0000 8deg 20deg);-webkit-mask:radial-gradient(circle,#000 0,#0000 45%);mask:radial-gradient(circle,#000 0,#0000 45%);animation:rsSpin 30s linear infinite;pointer-events:none}
 #res.lose .rsRays{background:repeating-conic-gradient(from 0deg,#e0503a18 0 8deg,#0000 8deg 20deg)}#res.sm .rsRays{opacity:.5}
 @keyframes rsSpin{to{transform:rotate(360deg)}}
-.rsIn{position:relative;width:min(92vw,820px);max-height:100dvh;display:flex;flex-direction:column;align-items:center;gap:clamp(4px,1.4dvh,10px);padding:8px 0}
+.rsIn{position:relative;width:min(92vw,820px);max-height:100dvh;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;display:flex;flex-direction:column;align-items:center;gap:clamp(4px,1.4dvh,10px);padding:8px 0}
 .rsK{font-weight:800;font-size:clamp(11px,3.4dvh,15px);letter-spacing:5px;text-transform:uppercase;color:#7dffb0;text-shadow:0 0 10px #7dffb088}#res.lose .rsK{color:#ff9a80;text-shadow:0 0 10px #e0503a88}
 #rsT{margin:0;font:400 clamp(44px,17dvh,96px)/1 Rye,serif;color:#ffd84a;text-shadow:0 4px 0 #6b3d10,0 8px 0 #2a1606,0 0 40px #ffb84a99;letter-spacing:2px}
 #res.sm #rsT{font-size:clamp(30px,10dvh,56px)}
@@ -1037,7 +1037,7 @@ body.resOn #hud,body.resOn #machine,body.resOn #ribbon,body.resOn #fight2{filter
 @keyframes rsCard{from{opacity:0;transform:scale(.4) rotate(-8deg)}to{opacity:1;transform:none}}
 .rsF{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:2px}
 #rsDots{display:flex;gap:6px}#rsDots i{width:8px;height:8px;border-radius:50%;background:#ffffff40}#rsDots i.on{background:#ffd84a;box-shadow:0 0 6px #ffd84a}
-#rsBt{display:flex;gap:10px}#rsBt button{margin:0!important;width:auto!important;min-width:170px;padding:6px 22px!important;font-size:clamp(14px,4.6dvh,19px)}
+#rsBt{display:flex;gap:10px}#rsBt button{margin:0!important;width:auto!important;white-space:nowrap;min-width:170px;padding:6px 22px!important;font-size:clamp(14px,4.6dvh,19px)}
 #rsTap{margin:0;font-size:11px;color:#a99bbb;animation:rsBlink 1.6s ease-in-out infinite}@keyframes rsBlink{50%{opacity:.35}}
 </style>
 <style>body.resOn #skipTut{display:none!important}</style>
@@ -1577,7 +1577,7 @@ function metaStart(){if(S.map===0)return;S.wild=.02+.005*TL('maquina-c1');S.gold
 function metaAfter(){if(S.map===0)return;if(TL('cuadrilla-7')){const u=mkUnit(rnd(S.sel),1);place(u);setTimeout(()=>toast('Veterano: '+CL[u.c].n+' se une a la cuadrilla'),400)}if(TL('tienda-5a'))setTimeout(()=>{if(S&&S.phase==='prep')amulet()},700);render()}
 function sym(){if(Math.random()<S.wild)return 'wild';if(S.map>0&&!S.tut&&Math.random()<BLANK)return 'vacio';const ks=S.sel,ws=ks.map(k=>CL[k].w*(S.wb[k]||1)),t=ws.reduce((a,b)=>a+b,0);let r=Math.random()*t;for(let i=0;i<ks.length;i++){r-=ws[i];if(r<0)return ks[i]}return ks[0]}
 const SE=s=>s==='wild'?'✋':CL[s].e;
-const BLANK=.18;// matojos: casillas que no dan personaje (3 en línea dan un poco de oro)
+const BLANK=.25;// matojos: casillas que no dan personaje (3 en línea dan un poco de oro)
 const SYMI={ayudante:1,jinete:1,pistolero:1,dinamitero:1,navajero:1,cazabufalos:1,wild:1,doctor:1,pugil:1,escopetero:1,tahur:1};
 const SYMALT={};
 const SI=s=>s==='vacio'?'<img class="symalt matojo" src="art/v/sym-matojo.webp" alt="Matojo">':SYMALT[s]?`<img class="symalt" src="art/v/${SYMALT[s]}.webp" alt="">`:SYMI[s]?`<img src="art/v/sym-${s}.webp" alt="">`:`<span class="se">${SE(s)}</span>`;
